@@ -35,13 +35,12 @@ def BGMain():
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'tag/recommends?type=other&slug=index', 'Category', site.img_cat)
     site.add_dir('[COLOR hotpink]Channels[/COLOR]', site.url + 'tag/recommends?type=brand&slug=index', 'Category', site.img_channels)
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'tag/recommends?type=person&slug=index', 'Category', site.img_models)
-    List('https://store.externulls.com/facts/tag?id=27173&limit=48&offset=0', 1)
+    List('https://store.externulls.com/tag/videos/index?limit=48&offset=0', 1)
     utils.eod()
 
 
 @site.register()
 def List(url, page=1):
-    utils.kodilog('List: url: {}, page: {}'.format(url, page))
     listjson = utils.getHtml(url, site.url)
     jdata = json.loads(listjson)
 
@@ -127,19 +126,15 @@ def GotoPage(url, np):
 @site.register()
 def ContextRelated(slug):
     url = 'https://store.externulls.com/facts/tag?slug={}&get_original=true&limit=48&offset=0'.format(slug)
-    contexturl = (utils.addon_sys
-                  + "?mode=" + str('beeg.List')
-                  + "&url=" + urllib_parse.quote_plus(url))
+    contexturl = (utils.addon_sys + "?mode=beeg.List&url=" + urllib_parse.quote_plus(url))
     xbmc.executebuiltin('Container.Update(' + contexturl + ')')
 
 
 @site.register()
 def Playvid(url, name, download=None):
-    playall = True if utils.addon.getSetting("paradisehill") == "true" else False
+    # playall = True if utils.addon.getSetting("paradisehill") == "true" else False
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
-    # listjson = utils.getHtml(url, site.url)
-    # jdata = json.loads(listjson)
     listjson = base64.b64decode(url)
     jdata = json.loads(listjson.decode())
     fc_facts = jdata.get('fc_facts', [])
@@ -160,74 +155,6 @@ def Playvid(url, name, download=None):
     key = utils.getHtml(play_url, site.url)
     videourl = 'https://video.beeg.com/' + key
     vp.play_from_direct_link(videourl)
-    return
-
-    if len(fc_facts) == 1:
-        if "hls_resources" in jdata["file"]:
-            videos = jdata["file"]["hls_resources"]
-        else:
-            videos = jdata["fc_facts"][0]["hls_resources"]
-        playall = False
-    else:
-        links = {}
-        for i, fc_fact in enumerate(sorted(fc_facts, key=lambda x: x["fc_start"])):
-            start = fc_fact["fc_start"]
-            end = fc_fact["fc_end"]
-            m, s = divmod(start, 60)
-            stxt = '{:d}:{:02d}'.format(m, s)
-            m, s = divmod(end, 60)
-            etxt = '{:d}:{:02d}'.format(m, s)
-            part = ' part {} ({} - {})'.format(str(i + 1), stxt, etxt)
-            links[part] = fc_fact["hls_resources"]
-        if len(links) < 2:
-            playall = False
-        if not playall:
-            videos = utils.selector('Select part:', links)
-    if not playall:
-        if videos:
-            videos = {key.replace('fl_cdn_', ''): videos[key] for key in videos.keys()}
-            if 'multi' in videos.keys():
-                maxres = videos['multi'].split('x')[-1].split(':')[0]
-                if maxres in videos.keys():
-                    del videos['multi']
-                elif maxres.isdigit():
-                    videos[maxres] = videos.pop('multi')
-            key = utils.prefquality(videos, sort_by=lambda x: int(x) if x.isdigit() else -1, reverse=True)
-            if key:
-                vp.progress.update(75, "[CR]Loading video page[CR]")
-                videourl = 'https://video.beeg.com/' + key + '|Referer={}'.format(site.url)
-                vp.play_from_direct_link(videourl)
-
-    if playall:
-        if links:
-            iconimage = xbmc.getInfoImage("ListItem.Thumb")
-            pl = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
-            pl.clear()
-            for video in links:
-                vp.progress.update(75, "[CR]Adding part to playlist[CR]")
-                videos = links[video]
-                videos = {key.replace('fl_cdn_', ''): videos[key] for key in videos.keys()}
-                if 'multi' in videos.keys():
-                    maxres = videos['multi'].split('x')[-1].split(':')[0]
-                    if maxres in videos.keys():
-                        del videos['multi']
-                    elif maxres.isdigit():
-                        videos[maxres] = videos.pop('multi')
-                key = utils.prefquality(videos, sort_by=lambda x: int(x) if x.isdigit() else -1, reverse=True)
-                newname = name + video
-                listitem = xbmcgui.ListItem(newname)
-                listitem.setArt({'thumb': iconimage, 'icon': "DefaultVideo.png", 'poster': iconimage})
-                if utils.KODIVER > 19.8:
-                    vtag = listitem.getVideoInfoTag()
-                    vtag.setTitle(newname)
-                    vtag.setGenres(['Porn'])
-                else:
-                    listitem.setInfo('video', {'Title': newname, 'Genre': 'Porn'})
-                listitem.setProperty("IsPlayable", "true")
-                videourl = 'https://video.beeg.com/' + key + '|Referer={}'.format(site.url)
-                pl.add(videourl, listitem)
-                listitem = ''
-            xbmc.Player().play(pl)
 
 
 @site.register()
@@ -239,6 +166,6 @@ def Category(url):
         slug = cat["tg_slug"]
         thumbs = cat.get("thumbs", [])
         img = 'https://thumbs.externulls.com/photos/{}/to.webp'.format(random.choice(thumbs).get('id', 0)) if thumbs else site.img_cat
-        caturl = 'https://store.externulls.com/facts/tag?slug={}&limit=48&offset=0'.format(slug)
+        caturl = 'https://store.externulls.com/tag/videos/{}?limit=48&offset=0'.format(slug)
         site.add_dir(name, caturl, 'List', img)
     utils.eod()
