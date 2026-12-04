@@ -2,3 +2,4 @@
 - reallifecam.us - site removed
 - beeg - fix listing, Categories
 - nonktube - fix listing, playback
+- xfantazy new site
