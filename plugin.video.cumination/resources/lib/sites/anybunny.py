@@ -131,6 +131,7 @@ def Related(url):
 
 @site.register()
 def Playvid(url, name, download=None):
+    utils.kodilog('Playing video: {} from {}'.format(name, url))
     vp = utils.VideoPlayer(name, download)
     video_url = resolve_anybunny(url, return_all=False)
     vp.progress.update(25, "[CR]Loading video page[CR]")
@@ -304,7 +305,7 @@ def resolve_anybunny(url, return_all=False):
     if parsed.scheme not in ('http', 'https') or parsed.netloc.lower() != 'anybunny.org':
         raise ValueError('URL Anybunny invalid')
 
-    is_view_url = parsed.path.lower().startswith('/view/')
+    is_view_url = parsed.path.lower().startswith(('/view/', '/viewn/'))
     page_headers = {'Referer': site.url}
 
     cookie_jar = None
