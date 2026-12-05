@@ -46,12 +46,12 @@ def List(url):
     if url.startswith('{}video/'.format(site.url)):
         listhtml = listhtml.split('<span>Related Videos</span>')[-1]
 
-    delimiter = r'<div class="item'
+    delimiter = '<a class="media"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title="([^"]+)"'
-    re_img = r'data-original="([^"]+)"'
-    re_duration = r'class="duration">([\d:]+)<'
-    re_quality = r'class="is-hd">([^<]+)<'
+    re_img = r'(?:data-original|class="img" src)="([^"]+)"'
+    re_duration = r'<span>([\d:]+)<'
+    re_quality = r'class="box second">\s+<span>([^<]+)</span>'
     skip = 'private ">'
 
     cm = []
@@ -62,7 +62,7 @@ def List(url):
 
     utils.videos_list(site, 'asianviralhub.Playvid', listhtml, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, re_quality=re_quality, skip=skip, contextm=cm)
 
-    match = re.search(r'from:(\d+)">Last<.+?data-block-id="([^"]+)"\s+data-parameters="([^"]+)">Next<', listhtml, re.DOTALL | re.IGNORECASE)
+    match = re.search(r'<span>(\d+)</span></a>[^"]+class="item pager".+?data-block-id="([^"]+)"\s+data-parameters="([^"]+)', listhtml, re.DOTALL | re.IGNORECASE)
     if match:
         lpnr, block_id, params = match.groups()
         npage = params.split(':')[-1]
@@ -70,7 +70,7 @@ def List(url):
         nurl = url.split('?')[0] + '?mode=async&function=get_block&block_id={0}&{1}&_={2}'.format(block_id, params, int(time.time() * 1000))
         nurl = nurl.replace('+from_albums', '')
         lastp = '/{}'.format(lpnr) if lpnr else ''
-        cm_page = (utils.addon_sys + "?mode=asianviralhub.GotoPage" + "&url=" + urllib_parse.quote_plus(nurl) + "&np=" + str(npage) + "&lp=" + str(lpnr))
+        cm_page = (utils.addon_sys + "?mode=asianviralhub.GotoPage&url=" + urllib_parse.quote_plus(nurl) + "&np=" + str(npage) + "&lp=" + str(lpnr))
         cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
 
         site.add_dir('[COLOR hotpink]Next Page...[/COLOR] (' + str(npage) + lastp + ')', nurl, 'List', site.img_next, contextm=cm)
