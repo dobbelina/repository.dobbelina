@@ -99,7 +99,7 @@ def List(url, page=1):
             site.add_download_link(v_title, v_url, 'Playvid', v_thumb, v_title, duration=v_duration)
 
     if 'data-parameters="' in html:
-        match = re.findall('class="item active".+?class="item.+?(?:href="#search".+?data-parameters="|href=")([^"]+(\d+))"', html, re.DOTALL)
+        match = re.findall(r'class="item active".+?class="item.+?(?:href="#search".+?data-parameters="|href=")([^"]+(\d+))"', html, re.DOTALL)
         q = match[0][0].split(';')[0].replace(':', '=')
         f = match[0][0].split(';')[3].split('+')[0] + '=' + match[0][1]
         npurl = site.url + 'search_videos/?' + q + '&' + f
@@ -109,12 +109,12 @@ def List(url, page=1):
         # cm_page = (utils.addon_sys + "?mode={}.GotoPage".format(site.name) + "&url=" + urllib_parse.quote_plus(npurl) + "&np=" + str(npnr) + "&lp=" + str(lpnr))
         # cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
 
-        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next) #, contextm=cm)
+        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next)  # , contextm=cm)
     else:
         re_npurl = r'class="item active".+?class="item.+?href="([^"]+)"'
         re_npnr = r'class="item active".+?class="item.+?href="[^"]*.?(\d+)/"'
         re_lpnr = r'class="item"><a\shref=".+?><a\shref="[^"]*.?/(\d+)/"'
-        utils.next_page(site, '{}.List'.format(site.name), html, re_npurl, re_npnr, re_lpnr=re_lpnr)    #, contextm='{}.GotoPage'.format(site.name))
+        utils.next_page(site, '{}.List'.format(site.name), html, re_npurl, re_npnr, re_lpnr=re_lpnr)  # , contextm='{}.GotoPage'.format(site.name))
 
     utils.eod()
 
@@ -187,6 +187,7 @@ def Playvid(url, name, download=None):
     else:
         vp.progress.close()
         utils.notify(name, utils.i18n('not_found'))
+
 
 @site.register()
 def GotoPage(url, np, lp):

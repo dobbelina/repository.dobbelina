@@ -72,6 +72,7 @@ def List(url, page):
         site.add_download_link(name, videourl, 'Playvid', img, subject, noDownload=True, fanart=fanart)
     perPageCount = jd.get('perPageCount')
     totalCount = jd.get('totalCount')
+    page = int(page)
     if (perPageCount * page) < totalCount:
         lastpg = -1 * (-totalCount // perPageCount)
         site.add_dir('Next Page.. (Currently in Page {0} of {1})'.format(page, lastpg), url, 'List', site.img_next, page + 1)

@@ -46,17 +46,17 @@ def getBaselink(url):
 @site2.register(default_mode=True)
 @site3.register(default_mode=True)
 @site4.register(default_mode=True)
-def NLTUBES(url):
+def Main(url):
     siteurl = getBaselink(url)
     # if '12milf' not in siteurl:
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', siteurl + 'categorieen/page/1/', 'NLCAT', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', siteurl + '?s=', 'NLSEARCH', site.img_search)
-    NLVIDEOLIST(url + '?filter=latest')
+    List(url + '?filter=latest')
 
 
 @site.register()
 @site3.register()
-def NLVIDEOLIST(url):
+def List(url):
     siteurl = getBaselink(url)
     link = utils.getHtml(url, '', headers={'User-Agent': utils.USER_AGENT})
 
@@ -72,11 +72,11 @@ def NLVIDEOLIST(url):
             nextp = nextp.group(1)
             page_nr = re.findall(r'\d+', nextp)[-1]
             nextp = nextp if nextp.startswith('http') else siteurl + nextp
-            site.add_dir('Next Page (' + page_nr + ')', nextp, 'NLVIDEOLIST', site.img_next)
+            site.add_dir('Next Page (' + page_nr + ')', nextp, 'List', site.img_next)
     elif '12milf' in siteurl:
         # match = re.compile(r'<article data-video-id="video.+?href="([^"]+)".+?class="entry-header">\s.+?>([^"\']+)</span.+?src="([^"]+)".+?fa-clock-o"></i>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(link)
         # for surl, name, img, duration in match:
-            # site.add_download_link(name, surl, 'NLPLAYVID', img, name, duration=duration)
+        #    site.add_download_link(name, surl, 'NLPLAYVID', img, name, duration=duration)
         delimiter = '<article data-video-id="video'
         re_videopage = 'href="([^"]+)"'
         re_name = r'class="entry-header">\s.+?>([^"\']+)</span'
@@ -87,7 +87,7 @@ def NLVIDEOLIST(url):
         re_npurl = r'class="current".+?href="([^"]+)"'
         re_npnr = r'class="current".+?href=".+?/(\d+)/.+?"'
         re_lpnr = r'(?<=/page/)\d+(?=/[^"]*">Laatste<)'
-        utils.next_page(site, 'NLVIDEOLIST', link, re_npurl, re_npnr, re_lpnr=re_lpnr, contextm='12milf.GotoPage')
+        utils.next_page(site, 'List', link, re_npurl, re_npnr, re_lpnr=re_lpnr, contextm='12milf.GotoPage')
     else:
         match = re.compile(r'data-post-id=.+?data-src="([^"]+)".+?href="([^"]+)"\s*title="([^"]+)".+?.+?tion"\D*?([\d:]+)', re.DOTALL | re.IGNORECASE).findall(link)
         for img, surl, name, duration in match:
@@ -99,8 +99,9 @@ def NLVIDEOLIST(url):
             nextp = nextp.group(1)
             page_nr = re.findall(r'\d+', nextp)[-1]
             nextp = nextp if nextp.startswith('http') else siteurl + nextp
-            site.add_dir('Next Page (' + page_nr + ')', nextp, 'NLVIDEOLIST', site.img_next)
+            site.add_dir('Next Page (' + page_nr + ')', nextp, 'List', site.img_next)
     utils.eod()
+
 
 @site3.register()
 def GotoPage(list_mode, url, np, lp):
@@ -114,6 +115,7 @@ def GotoPage(list_mode, url, np, lp):
         contexturl = (utils.addon_sys + "?mode=" + str(list_mode) + "&url=" + urllib_parse.quote_plus(url))
         xbmc.executebuiltin('Container.Update(' + contexturl + ')')
 
+
 @site.register()
 @site3.register()
 def NLPLAYVID(url, name, download=None):
@@ -125,7 +127,8 @@ def NLPLAYVID(url, name, download=None):
     hdr['Referer'] = url
     videopage = utils.getHtml(url + '?tm_tz_skip=1', siteurl, hdr)
     videourl = re.compile(r'contentURL"\s*content="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(videopage)
-    if not videourl: return
+    if not videourl:
+        return
     videourl = html.unescape(videourl[0])
     videourl += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
     vp.play_from_direct_link(videourl)
@@ -139,7 +142,7 @@ def NLSEARCH(url, keyword=None):
     else:
         title = keyword.replace(' ', '+')
         searchUrl = searchUrl + title
-        NLVIDEOLIST(searchUrl)
+        List(searchUrl)
 
 
 @site.register()
@@ -152,7 +155,7 @@ def NLCAT(url):
         tags = re.compile(r'<article.+?href="([^"]+).+?src="([^"]+).+?le">([^<]+)', re.DOTALL | re.IGNORECASE).findall(link)
         for caturl, catimg, catname in tags:
             catimg = catimg if catimg.startswith('http') else siteurl + catimg
-            site.add_dir(catname, caturl, 'NLVIDEOLIST', catimg)
+            site.add_dir(catname, caturl, 'List', catimg)
     elif '12milf' in siteurl:
         hdr = utils.base_hdrs
         hdr['Cookie'] = 'pageviews=1; postviews=1'
@@ -163,7 +166,7 @@ def NLCAT(url):
         tags = re.compile(r'<article id="post-.+?href="([^"]+)"\s*title="([^"]+)".+?src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(videopage)
         for caturl, catname, catimg in tags:
             catimg = catimg if catimg.startswith('http') else siteurl + catimg
-            site.add_dir(catname, caturl, 'NLVIDEOLIST', catimg)
+            site.add_dir(catname, caturl, 'List', catimg)
 
         container = re.compile(r'<nav class="pagination"(.+?)</nav>', re.DOTALL | re.IGNORECASE).findall(videopage)
         re_npurl = r'class="current".+?href="([^"]+/page/\d+/.+?)"'
@@ -180,11 +183,11 @@ def NLCAT(url):
         for caturl, catname, catimg, videos in tags:
             catname = catname.replace('sex films', '').replace('porn videos', '') + '[COLOR hotpink] ({})[/COLOR]'.format(videos)
             catimg = catimg if catimg.startswith('http') else siteurl + catimg
-            site.add_dir(catname, caturl, 'NLVIDEOLIST', catimg)
+            site.add_dir(catname, caturl, 'List', catimg)
         container = re.compile(r'<nav aria-label="Posts navigation(.+?)</nav>', re.DOTALL | re.IGNORECASE).findall(link)
         re_npurl = r'page-link\scurrent".+?href="([^"]+/page/\d+/)">'
         re_npnr = r'page-link\scurrent".+?href=".+?/(\d+)/.+?"'
         re_lpnr = r'class="page-link"[^>]*>(\d+)</a>\s*</li>\s*<li class="page-item "\s*>\s*<a class="next'
         utils.next_page(site2, 'NLCAT', container[0], re_npurl, re_npnr, re_lpnr=re_lpnr)
-        
+
     utils.eod()

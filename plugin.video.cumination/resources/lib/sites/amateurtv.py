@@ -97,7 +97,7 @@ def List(url, page=1):
 
             site.add_download_link(name, model.get('username'), 'Playvid', img, subject, noDownload=True, quality=hd)
 
-    if cams.get('totalCount') > (page * 150):
+    if cams.get('totalCount') > (int(page) * 150):
         page += 1
         site.add_dir('Next Page...', url, 'List', site.img_next, page=page)
 

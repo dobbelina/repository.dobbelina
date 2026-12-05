@@ -49,19 +49,19 @@ apiurl = 'https://www.universal-cdn.com'
 
 
 @site.register(default_mode=True)
-def hanime_main():
-    site.add_dir('[COLOR hotpink]Uncensored[/COLOR]', 'uncensored', 'hanime_list', site.img_cat, 0)
+def Main():
+    site.add_dir('[COLOR hotpink]Uncensored[/COLOR]', 'uncensored', 'List', site.img_cat, 0)
     site.add_dir('[COLOR hotpink]Filter by tags[/COLOR]', site.url, 'hanime_filter', site.img_search)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url, 'hanime_search', site.img_search)
     if not htvlogged:
         site.add_dir('[COLOR hotpink]Login[/COLOR]', apiurl, 'hanime_login', site.img_search, Folder=False)
     else:
         site.add_dir('[COLOR hotpink]Logout[/COLOR]', apiurl, 'hanime_login', site.img_search, Folder=False)
-    hanime_list('', '', 0)
+    List('', '', 0)
 
 
 @site.register()
-def hanime_list(url='', search='', page=0):
+def List(url='', search='', page=0):
     tag = []
     if url:
         if '|' in url:
@@ -110,19 +110,19 @@ def hanime_list(url='', search='', page=0):
         contextmenu.append(('[COLOR deeppink]Check other episodes[/COLOR]', 'RunPlugin(' + contextepisodes + ')'))
         if htvlogged:
             contextm3u8 = (utils.addon_sys
-                           + "?mode=hanime.hanime_play_combined"
+                           + "?mode=hanime.Playvid_combined"
                            + "&url=" + urllib_parse.quote_plus(videoid)
                            + "&only_m3u8=true"
                            + "&name=" + urllib_parse.quote_plus(name))
             contextmenu.append(('[COLOR deeppink]Play M3U8[/COLOR]', 'RunPlugin(' + contextm3u8 + ')'))
         nodownload = not htvlogged
-        site.add_download_link(name, videoid, 'hanime_play_combined', img, plot, noDownload=nodownload, contextm=contextmenu, fanart=fanart)
+        site.add_download_link(name, videoid, 'Playvid_combined', img, plot, noDownload=nodownload, contextm=contextmenu, fanart=fanart)
 
     if 'nbPages' in hits:
         totalp = hits['nbPages']
         npage = page + 1
         if npage < totalp:
-            site.add_dir('Next Page', url, 'hanime_list', site.img_next, npage)
+            site.add_dir('Next Page', url, 'List', site.img_next, npage)
 
     utils.eod()
 
@@ -132,7 +132,7 @@ def hanime_search(url, keyword=None):
     if not keyword:
         site.search_dir(url, 'hanime_search')
     else:
-        hanime_list('', keyword, 0)
+        List('', keyword, 0)
 
 
 @site.register()
@@ -140,7 +140,7 @@ def hanime_filter():
     selected_tags = utils.dialog.multiselect('Select (multiple) tags to filter on', tags)
     if selected_tags:
         stags = '|'.join([tags[x].lower() for x in selected_tags])
-        hanime_list(stags, '', 0)
+        List(stags, '', 0)
 
 
 def get_video_api(url, member=False, premium_member=False):
@@ -185,7 +185,7 @@ def get_videos(url, member=False):
 
 
 @site.register()
-def hanime_play(url, name, download=None):
+def Playvid(url, name, download=None):
     url = 'https://hanime.tv/videos/hentai/' + url
 
     vp = utils.VideoPlayer(name, download)
@@ -214,12 +214,12 @@ def getVideoLink(videourl, type):
 
 
 @site.register()
-def hanime_play_combined(url, name, download=None, only_m3u8=False):
-    hanime_play(url, name, download)
+def Playvid_combined(url, name, download=None, only_m3u8=False):
+    Playvid(url, name, download)
 
 
 # @site.register()
-# def hanime_play_combined(url, name, download=None, only_m3u8=False):
+# def Playvid_combined(url, name, download=None, only_m3u8=False):
 #     htvlogged = utils.addon.getSetting('htvlogged') == 'true'
 #     videos = {}
 #     member_videos = None
@@ -287,7 +287,7 @@ def hanime_eps(url):
         selected_episode = utils.selector('Choose episode', eps, show_on_one=True)
         if not selected_episode:
             return
-        hanime_play(selected_episode, [x for x, y in eps.items() if y is selected_episode][0])
+        Playvid(selected_episode, [x for x, y in eps.items() if y is selected_episode][0])
     except Exception:
         utils.notify('Notify', 'No other episodes found')
 

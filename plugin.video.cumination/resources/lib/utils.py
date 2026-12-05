@@ -889,7 +889,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not('response' in locals() and response):
+    if not ('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -902,8 +902,6 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
         result = response.read()
     if cencoding.lower() == 'br':
         result = decompress(result)
-
-
 
     encoding = None
     content_type = response.headers.get('content-type', '')

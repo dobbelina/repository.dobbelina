@@ -30,6 +30,7 @@ site = AdultSite('thothub', '[COLOR hotpink]thothub[/COLOR]', 'https://thothub.t
 # https://thothub.lol
 # https://thothub.mx
 
+
 @site.register(default_mode=True)
 def Main():
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/?q=', 'Search', site.img_search)
@@ -38,7 +39,7 @@ def Main():
     site.add_dir('[COLOR hotpink]Most Popular[/COLOR]', site.url + 'most-popular/', 'List', site.img_next)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/', 'Models', site.img_models)
-    
+
     List(site.url)
     utils.eod()
 
@@ -46,9 +47,9 @@ def Main():
 @site.register()
 def List(url):
     html = utils.getHtml(url, site.url)
-    
+
     delimiter = 'class="item'
-    re_videopage = 'href="([^"]+/videos/\d+/[^"]+/)"'
+    re_videopage = r'href="([^"]+/videos/\d+/[^"]+/)"'
     re_name = 'title="([^"]+)"'
     re_img = 'data-original="([^"]+)"'
     re_duration = 'class="views-counter2"[^>]*>([^<]+)'
@@ -88,7 +89,7 @@ def Categories(url):
 @site.register()
 def Models(url):
     html = utils.getHtml(url, site.url)
- 
+
     delimiter = 'class="item'
     re_modelpage = 'href="([^"]+/models/[^"]+/)"'
     re_name = 'title="([^"]+)"'
@@ -101,11 +102,11 @@ def Models(url):
             match_url = re.search(re_modelpage, model, flags=re.DOTALL | re.IGNORECASE)
             match_name = re.search(re_name, model, flags=re.DOTALL | re.IGNORECASE)
             match_img = re.search(re_img, model, flags=re.DOTALL | re.IGNORECASE)
-            
+
             if match_url and match_name:
                 img = match_img.group(1) if match_img else site.img_cat
                 site.add_dir(match_name.group(1), match_url.group(1), 'List', img, '')
-     
+
     match = re.search(r'class="page-current"><span>(\d+)<.+?class="next">.+?data-block-id="([^"]+)"\s+data-parameters="([^"]+)">', html, re.DOTALL | re.IGNORECASE)
     if match:
         npage = int(match.group(1)) + 1
@@ -133,16 +134,16 @@ def Playvid(url, name, download=None):
 
     vp = utils.VideoPlayer(name, download)
     html = utils.getHtml(url)
-    
-    license = re.search(r"license_code:\s*'(\$\d+)",html, flags=re.DOTALL | re.IGNORECASE)
-    video_url = re.search(r"video_url:\s*'([^']+)",html, flags=re.DOTALL | re.IGNORECASE)
-    
+
+    license = re.search(r"license_code:\s*'(\$\d+)", html, flags=re.DOTALL | re.IGNORECASE)
+    video_url = re.search(r"video_url:\s*'([^']+)", html, flags=re.DOTALL | re.IGNORECASE)
+
     if license and video_url:
         lc = license.group(1)
         vu = video_url.group(1)
-        
+
         final_url = kvs_decode(vu, lc)
-   
+
         final_url += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
         vp.play_from_direct_link(final_url)
     else:

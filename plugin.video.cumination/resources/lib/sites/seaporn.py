@@ -49,6 +49,7 @@ def List(url, page=1):
     progress = utils.progress
     progress.create('SeaPorn', 'Loading videos..')
 
+    np = None
     while len(videodict) < 40:
         listhtml = utils.getHtml(url, '')
         match = re.compile('entry-title"><a href="([^"]+)"[^>]+>([^<]+).*?<time[^>]+>([^<]+)<.*?src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(listhtml)

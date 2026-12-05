@@ -29,19 +29,19 @@ sortlistxt = [addon.getLocalizedString(30022), addon.getLocalizedString(30023), 
 
 
 @site.register(default_mode=True)
-def XTMain():
+def Main():
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'XTCat', site.img_cat)
-    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'XTSearch', site.img_search)
+    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
     Sort = '[COLOR hotpink]Current sort:[/COLOR] ' + sortlistxt[int(addon.getSetting("sortxt"))]
-    site.add_dir(Sort, '', 'XTSort', '', '')
-    XTList(site.url + '?filter=latest', 1)
+    site.add_dir(Sort, '', 'Sort', '', '')
+    List(site.url + '?filter=latest', 1)
     utils.eod()
 
 
 @site.register()
-def XTSort():
+def Sort():
     addon.openSettings()
-    XTMain()
+    Main()
 
 
 @site.register()
@@ -52,7 +52,7 @@ def XTCat(url):
         match = re.compile(r'<article.+?href="([^"]+)"\s*title="([^"]+).+?src="([^"]+)', re.DOTALL | re.IGNORECASE).findall(cathtml)
         for catpage, name, img in match:
             catpage = catpage + 'page/1/' if catpage.endswith('/') else catpage + '/page/1/'
-            site.add_dir(name, catpage, 'XTList', img, 1)
+            site.add_dir(name, catpage, 'List', img, 1)
         pagination = re.findall('class="pagination">(.+?</ul>)', cathtml)[0]
         np = re.search('class="current".+?href="([^"]+)', pagination)
         if np:
@@ -63,19 +63,19 @@ def XTCat(url):
 
 
 @site.register()
-def XTSearch(url, keyword=None):
+def Search(url, keyword=None):
     searchUrl = url
     if not keyword:
-        site.search_dir(url, 'XTSearch')
+        site.search_dir(url, 'Search')
     else:
         title = keyword.replace(' ', '+')
         searchUrl = searchUrl + title
-        XTList(searchUrl, 1)
+        List(searchUrl, 1)
 
 
 @site.register()
-def XTList(url, page=1):
-    sort = getXTSortMethod()
+def List(url, page=1):
+    sort = getSortMethod()
     if re.search(r'\?', url, re.DOTALL | re.IGNORECASE):
         url = url + '&filter=' + sort
     else:
@@ -85,21 +85,21 @@ def XTList(url, page=1):
     match = re.compile(r'<article.+?href="([^"]+)"\s*title="([^"]+).+?src="([^"]+)', re.DOTALL | re.IGNORECASE).findall(listhtml)
     for videopage, name, img in match:
         name = utils.cleantext(name)
-        site.add_download_link(name, videopage, 'XTVideo', img, name)
+        site.add_download_link(name, videopage, 'Playvid', img, name)
 
     npage = re.search('href="([^"]+)">Next', listhtml, re.DOTALL | re.IGNORECASE)
     if npage:
-        site.add_dir('Next Page ...', npage.group(1), 'XTList', site.img_next, npage)
+        site.add_dir('Next Page ...', npage.group(1), 'List', site.img_next, npage)
     else:
         pagination = re.findall('class="pagination">(.+?</ul>)', listhtml)[0]
         np = re.search('class="current".+?href="([^"]+)', pagination)
         if np:
-            site.add_dir('Next Page ...', np.group(1), 'XTList', site.img_next)
+            site.add_dir('Next Page ...', np.group(1), 'List', site.img_next)
     utils.eod()
 
 
 @site.register()
-def XTVideo(url, name, download=None):
+def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     videohtml = utils.getHtml(url, site.url)
     match = re.search(r'player"><iframe.+?src="([^"]+)', videohtml, re.DOTALL | re.IGNORECASE)
@@ -116,7 +116,7 @@ def XTVideo(url, name, download=None):
     vp.play_from_site_link(url, url)
 
 
-def getXTSortMethod():
+def getSortMethod():
     sortoptions = {0: 'date',
                    1: 'title',
                    2: 'views',

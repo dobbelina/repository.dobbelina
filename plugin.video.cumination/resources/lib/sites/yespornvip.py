@@ -51,6 +51,7 @@ def Main():
     List(site.url)
     utils.eod()
 
+
 @site.register()
 def List(url):
     listhtml = utils.getHtml(url)
@@ -69,7 +70,7 @@ def List(url):
     for urlpage, name, img, quality, duration, embed in match:
         name = utils.cleantext(name)
         videopage = site.url + 'embed/' + embed
-        site.add_download_link(name+ u' [COLOR yellow]({0})[/COLOR][COLOR hotpink] [{1}][/COLOR]'.format(duration, quality), videopage, 'Playvid', img, name)
+        site.add_download_link(name + u' [COLOR yellow]({0})[/COLOR][COLOR hotpink] [{1}][/COLOR]'.format(duration, quality), videopage, 'Playvid', img, name)
 
     m = re.search(
         r"<a[^>]*class=['\"]next['\"][^>]*data-parameters=['\"][^'\"]*from:(\d+)",
@@ -80,8 +81,7 @@ def List(url):
     if m:
         nextpage = m.group(1)
         url = url.split('?from=')[0] + '?from=' + nextpage if '?from=' in url else url + '?from=' + nextpage
-        site.add_dir('Next Page... ({0})'.format(nextpage),
-                    url, 'List', site.img_next)
+        site.add_dir('Next Page... ({0})'.format(nextpage), url, 'List', site.img_next)
     utils.eod()
 
 
@@ -99,16 +99,16 @@ def Playvid(url, name, download=None):
 
     vp = utils.VideoPlayer(name, download)
     html = utils.getHtml(url)
-    
-    license = re.search(r"license_code:\s*'(\$\d+)",html, flags=re.DOTALL | re.IGNORECASE)
-    video_url = re.search(r"video_url:\s*'([^']+)",html, flags=re.DOTALL | re.IGNORECASE)
-    
+
+    license = re.search(r"license_code:\s*'(\$\d+)", html, flags=re.DOTALL | re.IGNORECASE)
+    video_url = re.search(r"video_url:\s*'([^']+)", html, flags=re.DOTALL | re.IGNORECASE)
+
     if license and video_url:
         lc = license.group(1)
         vu = video_url.group(1)
-        
+
         final_url = kvs_decode(vu, lc)
-   
+
         final_url += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
         vp.play_from_direct_link(final_url)
     else:
@@ -131,26 +131,8 @@ def play_from_kt_player(self, html, url=None):
         match = re.compile(r"video(?:_|_alt_)url\d?: '([^']+)'.+?postfix\s*:\s*'([^']+)'", re.DOTALL | re.IGNORECASE).findall(html)
 
     sources = {qual: videourl for videourl, qual in match}
-    import xbmcgui
     videourl = list(sources.values())[0]
-    '''if len(sources.keys()) == 1:
-        videourl = list(sources.values())[0]
-    else:
-        try:
-            videourl = utils.prefquality(sources, sort_by=lambda x: 2160 if x == '4k' else int(x.split('p')[0]), reverse=True)
-        except:
-            videourl = utils.selector('Select quality', sources, reverse=True)
-    data = utils.getHtml(videourl, url)
-    videourl_match = re.search(r'file\s*:\s*"([^"]+)"', data, re.DOTALL | re.IGNORECASE)
-   
 
-    if not videourl:
-        self.progress.close()
-        return
-    if '?login' in videourl:
-        utils.notify(i18n('oh_oh'), i18n('Login required for this quality.'))
-        self.progress.close()
-        return'''
     if videourl.startswith('function/0/'):
         if not license:
             utils.notify(i18n('oh_oh'), 'Unable to play video: License code not found')

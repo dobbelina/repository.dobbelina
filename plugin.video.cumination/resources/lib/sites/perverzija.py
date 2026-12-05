@@ -184,6 +184,9 @@ class _PlaybackError(Exception):
 
 
 def _fresh_player_text(url, referer, api=False):
+    # parsed_url = urllib_parse.urlsplit(url)
+    # operation = urllib_parse.parse_qs(parsed_url.query).get('op', ['page'])[0]
+    # utils.kodilog('Perverzija: _fresh_player_text() host={} path={} op={}'.format(parsed_url.hostname, parsed_url.path, operation))
     headers = {'User-Agent': utils.USER_AGENT, 'Accept-Encoding': 'identity',
                'Cache-Control': 'no-cache'}
     if api:
@@ -198,9 +201,18 @@ def _xtremestream_hls(iframeurl, iframehtml):
     if boot:
         video_id, video_token = boot.groups()
         api_url = urllib_parse.urljoin(iframeurl, '/player/proto_api.php')
+        # XtremeStream only issues a cast playlist after its normal player
+        # key and manifest requests establish the playback proof.
+        query = {'data': video_id, 'vt': video_token, 'op': 'key'}
+        player_key = _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl, api=True)
+        if len(player_key) != 16:
+            raise _PlaybackError('Unable to initialize the XtremeStream playback session')
+        query.update(op='manifest')
+        if not _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl):
+            raise _PlaybackError('Unable to initialize the XtremeStream playback session')
         query = {'data': video_id, 'vt': video_token, 'op': 'castsign'}
         cast_token = _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl, api=True).strip()
-        if not re.fullmatch(r'[A-Za-z0-9_+./=-]{16,512}', cast_token):
+        if not re.fullmatch(r'[A-Za-z0-9_+./=-]{16,512}(?:~(?:\d{1,3}\.){2,3}\d{1,3})?', cast_token):
             raise _PlaybackError('Unable to create the XtremeStream playback session')
         query.update(op='castmaster', ct=cast_token)
         playlist_url = api_url + '?' + urllib_parse.urlencode(query)
@@ -214,7 +226,7 @@ def _xtremestream_hls(iframeurl, iframehtml):
         playlist_url = urllib_parse.urljoin(iframeurl, loader.group(1)) + video_id.group(1)
 
     playlist = _fresh_player_text(playlist_url, iframeurl)
-    if not playlist.lstrip('\ufeff\r\n ').startswith('#EXTM3U'):
+    if not playlist.lstrip('\ufeff \t\r\n').startswith('#EXTM3U'):
         raise _PlaybackError('XtremeStream did not return a playable HLS playlist')
 
     # Retain the complete master when it declares separate audio renditions.
@@ -249,37 +261,3 @@ def _hls_play_url(url, referer):
         url += ('&' if '?' in url else '?') + 'filename=stream.m3u8'
     headers = {'User-Agent': utils.USER_AGENT, 'Referer': referer}
     return url + '|' + urllib_parse.urlencode(headers)
-
-
-# @site.register()
-# def Play(url, name, download=None):
-#     vp = utils.VideoPlayer(name, download=download, IA_check='skip')
-#     videohtml = utils.getHtml(url)
-#     match = re.compile(r'"player-embed"\s*>\s*?<iframe.*?src="([^"]+)"', re.IGNORECASE | re.DOTALL).search(videohtml)
-#     if match:
-#         iframeurl = match.group(1)
-#         if 'xtremestream' in iframeurl:
-#             vp.progress.update(25, "[CR]Loading video page[CR]")
-#             iframehtml = utils.getHtml(iframeurl, url)
-#             videoid = re.compile(r'''var\s*video_id\s*=\s*[`'"]([^`'"]+).+?var\s*m3u8_loader_url\s=\s[`'"]([^`'"]+)''', re.IGNORECASE | re.DOTALL).findall(iframehtml)[0]
-#             vp.progress.update(50, "[CR]Looking for qualities[CR]")
-#             m3u8html = utils.getHtml(videoid[1] + videoid[0], iframeurl)
-#             links = re.compile(r"resolution=\d+x(\d+)[^\n]*\n([^\s]+)", re.IGNORECASE | re.DOTALL).findall(m3u8html)
-#             links = {key: value for key, value in links}
-#             videourl = utils.prefquality(links, sort_by=lambda x: int(x), reverse=True)
-#             vp.progress.update(75, "[CR]Loading selected quality[CR]")
-#             m3u8html = utils.getHtml(videourl, iframeurl)
-#             myplaylist = utils.TRANSLATEPATH("special://temp/myPlaylist.m3u8")
-#             with open(myplaylist, 'w') as f:
-#                 f.write(m3u8html)
-#             myparent = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:PROGRAM-ID=1\n{0}".format(myplaylist)
-#             videourl = utils.TRANSLATEPATH("special://temp/myParent.mp4")
-#             with open(videourl, 'w') as f:
-#                 f.write(myparent)
-#             vp.play_from_direct_link(videourl)
-#         elif vp.resolveurl.HostedMediaFile(iframeurl).valid_url():
-#             vp.play_from_link_to_resolve(iframeurl)
-#         else:
-#             utils.notify('Oh oh', 'No other video hosts supported yet')
-#     else:
-#         utils.notify('Oh oh', 'No video found')

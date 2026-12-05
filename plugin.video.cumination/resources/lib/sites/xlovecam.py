@@ -34,11 +34,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # Py2 + Py3 compatibility
 try:
-    from urllib.parse import quote, quote_plus, unquote, parse_qs, urlparse, urljoin
+    from urllib.parse import quote, quote_plus, unquote, urlparse
 except ImportError:
     from urllib import quote, quote_plus, unquote
-    import urlparse 
-    from urlparse import urljoin
+    import urlparse
     parse_qs = urlparse.parse_qs
     urlparse = urlparse.urlparse
 
@@ -56,6 +55,7 @@ FAVORITES = {}
 _proxy_servers = {}
 _proxy_threads = {}
 addon = utils.addon
+
 
 @site.register(default_mode=True)
 def Main():
@@ -75,7 +75,7 @@ def List(url):
         utils.addon.setSetting("xlovecam_sort", '35|Most Popular')
 
     xlovecam_filter_id= utils.addon.getSetting('xlovecam_filter_id')
-    xlovecam_filter_value= utils.addon.getSetting('xlovecam_filter_value')    
+    xlovecam_filter_value= utils.addon.getSetting('xlovecam_filter_value')
     if not xlovecam_filter_id:
         xlovecam_filter_id = ''
         xlovecam_filter_value = ''
@@ -104,7 +104,7 @@ def List(url):
     if val.startswith("{") or val.startswith("%7B"):
         val = json.loads(unquote(val))["value"]
         # fid = json.loads(unquote(val))["filter_id"]
-    
+
     if sid:
         sort_id = int(sid)
 
@@ -265,6 +265,7 @@ def Filter(url):
     utils.addon.setSetting("xlovecam_filter_id", str(chosen_filter_id) + '|' + labels[selection] + '=' + values[sel])
     utils.refresh()
 
+
 def xlovecam_online_list(nextQuery=None, filter=None):
     init = requests.get("https://www.xlovecam.com/en/")
     cookies = init.cookies.get_dict()
@@ -329,6 +330,7 @@ def xlovecam_get_csrf():
     token = re.search(r'csrfProtectionToken\s*=\s*"([^"]+)"', html)
     return token.group(1) if token else ""
 
+
 def getFavorites():
     favorites = {}
     conn = sqlite3.connect(utils.favoritesdb)
@@ -339,6 +341,7 @@ def getFavorites():
     c.close()
     return favorites
 
+
 @site.register()
 def online(url):
     if utils.addon.getSetting("online_only") == "true":
@@ -346,6 +349,7 @@ def online(url):
     else:
         utils.addon.setSetting("online_only", "true")
     utils.refresh()
+
 
 @site.register()
 def onlineFav():
@@ -370,7 +374,7 @@ def onlineFav():
         else:
             continue
         contextrecord = (utils.addon_sys + "?mode=chaturbate.Record&id=" + quote_plus(name))
-        contextmenu=[(('[COLOR violet]Find recordings featuring [/COLOR]{}'.format(name), 'RunPlugin(' + contextrecord + ')'))]
+        contextmenu = [(('[COLOR violet]Find recordings featuring [/COLOR]{}'.format(name), 'RunPlugin(' + contextrecord + ')'))]
         try:
             site.add_download_link(name, videourl, "Playvid", img, contextm=contextmenu, fav='del')
         except:
@@ -427,7 +431,7 @@ class HLSProxy(BaseHTTPRequestHandler):
                 if seg.startswith("http"):
                     return match.group(0)
                 return f'#EXTINF:{match.group(2)}\n{BASE_URL}{seg.lstrip("/")}'
-            
+
             text = re.sub(
                 r'#EXTINF:([0-9\.]+)\s*\n([^\n]+)',
                 lambda m: f'#EXTINF:{m.group(1)}\n{BASE_URL}{m.group(2).lstrip("/")}',
@@ -554,6 +558,7 @@ class HLSProxy(BaseHTTPRequestHandler):
             if chunk:
                 self.wfile.write(chunk)
 
+
 def start_generic_proxy(port):
     global _proxy_servers, _proxy_threads
 
@@ -583,6 +588,7 @@ def stop_generic_proxy(port):
         del _proxy_servers[port]
         del _proxy_threads[port]
 
+
 class ProxyMonitor(xbmc.Monitor):
     def __init__(self, port):
         super().__init__()
@@ -594,6 +600,7 @@ class ProxyMonitor(xbmc.Monitor):
     def onPlayBackEnded(self):
         stop_generic_proxy(self.port)
 
+
 @site.register()
 def Playvid(url, name):
     if '[OFFLINE]' in name:
@@ -602,7 +609,7 @@ def Playvid(url, name):
     PORT = PROXY_PORT
 
     start_generic_proxy(PORT)
-    monitor = ProxyMonitor(PORT)
+    # monitor = ProxyMonitor(PORT)
 
     vp = utils.VideoPlayer(name)
     vp.progress.update(25, "[CR]{}[CR]".format(utils.i18n('Loading video page')))
@@ -649,7 +656,6 @@ def Playvid(url, name):
         reverse=False
     )
 
-
     if not videourl:
         vp.progress.close()
         stop_generic_proxy(PORT)
@@ -672,7 +678,6 @@ def Playvid(url, name):
     vp.play_from_direct_link(proxy_url)
 
     vp.progress.close()
-
 
 
 def Playvid(url, name, download=None):

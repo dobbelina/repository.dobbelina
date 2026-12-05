@@ -33,7 +33,7 @@ ptlength = utils.addon.getSetting("ptlength") or 'All'
 
 
 @site.register(default_mode=True)
-def PTMain():
+def Main():
     site.add_dir('[COLOR hotpink]Length: [/COLOR] [COLOR orange]{0}[/COLOR]'.format(ptlength), '', 'PTLength', '', Folder=False)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', '{0}categories/'.format(site.url), 'PTCat', site.img_cat)
     site.add_dir('[COLOR hotpink]Models[/COLOR]', '', 'PTModelsAZ', site.img_models)
@@ -43,7 +43,7 @@ def PTMain():
         site.add_dir('[COLOR hotpink]Login[/COLOR]', '', 'PTLogin', site.img_login, Folder=False)
     elif ptlogged:
         site.add_dir('[COLOR hotpink]Porntrex account (favorites, subscriptions)[/COLOR]', '', 'PTAccount', '')
-    ptlist = PTList('{0}latest-updates/{1}'.format(site.url, lengthChoices[ptlength]), 1)
+    ptlist = List('{0}latest-updates/{1}'.format(site.url, lengthChoices[ptlength]), 1)
     if not ptlist:
         utils.eod()
 
@@ -51,9 +51,9 @@ def PTMain():
 @site.register()
 def PTAccount():
     ptuser = utils.addon.getSetting('ptuser')
-    site.add_dir('[COLOR hotpink]Subscription videos[/COLOR]', '{0}my/subscriptions/?mode=async&function=get_block&block_id=list_videos_videos_from_my_subscriptions&sort_by=&from_my_subscriptions_videos=1'.format(site.url), 'PTList', page=1)
+    site.add_dir('[COLOR hotpink]Subscription videos[/COLOR]', '{0}my/subscriptions/?mode=async&function=get_block&block_id=list_videos_videos_from_my_subscriptions&sort_by=&from_my_subscriptions_videos=1'.format(site.url), 'List', page=1)
     site.add_dir('[COLOR hotpink]Manage subscriptions[/COLOR]', '{0}my/subscriptions/?mode=async&function=get_block&block_id=list_members_subscriptions_my_subscriptions&sort_by=added_date&from_my_subscriptions=1'.format(site.url), 'PTSubscriptions')
-    site.add_dir('[COLOR hotpink]PT Favorites[/COLOR]', site.url + 'my/favourites/videos/?mode=async&function=get_block&block_id=list_videos_my_favourite_videos&fav_type=0&playlist_id=0&sort_by=&from_my_fav_videos=1', 'PTList', site.img_favorites)
+    site.add_dir('[COLOR hotpink]PT Favorites[/COLOR]', site.url + 'my/favourites/videos/?mode=async&function=get_block&block_id=list_videos_my_favourite_videos&fav_type=0&playlist_id=0&sort_by=&from_my_fav_videos=1', 'List', site.img_favorites)
     site.add_dir('[COLOR hotpink]Logout {0}[/COLOR]'.format(ptuser), '', 'PTLogin', site.img_logout, Folder=False)
     utils.eod()
 
@@ -68,7 +68,7 @@ def PTLength():
 
 
 @site.register()
-def PTList(url, page=1):
+def List(url, page=1):
     hdr = dict(utils.base_hdrs)
     hdr['Cookie'] = get_cookies()
     try:
@@ -144,7 +144,7 @@ def PTList(url, page=1):
                                   + "&fav=add")
                     contextmenu.append(('[COLOR deeppink]Add to PT favorites[/COLOR]', 'RunPlugin(' + contextadd + ')'))
             plot = '{}\n{}'.format(name, age)
-            site.add_download_link(name, videopage, 'PTPlayvid', img, plot, contextm=contextmenu, duration=duration, quality=hd)
+            site.add_download_link(name, videopage, 'Playvid', img, plot, contextm=contextmenu, duration=duration, quality=hd)
         else:
             utils.notify("Oh oh", "No videos found")
     if re.search('<li class="next">', videos[-1], re.DOTALL | re.IGNORECASE):
@@ -171,13 +171,13 @@ def PTList(url, page=1):
             lastp = ''
 
         if search:
-            site.add_dir('Next Page (' + str(npage) + lastp + ')', url, 'PTList', site.img_next, npage)
+            site.add_dir('Next Page (' + str(npage) + lastp + ')', url, 'List', site.img_next, npage)
     utils.eod()
     return True
 
 
 @site.register()
-def PTPlayvid(url, name, download=None):
+def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
 
@@ -200,7 +200,7 @@ def PTCat(url):
         catpage += lengthChoices[ptlength]
         catpage += '?mode=async&function=get_block&block_id=list_videos_common_videos_list_norm&from=1'
         name = name + '[COLOR deeppink] ' + videos + '[/COLOR]'
-        site.add_dir(name, catpage, 'PTList', img, 1)
+        site.add_dir(name, catpage, 'List', img, 1)
     utils.eod()
 
 
@@ -210,7 +210,7 @@ def PTSearch(url, keyword=None):
         site.search_dir(url, 'PTSearch')
     else:
         searchUrl = url + keyword.replace(' ', '%20') + '/latest-updates/' + lengthChoices[ptlength] + '?mode=async&function=get_block&block_id=list_videos_videos&q=' + keyword.replace(' ', '%20') + '&category_ids=&sort_by=post_date+asc&from=01'
-        PTList(searchUrl, 1)
+        List(searchUrl, 1)
 
 
 @site.register()
@@ -255,7 +255,7 @@ def PTLogin(logged=True):
             utils.addon.setSetting('ptlogged', 'false')
             utils._getHtml(site.url + 'logout/')
             contexturl = (utils.addon_sys
-                          + "?mode=" + str('porntrex.PTMain'))
+                          + "?mode=" + str('porntrex.Main'))
             xbmc.executebuiltin('Container.Update(' + contexturl + ')')
     if logged:
         xbmc.executebuiltin('Container.Refresh')
@@ -284,7 +284,7 @@ def PTSubscriptions(url, page=1):
                           + "&what=" + str('unsubscribe'))
             contextmenu = ('[COLOR deeppink]Unsubscribe[/COLOR]', 'RunPlugin(' + contexturl + ')')
         url = url + '?mode=async&function=get_block&block_id=list_videos_common_videos_list_norm&sort_by=post_date&from4=1'
-        site.add_dir(name, url, 'PTList', img, 1, contextm=contextmenu)
+        site.add_dir(name, url, 'List', img, 1, contextm=contextmenu)
     if len(results) == 11:
         if not page:
             page = 1
@@ -397,9 +397,9 @@ def PTModels(url, page=1):
                           + "&id=" + str(id)
                           + "&what=" + str('subscribe'))
             contextmenu = ('[COLOR deeppink]Subscribe[/COLOR]', 'RunPlugin(' + contexturl + ')')
-            site.add_dir(name, url2, 'PTList', img, 1, contextm=contextmenu)
+            site.add_dir(name, url2, 'List', img, 1, contextm=contextmenu)
         else:
-            site.add_dir(name, url2, 'PTList', img, 1)
+            site.add_dir(name, url2, 'List', img, 1)
     if len(results) == 160:
         if not page:
             page = 1
@@ -426,5 +426,5 @@ def Lookupinfo(url):
         ("Tag", r'/(tags[^"]+)">([^<]+)</a>', ''),
         ("Uploader", r'/(members/[^"]+)">([^<]+)<', '')
     ]
-    lookupinfo = PorntrexLookup(site.url, url, 'porntrex.PTList', lookup_list)
+    lookupinfo = PorntrexLookup(site.url, url, 'porntrex.List', lookup_list)
     lookupinfo.getinfo()

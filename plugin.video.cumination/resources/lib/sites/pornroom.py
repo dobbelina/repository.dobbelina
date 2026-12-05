@@ -25,14 +25,14 @@ site = AdultSite('pornroom', '[COLOR hotpink]ThePornRoom[/COLOR]', 'https://thep
 
 
 @site.register(default_mode=True)
-def pornroom_main():
+def Main():
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'pornroom_cat', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
-    pornroom_list(site.url + '?filter=latest')
+    List(site.url + '?filter=latest')
 
 
 @site.register()
-def pornroom_list(url):
+def List(url):
     listhtml = utils.getHtml(url)
     if '0 videos found' in listhtml:
         utils.notify('No videos found', 'No videos found on this page')
@@ -47,7 +47,7 @@ def pornroom_list(url):
     np = re.compile(r'class="page-link current".+?href="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
     if np:
         page_number = np.group(1).split('/')[-2]
-        site.add_dir('Next Page (' + page_number + ')', np.group(1), 'pornroom_list', site.img_next)
+        site.add_dir('Next Page (' + page_number + ')', np.group(1), 'List', site.img_next)
 
     utils.eod()
 
@@ -58,7 +58,7 @@ def Search(url, keyword=None):
         site.search_dir(url, 'Search')
     else:
         searchUrl = url + keyword.replace(' ', '+')
-        pornroom_list(searchUrl)
+        List(searchUrl)
 
 
 @site.register()
@@ -68,7 +68,7 @@ def pornroom_cat(url):
     for catpage, name, img, videos in sorted(match, key=lambda x: x[1].strip().lower()):
         name = utils.cleantext(name.strip())
         name += ' [COLOR hotpink](' + videos.strip() + ')[/COLOR]'
-        site.add_dir(name, catpage + '?filter=latest', 'pornroom_list', img)
+        site.add_dir(name, catpage + '?filter=latest', 'List', img)
     utils.eod()
 
 
