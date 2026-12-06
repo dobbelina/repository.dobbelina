@@ -55,7 +55,11 @@ def List(url, section='all'):
     if section == 'search':
         jdata = json.loads(listhtml).get("result")
     else:
-        jdata = re.compile('<script id="__NEXT_DATA__" type="application/json">([^<]+)</script', re.DOTALL | re.IGNORECASE).findall(listhtml)[0]
+        next_data = re.search('<script id="__NEXT_DATA__" type="application/json">([^<]+)</script', listhtml, re.DOTALL | re.IGNORECASE,)
+        if not next_data:
+            utils.kodilog("Netflav response is missing its __NEXT_DATA__ listing payload")
+            return None
+        jdata = next_data.group(1)
         jdata = json.loads(jdata).get("props").get("initialState").get(section)
     page = jdata.get("page")
     pages = jdata.get("pages")

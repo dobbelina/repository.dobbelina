@@ -8,3 +8,4 @@
 - freeuseporn - fix listing
 - perverzija - fix playback
 - anybunny - fix playback
+- aagmaalpro - replaced with aagmaal.tech

@@ -16,16 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
 
+import json
 import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite('aagmaalpro', '[COLOR hotpink]Aag Maal Pro[/COLOR]', 'https://aagmaal.farm/', 'aagmaalpro.png', 'aagmaalpro')
+site = AdultSite('aagmaalpro', '[COLOR hotpink]Aag Maal Tech[/COLOR]', 'https://aagmaal.tech/', 'https://aagmaal.tech/wp-content/uploads/2024/02/aagmaal.techlogo.png', 'aagmaalpro')
 
 
 @site.register(default_mode=True)
 def Main():
-    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url, 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
     List(site.url)
     utils.eod()
@@ -34,87 +34,51 @@ def Main():
 @site.register()
 def List(url):
     listhtml = utils.getHtml(url, site.url)
-    match = re.compile(r'class="recent-item".+?src="([^"]+).+?href="([^"]+).+?>([^<]+)', re.DOTALL | re.IGNORECASE).findall(listhtml)
-    for img, videopage, name in match:
+    match = re.compile(r'data-post-id="\d+">\s*<a\s*href="([^"]+)"\s*title="([^"]+)".+?src\s*="([^"]+(?:\.jpg|\.webp))"(.+?)fa-clock-o"></i>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
+
+    for videopage, name, img, hd, duration in match:
         name = utils.cleantext(name)
-        site.add_download_link(name, videopage, 'Playvid', img, name)
+        hd = "HD" if 'class="hd-video">HD<' in hd else ""
+        site.add_download_link(name, videopage, 'Playvid', img, name, duration=duration, quality=hd)
 
-    np = re.compile(r'class="pagination">\s*.+?"current">.+?(?:</span>)?<a\s*href="([^"]+)').search(listhtml)
+    np = re.compile(r'class="pagination".+?"current">.+?href="([^"]+)"[^>]+>(\d+)<', re.DOTALL | re.IGNORECASE).search(listhtml)
+    utils.kodilog('Next page: {0}'.format(np))
+
     if np:
-        pgtxt = re.findall(r'class="pagination">\s*.+?"pages">([^<]+)', listhtml)[0]
-        pgtxt = 'Currently in {0}'.format(pgtxt)
-        site.add_dir('[COLOR hotpink]Next Page...[/COLOR] ({0})'.format(pgtxt), np.group(1), 'List', site.img_next)
-
-    utils.eod()
-
-
-@site.register()
-def List2(url):
-    listhtml = utils.getHtml(url, site.url)
-    items = re.compile(r'<article.+?/article>', re.DOTALL | re.IGNORECASE).findall(listhtml)
-    for item in items:
-        iurl, name, img = re.compile(r'title">\s*<a\s*href="([^"]+)">([^<]+).+?src="([^"]+)', re.DOTALL | re.IGNORECASE).findall(item)[0]
-        name = utils.cleantext(name)
-        site.add_download_link(name, iurl, 'Playvid', img, name)
-
-    np = re.compile(r'class="pagination">\s*.+?"current">.+?(?:</span>)?<a\s*href="([^"]+)').search(listhtml)
-    if np:
-        pgtxt = re.findall(r'class="pagination">\s*.+?"pages">([^<]+)', listhtml)[0]
-        pgtxt = 'Currently in {0}'.format(pgtxt)
-        site.add_dir('[COLOR hotpink]Next Page...[/COLOR] ({0})'.format(pgtxt), np.group(1), 'List2', site.img_next)
-
+        npage = np.group(1)
+        npnr = np.group(2)
+        site.add_dir('[COLOR hotpink]Next Page ({0})[/COLOR]'.format(npnr), npage, 'List', site.img_next)
     utils.eod()
 
 
 @site.register()
 def Playvid(url, name, download=None):
+    utils.kodilog('Playvid: {0}'.format(url))
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
     videourl = ''
     videopage = utils.getHtml(url, site.url)
-    links = re.compile(r'title="([^"]+)"\s*href="([^"]+)"\s*target').findall(videopage)
-
+    links = re.compile(r'<iframe src="([^"]+)').findall(videopage)
+    utils.kodilog('Links found: {0}'.format(links))
     if links:
-        links = {link for host, link in links if vp.resolveurl.HostedMediaFile(link)}
-        vp.play_from_link_list(links)
-        return
-    else:
-        r = re.search(r'<iframe\s*loading="lazy"\s*src="([^"]+)', videopage)
-        if r:
-            videourl = r.group(1)
+        smr_links = {link for link in links if vp.resolveurl.HostedMediaFile(link)}
+        if smr_links:
+            vp.play_from_link_list(smr_links)
         else:
-            r = re.search(r'<iframe.+?src="(http[^"]+)', videopage)
-            if r:
-                videourl = r.group(1)
-
-    if not videourl:
-        utils.notify(name, utils.i18n('not_found'))
-        vp.progress.close()
-        return
-
-    vp.play_from_link_to_resolve(videourl)
-
-
-@site.register()
-def Categories(url):
-
-    cathtml = utils.getHtml(url, site.url)
-    match = re.compile(r'class="cat-item.+?href="([^"]+)">([^<]+)', re.DOTALL).findall(cathtml)
-
-    for catpage, name in match:
-        if '\n' in name:
-            name = re.sub(r'\n\s*', ' ', name)
-        name = utils.cleantext(name)
-        site.add_dir(name, catpage, 'List2')
-    utils.eod()
+            for link in links:
+                if 'vidhost.pro' in link:
+                    apiurl = 'https://vidhost.pro/api/stream'
+                    filecode = re.search(r'vidhost.pro/e/([^?]+)', link).group(1)
+                    apiresponse = utils.postHtml(apiurl, json_data={"filecode": filecode, "device": "web", "codecs": ["av1", "h265"]})
+                    jdata = json.loads(apiresponse)
+                    videourl = jdata.get('streaming_url')
+                    if videourl:
+                        vp.play_from_direct_link(videourl)
 
 
 @site.register()
 def Search(url, keyword=None):
-    searchUrl = url
     if not keyword:
         site.search_dir(url, 'Search')
     else:
-        title = keyword.replace(' ', '+')
-        searchUrl = searchUrl + title
-        List2(searchUrl)
+        List(url + keyword.replace(' ', '+'))
