@@ -38,16 +38,14 @@ def Main():
 def List(url):
     listhtml = utils.getHtml(url)
     html = listhtml.split('>SHOULD WATCH<')[0]
-    match = re.compile(r'data-post-id="\d*?".*?href="([^"]+)"\s*title="([^"]+)">.*?data-src="([^"]+)"(.*?)</span', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    match = re.compile(r'data-video-id=".*?href="([^"]+)"\s*title="([^"]+)".*?src="([^"]+)"(.*?)</span', re.DOTALL | re.IGNORECASE).findall(listhtml)
     if match:
         for videourl, name, img, hd in match:
             name = utils.cleantext(name)
             hd = 'HD' if 'HD' in hd else ''
 
             contextmenu = []
-            contexturl = (utils.addon_sys
-                          + "?mode=" + str('taboofantazy.Lookupinfo')
-                          + "&url=" + urllib_parse.quote_plus(videourl))
+            contexturl = (utils.addon_sys + "?mode=taboofantazy.Lookupinfo&url=" + urllib_parse.quote_plus(videourl))
             contextmenu.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + contexturl + ')'))
 
             site.add_download_link(name, videourl, 'Play', img, name, contextm=contextmenu, quality=hd)
@@ -96,7 +94,7 @@ def Search(url, keyword=None):
 
 @site.register()
 def Play(url, name, download=None):
-    vp = utils.VideoPlayer(name, download=download, regex=r'itemprop="embedURL"\s*content="([^"]+)"')
+    vp = utils.VideoPlayer(name, download=download)
     vp.play_from_site_link(url)
 
 
