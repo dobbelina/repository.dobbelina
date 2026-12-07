@@ -407,7 +407,7 @@ class CBCMode(object):
             # data[offset : offset+block_size] = block
 
         self.IV = IV
-        return data.tostring()
+        return data.tobytes() if hasattr(data, 'tobytes') else data.tostring()
 
 ####
 

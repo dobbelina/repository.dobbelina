@@ -1,12 +1,2 @@
-[B]Version 1.1.211[/B]
-- reallifecam.us - site removed
-- beeg - fix listing, Categories
-- nonktube - fix listing, playback
-- xfantazy - new site
-- javmoe (javmama) - site removed
-- asianviralhub - fix listing
-- freeuseporn - fix listing
-- perverzija - fix playback
-- anybunny - fix playback
-- aagmaalpro - replaced with aagmaal.tech
-- taboofantazy - fix listing, playback
+[B]Version 1.1.212[/B]
+- classicadultcinema - new site
