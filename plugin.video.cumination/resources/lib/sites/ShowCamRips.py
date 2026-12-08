@@ -383,12 +383,17 @@ def List(url):
         site.add_download_link(title, videopage, 'showcamrips.Playvid', img_url, title)
     
     # Pagination
-    base_url = model_redirect if model_redirect else url
-    next_url = _get_next_page_url(listhtml, base_url, is_model_page, is_search, current_page)
+    re_npurl = r'class="delta. current".+?href="([^"]+)"'
+    re_npnr = r'class="delta. current".+?href=".+?en/(\d+)-pg/"'
+    # re_lpnr = r'aria-current="page".+?href.+?href=".*?=([^"]\d+)"'
+    utils.next_page(site, '{}.List'.format(site.name), listhtml, re_npurl, re_npnr, contextm='{}.GotoPage'.format(site.name))
+
+    # base_url = model_redirect if model_redirect else url
+    # next_url = _get_next_page_url(listhtml, base_url, is_model_page, is_search, current_page)
     
-    if next_url and next_url != url:
-        page_num = current_page + 1 if is_model_page else '...'
-        site.add_dir('Next Page ({})'.format(page_num), next_url, 'showcamrips.List', site.img_next)
+    # if next_url and next_url != url:
+    #     page_num = current_page + 1 if is_model_page else '...'
+    #     site.add_dir('Next Page ({})'.format(page_num), next_url, 'showcamrips.List', site.img_next)
     
     utils.eod()
 
@@ -471,63 +476,6 @@ def Search(url, keyword=None):
 
 @site.register()
 def Playvid(url, name, download=None):
-    """Lecture vidéo avec extraction multi-niveaux du stream"""
     vp = utils.VideoPlayer(name, download)
-    vp.progress.update(25, "[CR]Loading video page[CR]")
-    
-    listhtml = utils.getHtml(url, site.url)
-    
-    # Extraction iframe loading_video.php
-    iframe = re.search(r'<iframe[^>]*src=["\']([^"\']*loading_video\.php\?[^"\']+)', listhtml, re.I)
-    
-    if not iframe:
-        vp.progress.close()
-        utils.notify('ShowCamRips', 'Video not found')
-        return
-    
-    player_url = urllib_parse.urljoin(SITE_URL, html.unescape(iframe.group(1)))
-    vp.progress.update(50, "[CR]Loading player[CR]")
-    
-    player_html = utils.getHtml(player_url, url)
-    
-    # Détection redirection vers play.php
-    play_match = re.search(
-        r'window\.location\.href\s*=\s*[\'"](play\.php\?[^\'"]+)[\'"]',
-        player_html,
-        re.I
-    )
-    if play_match:
-        real_play_url = urllib_parse.urljoin(SITE_URL, html.unescape(play_match.group(1)))
-        player_html = utils.getHtml(real_play_url, player_url)
-        player_url = real_play_url
-    
-    # Extraction URL vidéo (multi-patterns)
-    video_url = None
-    
-    # Pattern video src
-    video_match = re.search(r'<video[^>]*src=["\']([^"\']+)["\']', player_html, re.I)
-    if video_match:
-        video_url = video_match.group(1)
-    
-    # Pattern source src
-    if not video_url:
-        video_match = re.search(r'<source[^>]*src=["\']([^"\']+)["\']', player_html, re.I)
-        if video_match:
-            video_url = video_match.group(1)
-    
-    # Pattern direct mp4
-    if not video_url:
-        video_match = re.search(r'(https?://[^\s"\'<>]+\.mp4[^\s"\'<>]*)', player_html, re.I)
-        if video_match:
-            video_url = video_match.group(1)
-    
-    if not video_url:
-        vp.progress.close()
-        utils.notify('ShowCamRips', 'Stream not found')
-        return
-    
-    video_url = html.unescape(video_url)
-    vp.progress.update(75, "[CR]Found stream[CR]")
-    
-    vp.play_from_direct_link(video_url + '|referer=' + player_url)
-    vp.progress.close()
+    vp.progress.update(25, "{}[CR]Loading video page[CR]".format(name))
+    vp.play_from_site_link(url)
