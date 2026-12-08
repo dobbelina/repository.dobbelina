@@ -96,5 +96,10 @@ STRINGS = {
     'clear_cache': 33011,
     'cache_cleared': 33012,
     'cookies_cleared': 33013,
-    'keyword_exists': 33014
+    'keyword_exists': 33014,
+    'date_released': 33029,
+    'select_tags': 33030,
+    'no_catalogue_tags': 33031,
+    'catalogue_tags_failed': 33032,
+    'video_tags': 33033
 }

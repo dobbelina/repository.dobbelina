@@ -687,3 +687,27 @@ msgstr ""
 msgctxt "#33027"
 msgid "Page Item Limit (0=no pagination)"
 msgstr ""
+
+msgctxt "#33028"
+msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+
+msgctxt "#33029"
+msgid "Released"
+msgstr "Released"
+
+msgctxt "#33030"
+msgid "Select one or more tags"
+msgstr "Select one or more tags"
+
+msgctxt "#33031"
+msgid "No tags found in the catalogue"
+msgstr "No tags found in the catalog"
+
+msgctxt "#33032"
+msgid "Could not load catalogue tags"
+msgstr "Could not load catalog tags"
+
+msgctxt "#33033"
+msgid "Tags"
+msgstr "Tags"
