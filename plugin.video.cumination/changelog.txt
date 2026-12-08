@@ -1,2 +1,3 @@
 [B]Version 1.1.212[/B]
 - classicadultcinema - new site
+- hanime - update listing, login and playback for v11 API; improve caching, tag filters, quality selection and video metadata
