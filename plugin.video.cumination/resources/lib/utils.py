@@ -889,7 +889,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not ('response' in locals() and response):
+    if not('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -902,6 +902,8 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
         result = response.read()
     if cencoding.lower() == 'br':
         result = decompress(result)
+
+
 
     encoding = None
     content_type = response.headers.get('content-type', '')
@@ -2066,7 +2068,7 @@ def fix_url(url, siteurl=None, baseurl=None):
     return url
 
 
-def videos_list(site, playvid, html, delimiter, re_videopage, re_name=None, re_img=None, re_quality=None, re_duration=None, contextm=None, skip=None, thumbnails=None, img_options=None, Folder=False):
+def videos_list(site, playvid, html, delimiter, re_videopage, re_name=None, re_img=None, re_desc=None, re_quality=None, re_duration=None, contextm=None, skip=None, thumbnails=None, img_options=None, Folder=False):
     if thumbnails:
         th = Thumbnails(site.name, img_options=img_options)
 
@@ -2086,6 +2088,11 @@ def videos_list(site, playvid, html, delimiter, re_videopage, re_name=None, re_i
                 match = re.search(re_name, video, flags=re.DOTALL | re.IGNORECASE)
                 if match:
                     name = cleantext(match.group(1))
+            desc = name
+            if re_desc:
+                match = re.findall(re_desc, video, flags=re.DOTALL | re.IGNORECASE)
+                if match:
+                    desc = cleantext(', '.join(match))
             img = ''
             if re_img:
                 match = re.search(re_img, video, flags=re.DOTALL | re.IGNORECASE)
@@ -2114,9 +2121,9 @@ def videos_list(site, playvid, html, delimiter, re_videopage, re_name=None, re_i
                 else:
                     cm = [(x[0], x[1].replace("&url=", "&url=" + urllib_parse.quote_plus(videopage))) for x in contextm]
             if Folder:
-                site.add_dir(name + ' [COLOR hotpink]({})[/COLOR]'.format(duration) if duration else '', videopage, playvid, img, name, contextm=cm)
+                site.add_dir(name + (' [COLOR hotpink]({})[/COLOR]'.format(duration) if duration else ''), videopage, playvid, img, name, contextm=cm, desc=desc)
             else:
-                site.add_download_link(name, videopage, playvid, img, name, quality=quality, duration=duration, contextm=cm)
+                site.add_download_link(name, videopage, playvid, img, desc, quality=quality, duration=duration, contextm=cm)
 
 
 def _bencode(text):
