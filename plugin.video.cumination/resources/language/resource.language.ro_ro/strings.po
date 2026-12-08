@@ -655,3 +655,27 @@ msgstr "sessionid"
 msgctxt "#33027"
 msgid "Page Item Limit (0=no pagination)"
 msgstr "Limită elemente pe pagină (0=fără paginare)"
+
+msgctxt "#33028"
+msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Autentificare Hanime: apăsări Tab până la Turnstile (0 = implicit: 3)"
+
+msgctxt "#33029"
+msgid "Released"
+msgstr "Data lansării"
+
+msgctxt "#33030"
+msgid "Select one or more tags"
+msgstr "Selectați una sau mai multe etichete"
+
+msgctxt "#33031"
+msgid "No tags found in the catalogue"
+msgstr "Nu s-au găsit etichete în catalog"
+
+msgctxt "#33032"
+msgid "Could not load catalogue tags"
+msgstr "Etichetele catalogului nu au putut fi încărcate"
+
+msgctxt "#33033"
+msgid "Tags"
+msgstr "Etichete"

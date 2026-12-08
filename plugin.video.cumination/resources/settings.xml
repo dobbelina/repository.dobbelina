@@ -73,6 +73,12 @@
         <setting type="lsep" label="33024" />
         <setting id="fs_enable" type="bool" label="33022" default="false" />
         <setting id="fs_host" enable="eq(-1,true)" type="text" label="33023" default="http://localhost:8191/v1"/>
+        <setting id="htvturnstiletabs" type="number" label="33028" default="0"/>
+        <setting id="htvauthversion" type="text" default="" visible="false"/>
+        <setting id="htvsessionexpires" type="text" default="0" visible="false"/>
+        <setting id="htvbrowserua" type="text" default="" visible="false"/>
+        <setting id="htvlogged" type="bool" default="false" visible="false"/>
+        <setting id="htvpremium" type="bool" default="false" visible="false"/>
         <setting type="lsep" label="33025" />
         <setting id="sessionid" type="text" label="33026" default=""/>
     </category>

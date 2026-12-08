@@ -687,3 +687,27 @@ msgstr "sessionid"
 msgctxt "#33027"
 msgid "Page Item Limit (0=no pagination)"
 msgstr "Limite d'éléments par page (0=pas de pagination)"
+
+msgctxt "#33028"
+msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Connexion Hanime : nombre d'appuis sur Tab jusqu'à Turnstile (0 = valeur par défaut : 3)"
+
+msgctxt "#33029"
+msgid "Released"
+msgstr "Date de sortie"
+
+msgctxt "#33030"
+msgid "Select one or more tags"
+msgstr "Sélectionnez une ou plusieurs étiquettes"
+
+msgctxt "#33031"
+msgid "No tags found in the catalogue"
+msgstr "Aucune étiquette trouvée dans le catalogue"
+
+msgctxt "#33032"
+msgid "Could not load catalogue tags"
+msgstr "Impossible de charger les étiquettes du catalogue"
+
+msgctxt "#33033"
+msgid "Tags"
+msgstr "Étiquettes"

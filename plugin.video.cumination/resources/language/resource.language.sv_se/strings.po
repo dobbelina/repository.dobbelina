@@ -687,3 +687,27 @@ msgstr "sessionid"
 msgctxt "#33027"
 msgid "Page Item Limit (0=no pagination)"
 msgstr "Begränsa sidelement (0=ingen paginering)"
+
+msgctxt "#33028"
+msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Hanime-inloggning: Tab-tryck till Turnstile (0 = standard: 3)"
+
+msgctxt "#33029"
+msgid "Released"
+msgstr "Utgiven"
+
+msgctxt "#33030"
+msgid "Select one or more tags"
+msgstr "Välj en eller flera taggar"
+
+msgctxt "#33031"
+msgid "No tags found in the catalogue"
+msgstr "Inga taggar hittades i katalogen"
+
+msgctxt "#33032"
+msgid "Could not load catalogue tags"
+msgstr "Kunde inte läsa in katalogens taggar"
+
+msgctxt "#33033"
+msgid "Tags"
+msgstr "Taggar"
