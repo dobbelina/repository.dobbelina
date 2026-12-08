@@ -1,2 +1,20 @@
 Site URL: https://hanime.tv
 Contact: admin@hanime.tv
+
+Login uses Hanime's v11 cookie API. Configure a FlareSolverr-compatible server
+in Cumination settings. The solver must return a Turnstile token for the sign-in
+page (solution.turnstile_token, or the populated cf-turnstile-response input).
+Cloudflare clearance cookies alone are not sufficient for login. Byparr and
+older FlareSolverr versions may not provide the required form token.
+
+If the widget requires interaction, current FlareSolverr supports
+tabs_till_verify. Configure "Hanime login: Tab presses to Turnstile" to match
+the keyboard focus order on the login page. 0 uses an initial count of 3 (from
+the autofocused Email field: Password, Show password, then Turnstile). This
+count is inferred from the current form and may need adjustment for the solver's
+browser. The addon always sends tabs_till_verify to enable form-token solving.
+Solver and Kodi requests must use the same public IP. Login reuses the solver's
+browser User-Agent and cookies. Your password is sent directly to auth.hanime.tv.
+The saved cookie session is checked using the v11 keep-alive endpoint and is
+removed locally when logging out. Successful live login still requires a
+compatible solver and the site's security checks to accept its token.
