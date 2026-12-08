@@ -387,14 +387,7 @@ def List(url):
     re_npnr = r'class="delta. current".+?href=".+?en/(\d+)-pg/"'
     # re_lpnr = r'aria-current="page".+?href.+?href=".*?=([^"]\d+)"'
     utils.next_page(site, '{}.List'.format(site.name), listhtml, re_npurl, re_npnr, contextm='{}.GotoPage'.format(site.name))
-
-    # base_url = model_redirect if model_redirect else url
-    # next_url = _get_next_page_url(listhtml, base_url, is_model_page, is_search, current_page)
-    
-    # if next_url and next_url != url:
-    #     page_num = current_page + 1 if is_model_page else '...'
-    #     site.add_dir('Next Page ({})'.format(page_num), next_url, 'showcamrips.List', site.img_next)
-    
+   
     utils.eod()
 
 
