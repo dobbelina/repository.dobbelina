@@ -19,6 +19,7 @@
 import re
 import xbmc
 import xbmcgui
+import xbmcplugin
 from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
@@ -27,8 +28,26 @@ from resources.lib.adultsite import AdultSite
 site = AdultSite("erome", "[COLOR hotpink]Erome[/COLOR]", "https://www.erome.com/", "https://www.erome.com/img/logo-erome-horizontal.png", "erome")
 
 
+FILTER_LABELS = {'vids': 'Videos only', 'pics': 'Photos only', 'both': 'Both'}
+
+
+def _get_filter():
+    val = utils.addon.getSetting('erome_filter')
+    return val if val in FILTER_LABELS else 'vids'
+
+
+@site.register()
+def SetFilter():
+    options = ['vids', 'pics', 'both']
+    sel = xbmcgui.Dialog().select('Erome Filter', [FILTER_LABELS[o] for o in options])
+    if sel >= 0:
+        utils.addon.setSetting('erome_filter', options[sel])
+        xbmc.executebuiltin('Container.Refresh')
+
+
 @site.register(default_mode=True)
 def Main():
+    site.add_dir('[COLOR hotpink]Filter: {}[/COLOR]'.format(FILTER_LABELS[_get_filter()]), '', 'SetFilter', '', Folder=False)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search?o=new&q=', 'Search', site.img_search)
     # site.add_dir('[COLOR hotpink]Search user[/COLOR]', site.url, 'Search_user', site.img_search)
     List(site.url + 'explore/new')
@@ -70,12 +89,20 @@ def List(url):
             cm_user = (utils.addon_sys + "?mode=" + str('erome.Related') + "&url=" + urllib_parse.quote_plus(site.url + user + '?t=posts'))
             cm = [('[COLOR deeppink]Author page [{}][/COLOR]'.format(user), 'RunPlugin(' + cm_user + ')')]
 
-        if pics and vids:
-            site.add_dir(name, iurl, 'List2', img, desc=name, section='both', contextm=cm)
-        elif pics:
-            site.add_dir(name, iurl, 'List2', img, desc=name, section='pics', contextm=cm)
-        elif vids:
-            site.add_dir(name, iurl, 'List2', img, desc=name, section='vids', contextm=cm)
+        flt = _get_filter()
+        if flt == 'vids':
+            if vids:
+                site.add_dir(name, iurl, 'List2', img, desc=name, section='vids', contextm=cm)
+        elif flt == 'pics':
+            if pics:
+                site.add_dir(name, iurl, 'List2', img, desc=name, section='pics', contextm=cm)
+        else:
+            if pics and vids:
+                site.add_dir(name, iurl, 'List2', img, desc=name, section='both', contextm=cm)
+            elif pics:
+                site.add_dir(name, iurl, 'List2', img, desc=name, section='pics', contextm=cm)
+            elif vids:
+                site.add_dir(name, iurl, 'List2', img, desc=name, section='vids', contextm=cm)
 
     re_npurl = r'class="page-item active"\D+>\d+<\D+href="([^"]+)"'
     re_npnr = r'class="page-item active"\D+>\d+<\D+href="[^"]+">(\d+)<'
@@ -92,7 +119,7 @@ def GotoPage(url, np, lp=None):
         if int(lp) > 0 and int(pg) > int(lp):
             utils.notify(msg='Out of range!')
             return
-        url = re.sub(r'page={}'.format(np), r'page={}'.format(pg), url, re.IGNORECASE)
+        url = re.sub(r'page={}'.format(np), r'page={}'.format(pg), url, flags=re.IGNORECASE)
         contexturl = (utils.addon_sys + "?mode=" + "erome.List&url=" + urllib_parse.quote_plus(url))
         xbmc.executebuiltin('Container.Update(' + contexturl + ')')
 
@@ -108,6 +135,7 @@ def List2(url, section):
         if len(items) > 1:
             items.pop(0)
             itemcount = 0
+            last_surl = None
             for item in items:
                 item = item.split('class="clearfix"')[0]
                 if 'class="video"' in item and section == 'vids':
@@ -115,6 +143,7 @@ def List2(url, section):
                     img, surl, hd, duration = re.findall(r'''poster="([^"]+).+?source\s*src="([^"]+).+?label='([^']+).+?class="duration"\s*>([^<]+)''', item, re.DOTALL)[0]
                     img += '|Referer={0}'.format(site.url)
                     surl += '|Referer={0}'.format(site.url)
+                    last_surl = surl
                     site.add_download_link('Video {0}'.format(itemcount), surl, 'Playvid', img, duration=duration, quality=hd)
                 elif 'class="video"' not in item and section == 'pics':
                     img = re.search(r'class="img-front(?:\s*lasyload)?"\s*(?:data-)?src="([^"]+)', item, re.DOTALL)
@@ -122,6 +151,10 @@ def List2(url, section):
                         itemcount += 1
                         img = img.group(1) + '|Referer={0}'.format(site.url)
                         site.add_img_link('Photo {0}'.format(itemcount), img, 'Showpic')
+            if section == 'vids' and itemcount == 1 and last_surl:
+                xbmcplugin.endOfDirectory(utils.addon_handle, succeeded=False)
+                xbmc.Player().play(last_surl)
+                return
 
     utils.eod()
 
