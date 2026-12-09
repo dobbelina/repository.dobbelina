@@ -47,7 +47,7 @@ def SetFilter():
 
 @site.register(default_mode=True)
 def Main():
-    site.add_dir('[COLOR hotpink]Filter: {}[/COLOR]'.format(FILTER_LABELS[_get_filter()]), '', 'SetFilter', '')
+    site.add_dir('[COLOR hotpink]Filter: {}[/COLOR]'.format(FILTER_LABELS[_get_filter()]), '', 'SetFilter', '', Folder=False)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search?o=new&q=', 'Search', site.img_search)
     # site.add_dir('[COLOR hotpink]Search user[/COLOR]', site.url, 'Search_user', site.img_search)
     List(site.url + 'explore/new')
@@ -119,7 +119,7 @@ def GotoPage(url, np, lp=None):
         if int(lp) > 0 and int(pg) > int(lp):
             utils.notify(msg='Out of range!')
             return
-        url = re.sub(r'page={}'.format(np), r'page={}'.format(pg), url, re.IGNORECASE)
+        url = re.sub(r'page={}'.format(np), r'page={}'.format(pg), url, flags=re.IGNORECASE)
         contexturl = (utils.addon_sys + "?mode=" + "erome.List&url=" + urllib_parse.quote_plus(url))
         xbmc.executebuiltin('Container.Update(' + contexturl + ')')
 
