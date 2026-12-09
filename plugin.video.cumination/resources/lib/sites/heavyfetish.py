@@ -20,10 +20,26 @@ import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from resources.lib.decrypters.kvsplayer import kvs_decode
+from six.moves import urllib_parse
 
-site = AdultSite('heavyfetish', '[COLOR hotpink]HeavyFetish[/COLOR]', 'https://heavyfetish.com/', 'heavyfetish.png', 'heavyfetish')
+ACCEPT_HDR = 'text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7'
+REFERER = 'https://heavyfetish.com/'
+
+site = AdultSite('heavyfetish', '[COLOR yellow]HeavyFetish[/COLOR]', 'https://heavyfetish.com/', 'heavyfetish.png', 'heavyfetish')
 
 addon = utils.addon
+
+def _img_url(url):
+    if not url:
+        return url
+    sep = '&' if '|' in url else '|'
+    return '{0}{1}Accept={2}&Referer={3}'.format(
+        url,
+        sep,
+        urllib_parse.quote(ACCEPT_HDR, safe=''),
+        urllib_parse.quote(REFERER, safe='')
+    )
+
 
 @site.register(default_mode=True)
 def Main():
@@ -71,7 +87,7 @@ def List(url):
         return
     for videopage, name, img, duration in matches:
         name = utils.cleantext(name) + ' [COLOR yellow][' + duration.strip() + '][/COLOR]'
-        site.add_download_link(name, videopage, 'Playvid', img, name)
+        site.add_download_link(name, videopage, 'Playvid', _img_url(img), name)
 
     np = re.compile(r'<li[^>]*class="next"[^>]*>.*?href="([^"]*?(\d+)[^"]*)"'
         , re.DOTALL | re.IGNORECASE).search(listhtml)
@@ -101,7 +117,7 @@ def ListSearch(url):
         return
     for videopage, name, img, duration in matches:
         name = utils.cleantext(name) + ' [COLOR yellow][' + duration.strip() + '][/COLOR]'
-        site.add_download_link(name, videopage, 'Playvid', img, name)
+        site.add_download_link(name, videopage, 'Playvid', _img_url(img), name)
 
     np = re.compile(r'class="last".+?;from_videos\+from_albums:([^:]+)">Last.+?;from_videos\+from_albums:([^:]+)">Next'
         , re.DOTALL | re.IGNORECASE).search(listhtml)
@@ -127,7 +143,7 @@ def Categories(url):
     for videopage, name, img, videos in matches:
         name = utils.cleantext(name) + ' [COLOR yellow][' + videos.strip() + '][/COLOR]'
         videopage = videopage + '?&sort_by=post_date'                            # '1/?&sort_by=post_date'
-        site.add_dir(name, videopage, 'List', img)
+        site.add_dir(name, videopage, 'List', _img_url(img))
 
     np = re.compile(r'class="next\spager".*?href="([^"]+)".*?'
         r';from:([^:]*\d)">.*?'
@@ -152,7 +168,7 @@ def Models(url):
     matches = pattern.findall(listhtml)
     for videopage, name, img, videos in matches:
         name = utils.cleantext(name) + ' [COLOR yellow][' + videos.strip() + '][/COLOR]'
-        site.add_dir(name, videopage, 'List', img)
+        site.add_dir(name, videopage, 'List', _img_url(img))
 
     np = re.compile(r'class="last".*?href="/fetish-models/([^/]+)/.*?'
         r'class="next".*?href="([^"]+/(\d+)/+)'
@@ -191,4 +207,3 @@ def Playvid(url, name, download=None):
         vp.play_from_direct_link(final_url)
     else:
         vp.play_from_site_link(url + ('/' if not url.endswith('/') else ''))
-
