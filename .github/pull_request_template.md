@@ -2,10 +2,10 @@
 - [ ] Bug fix
 - [ ] New site 
 - [ ] New feature
-
+- [ ] My code complies with Flake8 linting
+       
 ## If New Site
 - [ ] I have provided a DMCA details sitename.txt in the plugin.video.cumination\resources\about folder
-- [ ] My code complies with Flake8 linting
 
 ## Comments
 <!-- Describe your changes -->
