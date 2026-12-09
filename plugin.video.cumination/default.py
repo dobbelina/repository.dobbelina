@@ -78,12 +78,30 @@ def INDEX():
 
 
 @url_dispatcher.register()
+def manage_hidden_sites():
+    import xbmcgui
+    hidden = set(s for s in utils.addon.getSetting('hidden_sites').split(',') if s)
+    all_sites = sorted(AdultSite.get_sites(), key=lambda y: y.get_clean_title().lower())
+    names = [s.get_clean_title() for s in all_sites]
+    preselect = [i for i, s in enumerate(all_sites) if s.name in hidden]
+    sel = xbmcgui.Dialog().multiselect('Select sites to HIDE', names, preselect=preselect)
+    if sel is not None:
+        new_hidden = ','.join(all_sites[i].name for i in sel)
+        utils.addon.setSetting('hidden_sites', new_hidden)
+        xbmc.executebuiltin('Container.Refresh')
+
+
+@url_dispatcher.register()
 def site_list():
+    hidden = set(s for s in utils.addon.getSetting('hidden_sites').split(',') if s)
+    url_dispatcher.add_dir('[COLOR hotpink]Manage hidden sites ({})[/COLOR]'.format(len(hidden)), '', 'manage_hidden_sites', '', '', list_avail=False)
     custom_listitems = favorites.get_custom_listitems()
     custom_listitems_dict = {}
     for x in custom_listitems:
         custom_listitems_dict[x[0]] = x[1]
     for x in sorted(AdultSite.get_sites(), key=lambda y: y.get_clean_title().lower(), reverse=False):
+        if x.name in hidden:
+            continue
         if x.custom:
             utils.kodilog('{0}: {1}'.format(utils.i18n('list_custom'), x.title), xbmc.LOGDEBUG)
         title = x.title
