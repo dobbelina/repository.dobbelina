@@ -3,3 +3,4 @@
 - hanime - update listing, login and playback for v11 API; improve caching, tag filters, quality selection and video metadata
 - Wildkittys - new site
 - ShowCamRips - fix pagination
+- Erome added filter view
