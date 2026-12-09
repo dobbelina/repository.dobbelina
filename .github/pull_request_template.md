@@ -1,5 +1,5 @@
 ## Prerequisites
-- [ ] My code complies with Flake8 linting, (with the exception of rules E501, E722, E402, and W503)
+- [ ] My code complies with Flake8 linting (with the exception of rules E501, E722, E402, and W503)
 
 ## Type of Change
 - [ ] Bug fix
