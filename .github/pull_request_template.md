@@ -1,11 +1,13 @@
+## Prerequisites
+- [ ] My code complies with Flake8 linting
+
 ## Type of Change
 - [ ] Bug fix
-- [ ] New site 
+- [ ] New site
 - [ ] New feature
-- [ ] My code complies with Flake8 linting
-       
+
 ## If New Site
-- [ ] I have provided a DMCA details sitename.txt in the plugin.video.cumination\resources\about folder
+- [ ] I have provided DMCA details (`sitename.txt`) in `plugin.video.cumination/resources/about`
 
 ## Comments
 <!-- Describe your changes -->
