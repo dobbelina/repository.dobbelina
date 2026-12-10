@@ -473,6 +473,70 @@ def downloadVideo(url, name):
         except:
             return None
 
+    def hlsDownload(text, base, headers, dest, dp, name):
+        def fetch(u):
+            return urlopen(Request(u, headers=headers), timeout=30).read()
+
+        def tostr(b):
+            return b if isinstance(b, str) else b.decode('utf-8', 'ignore')
+
+        def lines(t):
+            return [l.strip() for l in t.splitlines() if l.strip()]
+
+        ls = lines(text)
+        # Master playlist: pick the highest-bandwidth variant
+        if any(l.startswith('#EXT-X-STREAM-INF') for l in ls):
+            best, best_bw = None, -1
+            for i, l in enumerate(ls):
+                if l.startswith('#EXT-X-STREAM-INF') and i + 1 < len(ls):
+                    m = re.search(r'BANDWIDTH=(\d+)', l)
+                    bw = int(m.group(1)) if m else 0
+                    if bw > best_bw:
+                        best, best_bw = ls[i + 1], bw
+            base = urllib_parse.urljoin(base, best)
+            ls = lines(tostr(fetch(base)))
+
+        if any('METHOD=AES' in l for l in ls if l.startswith('#EXT-X-KEY')):
+            dialog.ok("Cumination", "Encrypted HLS streams can't be downloaded.")
+            return False
+
+        segments = [urllib_parse.urljoin(base, l) for l in ls if not l.startswith('#')]
+        if not segments:
+            dialog.ok("Cumination", '{0}[CR]{1}'.format(i18n('unkn_size'), i18n('no_dnld')))
+            return False
+
+        init = None
+        for l in ls:
+            m = re.match(r'#EXT-X-MAP:.*URI="([^"]+)"', l)
+            if m:
+                init = urllib_parse.urljoin(base, m.group(1))
+                break
+
+        f = xbmcvfs.File(dest, 'w')
+        try:
+            if init:
+                f.write(fetch(init))
+            total = len(segments)
+            for n, seg in enumerate(segments, 1):
+                if dp.iscanceled():
+                    dp.close()
+                    return False
+                data = None
+                for attempt in range(3):
+                    try:
+                        data = fetch(seg)
+                        break
+                    except Exception:
+                        xbmc.sleep(1000)
+                if data is None:
+                    dialog.ok("Cumination", i18n('dnld_fail'))
+                    return False
+                f.write(data)
+                dp.update(int(n * 100 / total), '{0}[CR]Segment {1}/{2}'.format(name[:50], n, total))
+        finally:
+            f.close()
+        return True
+
     def doDownload(url, dest, dp, name):
         headers = {}
         if '|' in url:
@@ -487,6 +551,12 @@ def downloadVideo(url, name):
         if not resp:
             dialog.ok("Cumination", '{0}[CR]{1}'.format(i18n('dnld_fail'), i18n('no_resp')))
             return False
+        ctype = (resp.headers.get('Content-Type') or '').lower()
+        if '.m3u8' in url.split('?')[0].lower() or 'mpegurl' in ctype:
+            body = resp.read(1048576)
+            text = body if isinstance(body, str) else body.decode('utf-8', 'ignore')
+            if text.lstrip().startswith('#EXTM3U'):
+                return hlsDownload(text, resp.geturl(), headers, dest, dp, name)
         try:
             content = int(resp.headers['Content-Length'])
         except:
@@ -499,6 +569,10 @@ def downloadVideo(url, name):
             six.print_("Download is resumable")
 
         if content < 1:
+            body = resp.read(1048576)
+            text = body if isinstance(body, str) else body.decode('utf-8', 'ignore')
+            if text.lstrip().startswith('#EXTM3U'):
+                return hlsDownload(text, resp.geturl(), headers, dest, dp, name)
             dialog.ok("Cumination", '{0}[CR]{1}'.format(i18n('unkn_size'), i18n('no_dnld')))
             return False
 
@@ -1842,7 +1916,7 @@ class VideoPlayer():
             videourl = getVideoLink(videourl, referer)
 
         ua = user_agent if user_agent else USER_AGENT
-        videourl += '|User-Agent={0}'.format(ua)
+        videourl += '|User-Agent={0}'.format(urllib_parse.quote(ua))
         if referer:
             videourl += '&Referer={0}'.format(referer)
 

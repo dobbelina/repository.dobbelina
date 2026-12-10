@@ -4,3 +4,4 @@
 - Wildkittys - new site
 - ShowCamRips - fix pagination
 - Erome added filter view
+- Fixed downloads failing with "Unknown file size" on HLS sites
