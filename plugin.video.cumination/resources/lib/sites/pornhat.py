@@ -178,6 +178,7 @@ def Play(url, name, download=None):
         videourl = utils.selector('Select quality', sources, setting_valid='qualityask', sort_by=lambda x: 1081 if x.lower() == '4k' else int(x[:-1]), reverse=True)
         if videourl:
             videourl = utils.getVideoLink(videourl, siteurl)
+            videourl += '|User-Agent={0}&Referer={1}'.format(urllib_parse.quote(utils.USER_AGENT), siteurl)
             vp.play_from_direct_link(videourl)
 
 
