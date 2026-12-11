@@ -44,6 +44,7 @@ from resources.lib.brotlidecpy import decompress
 from resources.lib.url_dispatcher import URL_Dispatcher
 from resources.lib.jsonrpc import toggle_debug
 from six.moves import (html_parser, http_cookiejar, urllib_error, urllib_parse, urllib_request)
+from resources.lib.aboutdialog import show_about
 
 cache = StorageServer.StorageServer("cumination", int(addon.getSetting('cache_time')))
 url_dispatcher = URL_Dispatcher('utils')
@@ -963,7 +964,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not('response' in locals() and response):
+    if not ('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -976,8 +977,6 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
         result = response.read()
     if cencoding.lower() == 'br':
         result = decompress(result)
-
-
 
     encoding = None
     content_type = response.headers.get('content-type', '')

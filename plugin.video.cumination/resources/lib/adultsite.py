@@ -18,6 +18,8 @@ class AdultSite(URL_Dispatcher):
         self.webcam = webcam
         self.custom = False
         self.extract_meta = extract_meta
+        self.meta = self.get_meta_description()
+        self.showed_description = False
         self.add_to_instances()
 
     def add_to_instances(self):
