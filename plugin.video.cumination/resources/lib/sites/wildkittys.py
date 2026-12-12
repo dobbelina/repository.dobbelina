@@ -16,7 +16,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
 
-from http import client
 import re
 import sys
 import xbmc
@@ -25,22 +24,26 @@ import xbmcplugin
 import json
 from resources.lib import utils
 from six.moves import urllib_parse
-from urllib.parse import parse_qs, unquote, urlparse, urlunparse
-from resources.lib.sites.xvideos import Playvid as XvideosPlayvid
-
 from resources.lib.adultsite import AdultSite
 
 site = AdultSite('wildkittys', '[COLOR hotpink]WildKittys[/COLOR]', 'https://wildkittys.com/', 'wildkittys.png', 'wildkittys')
-
 addon = utils.addon
+
 
 @site.register(default_mode=True)
 def Main():
+    window = xbmcgui.Window(10000)
+    key = 'cumination.about.{}'.format(site.name)
+    if not window.getProperty(key):
+        site.extract_meta = True
+        site.meta = site.get_meta_description()
+        utils.show_about(site)
+        window.setProperty(key, 'shown')
+
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/', 'Models', site.img_models)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
-    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
+    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'models/?s=', 'Search', site.img_search)
     List(site.url)
-
 
 
 @site.register()
@@ -52,15 +55,8 @@ def List(url):
     re_img = 'src="([^"]+)"'
     re_duration = 'class="dur">([^<]+)<'
     re_quality = 'class="hd-video">([^>]+)</span>'
-    # skip = 'class="no-thumb"'
 
-    cm = []
-    cm_lookupinfo = (utils.addon_sys + "?mode={}.Lookupinfo&url=".format(site.name))
-    cm.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + cm_lookupinfo + ')'))
-    cm_related = (utils.addon_sys + "?mode={}.Related&url=".format(site.name))
-    cm.append(('[COLOR deeppink]Related videos[/COLOR]', 'RunPlugin(' + cm_related + ')'))
-
-    utils.videos_list(site, '{}.Playvid'.format(site.name), listhtml, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, re_quality=re_quality, contextm=cm)  #, skip=skip)
+    utils.videos_list(site, '{}.Playvid'.format(site.name), listhtml, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, re_quality=re_quality)
     container = re.compile(r'<nav class="catalog-pagination"(.+?)</nav', re.DOTALL | re.IGNORECASE).findall(listhtml)
     if container:
         html = container[0]
@@ -79,13 +75,13 @@ def Models(url):
     re_name = 'class="model-card-name">([^>]+)</span>'
     re_img = 'src="([^"]+)"'
     re_duration = 'class="model-card-stats"><span>([^<]+)</span>'
-    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, Folder=True)  #, skip=skip)
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, Folder=True)
     pagination = re.compile(r'<nav class="catalog-pagination(.+?)</nav', re.DOTALL | re.IGNORECASE).findall(html)
     re_npurl = r'aria-current="page".+?href.+?href="([^"]+)"'
     re_npnr = r'aria-current="page".+?href.+?href=".+?\?page=(\d+)"'
-    re_lpnr = r'href="https://xsharings\.com/(?:actors|categories)/page/(\d+)/">Last<'
-    utils.next_page(site, '{}.Models'.format(site.name), pagination[0], re_npurl, re_npnr, re_lpnr=re_lpnr)
+    utils.next_page(site, '{}.Models'.format(site.name), pagination[0], re_npurl, re_npnr)
     utils.eod()
+
 
 @site.register()
 def Categories(url):
@@ -94,11 +90,11 @@ def Categories(url):
     if not container:
         return
     delimiter = '<a class="row"'
-    # re_name = '<div[^>]*font-weight:\s*500;?[^>]*>(.*?)</div>'
     re_name = '500">([^>]+)</div>'
     re_videopage = 'href="([^"]+)"'
     utils.videos_list(site, '{}.List'.format(site.name), container.group(1), delimiter, re_videopage, re_name, Folder=True)
     utils.eod()
+
 
 @site.register()
 def GotoPage(list_mode, url, np, lp):
@@ -124,9 +120,7 @@ def Search(url, keyword=None):
 
 @site.register()
 def Playvid(url, name, download=None):
-    vp = utils.VideoPlayer(name, download)
     html = utils.getHtml(url)
-
     html = html.replace('\\u0026', '&')
     html = html.replace('\\"', '"')
 
@@ -140,7 +134,6 @@ def Playvid(url, name, download=None):
             for item in sources_json:
                 quality = item.get('quality')
                 stream = item.get('url')
-
                 if quality and stream:
                     sources['%sp' % quality] = stream
 
@@ -167,17 +160,11 @@ def Playvid(url, name, download=None):
                 li = xbmcgui.ListItem(path=videourl)
                 li.setProperty('inputstream', 'inputstream.adaptive')
                 li.setProperty('inputstreamaddon', 'inputstream.adaptive')
-                li.setProperty(
-                    'inputstream.adaptive.manifest_type', 'hls')
-
+                li.setProperty('inputstream.adaptive.manifest_type', 'hls')
                 li.setMimeType('application/vnd.apple.mpegurl')
                 li.setContentLookup(False)
-                li.setProperty(
-                    'inputstream.adaptive.manifest_headers', headers)
-
-                li.setProperty(
-                    'inputstream.adaptive.stream_headers', headers)
-
+                li.setProperty('inputstream.adaptive.manifest_headers', headers)
+                li.setProperty('inputstream.adaptive.stream_headers', headers)
                 if int(sys.argv[1]) == -1:
                     xbmc.Player().play(videourl, li)
                 else:
@@ -186,19 +173,3 @@ def Playvid(url, name, download=None):
         except Exception as e:
             utils.kodilog('@@@@ PLAYVID sources error: %s' % e)
     return None
-
-
-@site.register()
-def Related(url):
-    contexturl = (utils.addon_sys + "?mode={}.List&url=".format(site.name) + urllib_parse.quote_plus(url))
-    xbmc.executebuiltin('Container.Update(' + contexturl + ')')
-
-
-@site.register()
-def Lookupinfo(url):
-    lookup_list = [
-        ("Actors", r'<a href="(https://xsharings.com/actor/[^"]+)" title="([^"]+)">', ''),
-        ("Categories", r'<a href="(https://xsharings.com/category/[^/]+/)" class="label" title="([^"]+)">', ''),
-    ]
-    lookupinfo = utils.LookupInfo('', url, 'List', lookup_list)
-    lookupinfo.getinfo()

@@ -1,0 +1,76 @@
+<window id="12000">
+
+    <controls>
+
+        <!-- overlay Kodi -->
+
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="AA000000">../../../../icon.png</texture>
+            <aspectratio align="center">scale</aspectratio>
+        </control>
+
+        <!-- dialog border -->
+
+        <control type="image">
+            <left>355</left>
+            <top>115</top>
+            <width>1210</width>
+            <height>850</height>
+            <texture colordiffuse="FF444444">../../../../icon.png</texture>
+            <aspectratio align="center">scale</aspectratio>
+        </control>
+
+        <!-- background dialog -->
+
+        <control type="image">
+            <left>360</left>
+            <top>120</top>
+            <width>1200</width>
+            <height>840</height>
+            <texture colordiffuse="EE101010">../../../../icon.png</texture>
+        </control>
+
+        <!-- logo -->
+
+        <control type="image" id="101">
+            <left>660</left>
+            <top>150</top>
+            <width>600</width>
+            <height>140</height>
+            <aspectratio align="center">keep</aspectratio>
+        </control>
+
+        <!-- site name -->
+
+        <control type="label" id="102">
+            <left>460</left>
+            <top>310</top>
+            <width>1000</width>
+            <height>50</height>
+
+            <align>center</align>
+            <font>font24</font>
+
+            <textcolor>FFFFFF00</textcolor>
+        </control>
+
+        <!-- text -->
+
+        <control type="textbox" id="100">
+            <left>440</left>
+            <top>390</top>
+            <width>1040</width>
+            <height>500</height>
+
+            <font>font13</font>
+
+            <textcolor>FFFFFFFF</textcolor>
+        </control>
+
+    </controls>
+
+</window>
