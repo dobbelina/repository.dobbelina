@@ -19,10 +19,6 @@
 '''
 
 import re
-try:
-    from urllib.parse import unquote
-except ImportError:
-    from urllib import unquote
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
@@ -122,7 +118,7 @@ def Playvid(url, name, download=None):
     match = re.compile(r',"videoUrl":"([^"]+)","quality":"([^"]+)"', re.DOTALL).findall(html)
     if match:
         src = {x[1]: x[0] for x in match}
-        videolink  = utils.prefquality(src, sort_by =lambda x: int(x), reverse=True)
+        videolink = utils.prefquality(src, sort_by=lambda x: int(x), reverse=True)
         if videolink:
             videolink = videolink.replace('\\/', '/') + '|Referer=https://www.pornhub.com/&Cookie=accessAgeDisclaimerPH=1;accessAgeDisclaimerUK=1&Origin=https://www.pornhub.com'
             vp.play_from_direct_link(videolink)
