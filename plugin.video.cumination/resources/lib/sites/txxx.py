@@ -120,6 +120,7 @@ def List(url, page=1):
         aurl = aurl.replace('json/videos/', 'json/videos2/')
         aurl = aurl.replace('api/videos.', 'api/videos2.')
         aurl = aurl.replace('.day.', '..')
+
     jdata = json.loads(utils.getHtml(aurl, siteurl))
 
     if not jdata.get('videos'):
@@ -128,6 +129,8 @@ def List(url, page=1):
 
     for item in jdata.get('videos'):
         name = item.get('title') if utils.PY3 else item.get('title').encode('utf-8')
+        if name is None:
+            continue
         duration = item.get('duration')
 
         hd = False
