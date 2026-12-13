@@ -20,6 +20,7 @@ import re
 
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
+from resources.lib.sites.pornhub import Playvid as pornhubPlayvid
 
 site = AdultSite('pornroom', '[COLOR hotpink]ThePornRoom[/COLOR]', 'https://thepornroom.com/', 'pornroom.jpg', 'pornroom')
 
@@ -42,6 +43,7 @@ def List(url):
     match = re.compile(r'data-post-id=".+?(?:poster|data-src)="([^"]+).+?class="duration">([^<]+)<.+?href="([^"]+)"\s*title="([^"]+)', re.DOTALL | re.IGNORECASE).findall(listhtml)
     for img, duration, video, name in match:
         name = utils.cleantext(name)
+        img = img.replace('&amp;', '&').replace('&#038;', '&').replace('#038;', '&') + '|Referer=' + site.url
         site.add_download_link(name, video, 'pornroom_play', img, name, duration=duration)
 
     np = re.compile(r'class="page-link current".+?href="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
@@ -68,11 +70,15 @@ def pornroom_cat(url):
     for catpage, name, img, videos in sorted(match, key=lambda x: x[1].strip().lower()):
         name = utils.cleantext(name.strip())
         name += ' [COLOR hotpink](' + videos.strip() + ')[/COLOR]'
+        img = img.replace('&amp;', '&').replace('&#038;', '&').replace('#038;', '&') + '|Referer=' + site.url
         site.add_dir(name, catpage + '?filter=latest', 'List', img)
     utils.eod()
 
 
 @site.register()
 def pornroom_play(url, name, download=None):
-    vp = utils.VideoPlayer(name, download=download, regex=r'<iframe.+?src="([^"]+)"', direct_regex=None)
-    vp.play_from_site_link(url)
+    playhtml = utils.getHtml(url)
+    match = re.compile(r'<iframe.+?src="([^"]+)"', re.DOTALL).search(playhtml)
+    if match:
+        ph_url = match.group(1)
+        pornhubPlayvid(ph_url, name, download=download)

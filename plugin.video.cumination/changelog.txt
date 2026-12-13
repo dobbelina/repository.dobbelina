@@ -6,3 +6,4 @@
 - Erome added filter view
 - Fixed downloads failing with "Unknown file size" on HLS sites
 - Chaturbate playback fixed
+- thepornroom - fix thumbnails, playback
