@@ -112,7 +112,6 @@ def Categories(url):
 
 @site.register()
 def Playvid(url, name, download=None):
-    utils.kodilog('Pornhub Playvid: ' + url)
     vp = utils.VideoPlayer(name, download)
 
     html = utils.getHtml(url, site.url, cookiehdr)

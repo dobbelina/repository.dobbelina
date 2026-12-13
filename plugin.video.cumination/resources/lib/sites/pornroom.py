@@ -21,13 +21,14 @@ import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from resources.lib.sites.pornhub import Playvid as pornhubPlayvid
+from resources.lib.sites.txxx import Playvid as txxxPlayvid
 
 site = AdultSite('pornroom', '[COLOR hotpink]ThePornRoom[/COLOR]', 'https://thepornroom.com/', 'pornroom.jpg', 'pornroom')
 
 
 @site.register(default_mode=True)
 def Main():
-    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'pornroom_cat', site.img_cat)
+    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Cat', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
     List(site.url + '?filter=latest')
 
@@ -44,7 +45,7 @@ def List(url):
     for img, duration, video, name in match:
         name = utils.cleantext(name)
         img = img.replace('&amp;', '&').replace('&#038;', '&').replace('#038;', '&') + '|Referer=' + site.url
-        site.add_download_link(name, video, 'pornroom_play', img, name, duration=duration)
+        site.add_download_link(name, video, 'Playvid', img, name, duration=duration)
 
     np = re.compile(r'class="page-link current".+?href="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
     if np:
@@ -64,7 +65,7 @@ def Search(url, keyword=None):
 
 
 @site.register()
-def pornroom_cat(url):
+def Cat(url):
     listhtml = utils.getHtml(url)
     match = re.compile(r'class="thumb" href="([^"]+)" title="([^"]+)".+?data-src="([^"]+)".+?class="video-datas">([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
     for catpage, name, img, videos in sorted(match, key=lambda x: x[1].strip().lower()):
@@ -76,9 +77,16 @@ def pornroom_cat(url):
 
 
 @site.register()
-def pornroom_play(url, name, download=None):
+def Playvid(url, name, download=None):
     playhtml = utils.getHtml(url)
     match = re.compile(r'<iframe.+?src="([^"]+)"', re.DOTALL).search(playhtml)
     if match:
-        ph_url = match.group(1)
-        pornhubPlayvid(ph_url, name, download=download)
+        video_url = match.group(1)
+        if 'pornhub.com' in video_url:
+            pornhubPlayvid(video_url, name, download=download)
+        elif 'txxx.com' in video_url:
+            video_url = utils.getVideoLink(video_url)
+            video_url = video_url.replace('embed/', '').split('/?')[0]
+            txxxPlayvid(video_url, name, download=download)
+        else:
+            utils.notify('Video not supported', 'This video is not supported by Cumination')
