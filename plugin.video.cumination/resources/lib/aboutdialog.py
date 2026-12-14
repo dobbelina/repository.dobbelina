@@ -52,9 +52,12 @@ def show_about(site, timeout=5):
 
     window = xbmcgui.Window(10000)
     key = 'cumination.about.{}'.format(site.name)
-    if not window.getProperty(key):
-        site.extract_meta = True
-        site.meta = site.get_meta_description()
+
+    if window.getProperty(key):
+        return
+
+    site.extract_meta = True
+    site.meta = site.get_meta_description()
 
     addon_path = xbmcaddon.Addon().getAddonInfo('path')
 
@@ -73,6 +76,7 @@ def show_about(site, timeout=5):
     )
 
     if not os.path.exists(txt_file):
+        window.setProperty(key, 'shown')
         return
 
     with open(txt_file, 'r') as f:
@@ -81,15 +85,15 @@ def show_about(site, timeout=5):
     lines = []
     for line in text.splitlines():
         if ':' in line:
-            key, value = line.split(':', 1)
+            field_name, value = line.split(':', 1)
             line = '[COLOR gold][B]{}:[/B][/COLOR] {}'.format(
-                key.strip(),
+                field_name.strip(),
                 value.strip()
             )
         lines.append(line)
 
     text = '[CR]'.join(lines)
-    text += '[CR][CR][B][COLOR gold]About: [/B][/COLOR]{}'.format(site.meta)
+    text = text + ('[CR][CR][B][COLOR gold]About: [/B][/COLOR]{}'.format(site.meta) if site.meta is not None else '')
     win = AboutDialog(
         'about.xml',
         addon_path,
@@ -100,5 +104,5 @@ def show_about(site, timeout=5):
         timeout=timeout
     )
 
-    win.doModal()
     window.setProperty(key, 'shown')
+    win.doModal()
