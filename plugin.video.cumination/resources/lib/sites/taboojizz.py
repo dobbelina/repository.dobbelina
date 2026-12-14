@@ -17,7 +17,6 @@
 '''
 
 import re
-import xbmcgui
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
@@ -26,13 +25,7 @@ site = AdultSite('taboojizz', '[COLOR hotpink]Taboojizz[/COLOR]', 'https://taboo
 
 @site.register(default_mode=True)
 def Main():
-    window = xbmcgui.Window(10000)
-    key = 'cumination.about.{}'.format(site.name)
-    if not window.getProperty(key):
-        site.extract_meta = True
-        site.meta = site.get_meta_description()
-        utils.show_about(site)
-        window.setProperty(key, 'shown')
+    site.show_about()
 
     site.add_dir('[COLOR hotpink]Actors[/COLOR]', site.url + 'actors-7536/', 'Categories', site.img_models)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories-2781/', 'Categories', site.img_cat)
