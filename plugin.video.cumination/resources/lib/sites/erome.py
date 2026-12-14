@@ -89,6 +89,10 @@ def List(url):
             cm_user = (utils.addon_sys + "?mode=" + str('erome.Related') + "&url=" + urllib_parse.quote_plus(site.url + user + '?t=posts'))
             cm = [('[COLOR deeppink]Author page [{}][/COLOR]'.format(user), 'RunPlugin(' + cm_user + ')')]
 
+        cm_open = (utils.addon_sys + "?mode=" + str('erome.List2') + "&url=" + urllib_parse.quote_plus(iurl)
+                   + "&section=" + ('vids' if vids else 'pics') + "&autoplay=0")
+        cm.append(('[COLOR hotpink]Open as list (no autoplay)[/COLOR]', 'Container.Update(' + cm_open + ')'))
+
         flt = _get_filter()
         if flt == 'vids':
             if vids:
@@ -125,7 +129,7 @@ def GotoPage(url, np, lp=None):
 
 
 @site.register()
-def List2(url, section):
+def List2(url, section, autoplay=None):
     if section == 'both':
         site.add_dir('Photos', url, 'List2', '', section='pics')
         site.add_dir('Videos', url, 'List2', '', section='vids')
@@ -151,7 +155,7 @@ def List2(url, section):
                         itemcount += 1
                         img = img.group(1) + '|Referer={0}'.format(site.url)
                         site.add_img_link('Photo {0}'.format(itemcount), img, 'Showpic')
-            if section == 'vids' and itemcount == 1 and last_surl:
+            if section == 'vids' and itemcount == 1 and last_surl and autoplay != '0':
                 xbmcplugin.endOfDirectory(utils.addon_handle, succeeded=False)
                 xbmc.Player().play(last_surl)
                 return
