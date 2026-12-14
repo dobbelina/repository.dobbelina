@@ -2,7 +2,7 @@
 
     <controls>
 
-        <!-- overlay Kodi -->
+        <!-- overlay peste Kodi -->
 
         <control type="image">
             <left>0</left>
@@ -13,18 +13,18 @@
             <aspectratio align="center">scale</aspectratio>
         </control>
 
-        <!-- dialog border -->
+        <!-- bordura dialog -->
 
         <control type="image">
             <left>355</left>
             <top>115</top>
             <width>1210</width>
             <height>850</height>
-            <texture colordiffuse="FF444444">../../../../icon.png</texture>
+            <texture colordiffuse="FF444444">../../../imgages/white.png</texture>
             <aspectratio align="center">scale</aspectratio>
         </control>
 
-        <!-- background dialog -->
+        <!-- fundal dialog -->
 
         <control type="image">
             <left>360</left>
@@ -44,7 +44,7 @@
             <aspectratio align="center">keep</aspectratio>
         </control>
 
-        <!-- site name -->
+        <!-- nume site -->
 
         <control type="label" id="102">
             <left>460</left>
