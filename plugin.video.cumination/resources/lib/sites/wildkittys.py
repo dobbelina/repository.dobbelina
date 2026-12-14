@@ -32,13 +32,7 @@ addon = utils.addon
 
 @site.register(default_mode=True)
 def Main():
-    window = xbmcgui.Window(10000)
-    key = 'cumination.about.{}'.format(site.name)
-    if not window.getProperty(key):
-        site.extract_meta = True
-        site.meta = site.get_meta_description()
-        utils.show_about(site)
-        window.setProperty(key, 'shown')
+    site.show_about()
 
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/', 'Models', site.img_models)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
