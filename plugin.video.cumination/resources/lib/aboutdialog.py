@@ -50,6 +50,12 @@ class AboutDialog(xbmcgui.WindowXMLDialog):
 
 def show_about(site, timeout=5):
 
+    window = xbmcgui.Window(10000)
+    key = 'cumination.about.{}'.format(site.name)
+    if not window.getProperty(key):
+        site.extract_meta = True
+        site.meta = site.get_meta_description()
+
     addon_path = xbmcaddon.Addon().getAddonInfo('path')
 
     txt_file = os.path.join(
@@ -95,3 +101,4 @@ def show_about(site, timeout=5):
     )
 
     win.doModal()
+    window.setProperty(key, 'shown')

@@ -2,6 +2,7 @@ from resources.lib.url_dispatcher import URL_Dispatcher
 from weakref import WeakSet
 import re
 from resources.lib import basics
+from resources.lib.aboutdialog import show_about
 
 
 class AdultSite(URL_Dispatcher):
@@ -94,3 +95,6 @@ class AdultSite(URL_Dispatcher):
             return None
 
         return None
+
+    def show_about(self):
+        show_about(self)
