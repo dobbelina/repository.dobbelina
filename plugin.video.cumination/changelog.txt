@@ -1,3 +1,3 @@
 [B]Version 1.1.213[/B]
 - Erome new Open as list (no autoplay) context menu
-- Chaturbate sessionid fix
+- Chaturbate sessionid cookie fix, can be set in Settings=>Advanced
