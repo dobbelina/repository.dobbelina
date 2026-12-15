@@ -315,9 +315,28 @@ def _watch_relay(relay):
             _cb_relay = None
 
 
+def _chaturbate_cookie_header():
+    """Cookie header for chaturbate.com from Cumination's jar (+ the sessionid setting)."""
+    try:
+        sessionid = addon.getSetting('sessionid')
+        if len(sessionid) == 32 and sessionid not in get_cookie():
+            utils.savecookies({'solution': {"cookies": [{'name': "sessionid", 'domain': ".chaturbate.com", 'value': sessionid, 'path': '/', 'secure': True, 'expiry': None, 'httpOnly': None}], "userAgent": utils.USER_AGENT}})
+        pairs = {}
+        for c in utils.cj:
+            if c.domain.lstrip('.') == 'chaturbate.com' or c.domain.endswith('.chaturbate.com'):
+                pairs[c.name] = c.value
+        return '; '.join('{}={}'.format(k, v) for k, v in pairs.items())
+    except Exception:
+        return ''
+
+
 def _relay_stream_url(slug):
     """Open the room through the browser-impersonating relay; returns a local URL or None."""
     global _cb_relay
+    import sys
+    if sys.version_info[0] < 3:
+        utils.notify('Chaturbate', 'Playing Chaturbate now requires Kodi 19 or newer (Python 3).')
+        return None
     try:
         from resources.lib.chaturbate_relay import ChaturbateRelay, RelayError
     except Exception as e:
@@ -329,7 +348,7 @@ def _relay_stream_url(slug):
             _cb_relay = ChaturbateRelay()
         relay = _cb_relay
     try:
-        local_url = relay.open(slug)
+        local_url = relay.open(slug, cookie_header=_chaturbate_cookie_header())
     except Exception as e:
         if new_relay:
             with _cb_relay_lock:

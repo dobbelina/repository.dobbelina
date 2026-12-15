@@ -79,9 +79,11 @@ class FetchResult(NamedTuple):
     status: int
     content_type: str
     body: bytes
+    location: str = ""  # Location header of a redirect, if any
 
 
-Fetcher = Callable[[str], FetchResult]
+# fetch(url, extra_headers=None) -> FetchResult. Redirects are NOT followed.
+Fetcher = Callable[..., FetchResult]
 
 
 def _now() -> float:
@@ -108,17 +110,20 @@ class CurlFetcher(object):
     def __init__(self) -> None:
         self._idle = queue.SimpleQueue()
 
-    def __call__(self, url: str) -> FetchResult:
+    def __call__(self, url: str, extra_headers: Optional[dict] = None) -> FetchResult:
         try:
             session = self._idle.get_nowait()
         except queue.Empty:
             session = _new_browser_session()
         try:
-            resp = session.get(url, headers=dict(BROWSER_HEADERS), timeout=FETCH_TIMEOUT)
+            headers = dict(BROWSER_HEADERS)
+            headers.update(extra_headers or {})
+            resp = session.get(url, headers=headers, timeout=FETCH_TIMEOUT, allow_redirects=False)
             result = FetchResult(
                 int(resp.status_code),
                 str(resp.headers.get("content-type") or ""),
                 bytes(resp.content),
+                str(resp.headers.get("location") or ""),
             )
         except Exception:
             close = getattr(session, "close", None)
@@ -180,7 +185,7 @@ class StdlibFetcher(object):
         self._pool = {}  # host -> queue of idle HTTPSConnection
         self._lock = threading.Lock()
 
-    def _headers(self, host: str) -> list:
+    def _headers(self, host: str, extra: Optional[dict] = None) -> list:
         same = host == "chaturbate.com" or host.endswith(".chaturbate.com")
         return [
             ("Connection", "keep-alive"),
@@ -196,7 +201,7 @@ class StdlibFetcher(object):
             ("Referer", BROWSER_HEADERS["Referer"]),
             ("Accept-Encoding", "gzip, deflate"),
             ("Accept-Language", "en-US,en;q=0.9"),
-        ]
+        ] + list((extra or {}).items())
 
     def _borrow(self, host: str, fresh: bool) -> Any:
         if not fresh:
@@ -213,7 +218,7 @@ class StdlibFetcher(object):
         with self._lock:
             self._pool.setdefault(host, queue.Queue()).put(conn)
 
-    def __call__(self, url: str) -> FetchResult:
+    def __call__(self, url: str, extra_headers: Optional[dict] = None) -> FetchResult:
         parts = urlsplit(url)
         host = parts.netloc
         target = parts.path or "/"
@@ -224,7 +229,7 @@ class StdlibFetcher(object):
             conn = self._borrow(host, fresh)
             try:
                 conn.putrequest("GET", target, skip_host=False, skip_accept_encoding=True)
-                for name, value in self._headers(host):
+                for name, value in self._headers(host, extra_headers):
                     conn.putheader(name, value)
                 conn.endheaders()
                 resp = conn.getresponse()
@@ -237,7 +242,12 @@ class StdlibFetcher(object):
                         body = zlib.decompress(body)
                     except zlib.error:
                         body = zlib.decompress(body, -zlib.MAX_WBITS)
-                result = FetchResult(resp.status, resp.getheader("Content-Type") or "", body)
+                result = FetchResult(
+                    resp.status,
+                    resp.getheader("Content-Type") or "",
+                    body,
+                    resp.getheader("Location") or "",
+                )
                 if resp.will_close:
                     conn.close()
                 else:
@@ -321,6 +331,7 @@ class _Session:
     room: str
     edge_origin: str
     master: bytes
+    prefix: str = ""  # absolute local base, e.g. http://127.0.0.1:54835/<sid>
     last_used: float = field(default_factory=_now)
 
 
@@ -328,9 +339,10 @@ class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # keep-alive: the player fetches a segment every second
 
     def _respond(self, send_body: bool) -> None:
-        status, content_type, body = self.server.relay._serve(self.path)
-        self.send_response(status)
-        self.send_header("Content-Type", content_type or "application/octet-stream")
+        result = self.server.relay._serve(self.path)
+        body = result.body
+        self.send_response(result.status)
+        self.send_header("Content-Type", result.content_type or "application/octet-stream")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -373,18 +385,20 @@ class ChaturbateRelay(object):
 
     # --- streams ---------------------------------------------------------------------------
 
-    def open(self, room: str, owner_key: str = "default") -> str:
+    def open(self, room: str, owner_key: str = "default", cookie_header: str = "") -> str:
         """Start relaying ``room``; return the URL to give the player.
 
         Blocks for two requests to Chaturbate. A session already open for
         ``owner_key`` is replaced. A session ends once nothing has asked for it
         in ``IDLE_TIMEOUT``, or on ``close()``/``shutdown()``.
+        ``cookie_header`` (``"sessionid=...; csrftoken=..."``) is sent to
+        chaturbate.com only, on the room API request - never to the video CDN.
         Raises ``RelayError`` with a message for the user.
         """
         if not _ROOM_RE.fullmatch(room):
             raise RelayError('"{}" is not a Chaturbate username.'.format(room))
 
-        master_url = self._playlist_url(room)
+        master_url = self._playlist_url(room, cookie_header)
         try:
             result = self._fetch(master_url)
         except RelayError:
@@ -403,14 +417,17 @@ class ChaturbateRelay(object):
             )
 
         sid = secrets.token_urlsafe(16)
-        master = rewrite_playlist(result.body.decode("utf-8", "replace"), master_url, "/" + sid)
-        session = _Session(sid, owner_key, room, _origin(master_url), master.encode())
+        port = self._ensure_server()
+        # Absolute links (with the port): some players, e.g. inputstream.adaptive on
+        # Kodi 21, drop the port when resolving "/path" links against the playlist URL.
+        prefix = "http://127.0.0.1:{}/{}".format(port, sid)
+        master = rewrite_playlist(result.body.decode("utf-8", "replace"), master_url, prefix)
+        session = _Session(sid, owner_key, room, _origin(master_url), master.encode(), prefix)
         with self._lock:
             self._drop_idle()
             for old in [s for s in self._sessions.values() if s.owner_key == owner_key]:
                 del self._sessions[old.sid]
             self._sessions[sid] = session
-        port = self._ensure_server()
         logger.info("Relaying Chaturbate stream for %s", room)
         return "http://127.0.0.1:{}/{}/master.m3u8".format(port, sid)
 
@@ -442,14 +459,30 @@ class ChaturbateRelay(object):
 
     # --- internals -------------------------------------------------------------------------
 
-    def _playlist_url(self, room: str) -> str:
+    def _playlist_url(self, room: str, cookie_header: str = "") -> str:
         """Ask Chaturbate's room API for the room's (single-use) playlist URL."""
+        extra = {"Cookie": cookie_header} if cookie_header else None
         try:
-            result = self._fetch(CONTEXT_URL.format(room=room))
+            result = self._fetch(CONTEXT_URL.format(room=room), extra)
         except RelayError:
             raise
         except Exception as e:
             raise RelayError("Could not reach Chaturbate: {}".format(e))
+        if 300 <= result.status < 400:
+            where = urlsplit(result.location).path.lower()
+            if any(k in where for k in ("age", "verif", "login", "auth")):
+                hint = (
+                    "Chaturbate wants you to sign in / verify your age from your location "
+                    "(for example UK or Germany). Log in with a verified account in a browser "
+                    "and put its sessionid in the Chaturbate Authentication Cookie setting."
+                    if not cookie_header else
+                    "Chaturbate redirected to a sign-in / age verification page even though a "
+                    "session cookie was sent. The sessionid may be expired or from an account "
+                    "that is not age-verified for your location."
+                )
+            else:
+                hint = "Chaturbate redirected the request (HTTP {}).".format(result.status)
+            raise RelayError("{} ({})".format(hint, room))
         if result.status != 200:
             raise RelayError("Chaturbate did not answer for {} (HTTP {}).".format(room, result.status))
         try:
@@ -513,6 +546,6 @@ class ChaturbateRelay(object):
             logger.debug("Chaturbate relay: upstream answered %d", result.status)
             return result
         if _is_playlist(upstream, result.content_type, result.body):
-            text = rewrite_playlist(result.body.decode("utf-8", "replace"), upstream, "/" + sid)
+            text = rewrite_playlist(result.body.decode("utf-8", "replace"), upstream, session.prefix or "/" + sid)
             return FetchResult(200, "application/vnd.apple.mpegurl", text.encode())
         return result
