@@ -41,11 +41,12 @@ def List(url):
     jdata = json.loads(listhtml)
 
     for video in jdata.get('videos', []):
+        utils.kodilog('PMVHaven video data: {}'.format(video))
         name = video['title']
         img = video['thumbnailUrl']
         video_url = video.get('videoUrl', video.get('hlsMasterPlaylistUrl', ''))
-        duration = video['duration']
-        quality = str(video['height']) + 'p'
+        duration = video.get('duration', '')
+        quality = str(video['height']) + 'p' if video.get('height') else ''
         extreme = video.get('hasExtremeContent', False)
         if extreme:
             name += '[COLOR red] EXTREME[/COLOR]'

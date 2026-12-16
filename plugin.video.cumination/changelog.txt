@@ -1,3 +1,6 @@
 [B]Version 1.1.213[/B]
 - Erome new Open as list (no autoplay) context menu
 - Chaturbate sessionid cookie fix, can be set in Settings=>Advanced
+- pmvhaven - listing fix
+- avple - playback fix
+- Add German translations for Kodi addon strings

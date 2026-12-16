@@ -17,7 +17,7 @@
 '''
 
 import json
-# import random
+import random
 import re
 
 import xbmc
@@ -27,10 +27,77 @@ from resources.lib.adultsite import AdultSite
 from six.moves import urllib_parse
 
 site = AdultSite('avple', '[COLOR hotpink]Avple[/COLOR]', 'https://avple.tv/', 'https://assert.avple.tv/file/avple-images/logo.png', 'avple')
-CDN = [
-    "q2cyl7.cdnedge.live", "d862cp.cdnedge.live", "47b61.cdnedge.live", "e2fa6.cdnedge.live", "je40u.cdnedge.live",
-    "10j99.cdnedge.live", "u89ey.cdnedge.live", "1xp60.cdnedge.live", "w9n76.cdnedge.live", "zo392.cdnedge.live"
-]
+
+
+def _get_cdn_hosts(html):
+    script_urls = re.findall(r'<script\b[^>]*\bsrc\s*=\s*[\'"]([^\'"]+\.js(?:\?[^\'"]*)?)[\'"]', html, re.IGNORECASE)
+    pool_pattern = re.compile(
+        r'\blet\s+[a-z_$][\w$]*\s*=\s*\[((?:"[a-z0-9.-]+\.cdnedge\.live"\s*,?\s*)+)\]'
+        r'\s*,\s*[a-z_$][\w$]*\s*=\s*[a-z_$][\w$]*\.map\(\s*[a-z_$][\w$]*'
+        r'\s*=>\s*[a-z_$][\w$]*\.split\("\."\)\[0\]\s*\+\s*"1\.cdnedge\.live"\s*\)',
+        re.IGNORECASE
+    )
+    for script_url in script_urls:
+        script_url = urllib_parse.urljoin(site.url, script_url.replace('&amp;', '&'))
+        script = utils.getHtml(script_url, site.url)
+        match = pool_pattern.search(script)
+        if match:
+            hosts = re.findall(r'"([a-z0-9.-]+\.cdnedge\.live)"', match.group(1), re.IGNORECASE)
+            special_pattern = re.compile(
+                r',\s*[a-z_$][\w$]*\s*=\s*\["([a-z0-9.-]+\.cdnedge\.live)"\]'
+                r'\s*,\s*[a-z_$][\w$]*\s*=\s*function',
+                re.IGNORECASE
+            )
+            special_match = special_pattern.search(script, match.end())
+            special_hosts = [special_match.group(1)] if special_match else []
+            return hosts, special_hosts
+    return [], []
+
+
+def _get_video_url(html):
+    for pattern in (
+        r'"play"\s*:\s*"([^"]+)"',
+        r'<source[^>]+src\s*=\s*[\'"]([^\'"]+)',
+        r'source\s*=\s*[\'"]([^\'"]+)',
+    ):
+        match = re.search(pattern, html, re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).replace('\\/', '/').replace('&amp;', '&')
+    return ''
+
+
+def _build_video_url(html):
+    vidurl = _get_video_url(html)
+    if not vidurl:
+        return ''
+    if vidurl.startswith('//'):
+        return 'https:{0}'.format(vidurl)
+    if vidurl.startswith('http://') or vidurl.startswith('https://'):
+        return vidurl
+
+    source_type = re.search(r'"play_source_type"\s*:\s*(\d+)', html, re.IGNORECASE)
+    if not source_type:
+        return ''
+    source_type = int(source_type.group(1))
+    if source_type == 5:
+        return vidurl
+
+    hosts, special_hosts = _get_cdn_hosts(html)
+    if source_type in (1, 1001):
+        hosts = special_hosts
+        asset_dir = 'avple-images'
+    elif source_type in (2, 3, 4, 7, 8):
+        asset_dir = 'avple-images'
+    elif source_type in (12, 13, 14, 17, 18):
+        hosts = ['{0}1.cdnedge.live'.format(host.split('.')[0]) for host in hosts]
+        asset_dir = 'avple-asserts'
+    else:
+        return ''
+    if not hosts:
+        return ''
+
+    vidpath = vidurl if vidurl.startswith('/file/') else '/file/{0}/{1}'.format(asset_dir, vidurl.lstrip('/'))
+    return 'https://{0}{1}'.format(random.choice(hosts), vidpath)
 
 
 @site.register(default_mode=True)
@@ -162,9 +229,10 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
     html = utils.getHtml(url, site.url)
-    # jdata = re.compile(r'application/json">([^<]+)', re.DOTALL | re.IGNORECASE).findall(html)[0]
-    # jdata = json.loads(jdata).get("props").get("pageProps")
-    # vidurl = 'https://{0}/file/avple-images/{1}'.format(random.choice(CDN), jdata.get('instance').get('play'))
-    vidurl = re.compile(r"source\s*=\s*'([^']+)", re.DOTALL | re.IGNORECASE).findall(html)[0]
+    vidurl = _build_video_url(html)
+    if not vidurl:
+        vp.progress.close()
+        utils.notify(msg='Video URL or CDN not found')
+        return
     vidurl += '|Referer={0}&Origin={1}&verifypeer=false'.format(site.url, site.url[:-1])
     vp.play_from_direct_link(vidurl)
