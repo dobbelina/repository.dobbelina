@@ -1,0 +1,706 @@
+# Kodi Media Center language file
+# Addon Name: Cumination
+# Addon id: plugin.video.cumination
+# Addon Provider: Cumination
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30001"
+msgid "Preferred maximum video quality"
+msgstr "Bevorzugte maximale Videoqualität"
+
+msgctxt "#30002"
+msgid "Don't ask for videohost"
+msgstr "Nicht nach Videohoster fragen"
+
+msgctxt "#30003"
+msgid "Auto-refresh Webcam images"
+msgstr "Webcam-Bilder automatisch aktualisieren"
+
+msgctxt "#30004"
+msgid "Play all parts (no download)"
+msgstr "Alle Teile abspielen (kein Download)"
+
+msgctxt "#30005"
+msgid "Use video thumbnail for poster/fanart"
+msgstr "Video-Vorschaubild als Poster/Fanart verwenden"
+
+msgctxt "#30006"
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgctxt "#30007"
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgctxt "#30008"
+msgid "Enable custom view types"
+msgstr "Benutzerdefinierte Ansichtstypen aktivieren"
+
+msgctxt "#30009"
+msgid "Quality added to the video name"
+msgstr "Qualität zum Videonamen hinzufügen"
+
+msgctxt "#30010"
+msgid "Duration added to the video name"
+msgstr "Dauer zum Videonamen hinzufügen"
+
+msgctxt "#30011"
+msgid "Select Sort method for Scenes"
+msgstr "Sortiermethode für Szenen auswählen"
+
+msgctxt "#30012"
+msgid "Latest"
+msgstr "Neueste"
+
+msgctxt "#30013"
+msgid "Top rated"
+msgstr "Am besten bewertet"
+
+msgctxt "#30014"
+msgid "Most viewed"
+msgstr "Am häufigsten angesehen"
+
+msgctxt "#30016"
+msgid "Play m3u8 streams with Inputstream Adaptive"
+msgstr "m3u8-Streams mit Inputstream Adaptive abspielen"
+
+msgctxt "#30017"
+msgid "Toggle Kodi Debug Log on or off"
+msgstr "Kodi-Debug-Protokoll ein- oder ausschalten"
+
+msgctxt "#30021"
+msgid "Select Sort method for Movies"
+msgstr "Sortiermethode für Filme auswählen"
+
+msgctxt "#30022"
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "#30023"
+msgid "Title"
+msgstr "Titel"
+
+msgctxt "#30024"
+msgid "Views"
+msgstr "Aufrufe"
+
+msgctxt "#30025"
+msgid "Likes"
+msgstr "Likes"
+
+msgctxt "#30026"
+msgid "Enable universal resolvers"
+msgstr "Universelle Resolver aktivieren"
+
+msgctxt "#30027"
+msgid "Open ResolveURL settings"
+msgstr "ResolveURL-Einstellungen öffnen"
+
+msgctxt "#30028"
+msgid "Set/Change/Remove startup pin"
+msgstr "Start-PIN festlegen/ändern/entfernen"
+
+msgctxt "#30029"
+msgid "Cache Web Requests"
+msgstr "Webanfragen zwischenspeichern"
+
+msgctxt "#30030"
+msgid "Time to cache in hours"
+msgstr "Zwischenspeicherdauer in Stunden"
+
+msgctxt "#30031"
+msgid "Cookies"
+msgstr "Cookies"
+
+msgctxt "#30032"
+msgid "Delete all cookies"
+msgstr "Alle Cookies löschen"
+
+msgctxt "#30051"
+msgid "General"
+msgstr "Allgemein"
+
+msgctxt "#30052"
+msgid "Download Folder"
+msgstr "Download-Ordner"
+
+msgctxt "#30053"
+msgid "Hosts and resolvers"
+msgstr "Hoster und Resolver"
+
+msgctxt "#30054"
+msgid "Cam Sites"
+msgstr "Cam-Seiten"
+
+msgctxt "#30055"
+msgid "Preferred Playback mode"
+msgstr "Bevorzugter Wiedergabemodus"
+
+msgctxt "#30059"
+msgid "Favourites and keywords"
+msgstr "Favoriten und Schlüsselwörter"
+
+msgctxt "#30060"
+msgid "Favourites"
+msgstr "Favoriten"
+
+msgctxt "#30061"
+msgid "Search keywords"
+msgstr "Suchbegriffe"
+
+msgctxt "#30062"
+msgid "Custom sites"
+msgstr "Benutzerdefinierte Seiten"
+
+msgctxt "#30063"
+msgid "Enable or disable installed custom sites"
+msgstr "Benutzerdefinierte Seiten aktivieren oder deaktivieren"
+
+msgctxt "#30064"
+msgid "Add or remove custom sites"
+msgstr "Benutzerdefinierte Seiten hinzufügen oder entfernen"
+
+msgctxt "#30065"
+msgid "Cache"
+msgstr "Cache"
+
+msgctxt "#30100"
+msgid "Select Playback mode"
+msgstr "Wiedergabemodus auswählen"
+
+msgctxt "#30101"
+msgid "HLS"
+msgstr "HLS"
+
+msgctxt "#30102"
+msgid "F4mProxy"
+msgstr "F4mProxy"
+
+msgctxt "#30103"
+msgid "RTMP"
+msgstr "RTMP"
+
+msgctxt "#30110"
+msgid "Preferred sections"
+msgstr "Bevorzugte Bereiche"
+
+msgctxt "#30111"
+msgid "Female"
+msgstr "Weiblich"
+
+msgctxt "#30112"
+msgid "Male"
+msgstr "Männlich"
+
+msgctxt "#30113"
+msgid "Couple"
+msgstr "Paar"
+
+msgctxt "#30114"
+msgid "Trans"
+msgstr "Trans"
+
+msgctxt "#30200"
+msgid "Compress backup files"
+msgstr "Sicherungsdateien komprimieren"
+
+msgctxt "#30201"
+msgid "Backup favourites"
+msgstr "Favoriten sichern"
+
+msgctxt "#30202"
+msgid "Restore favourites"
+msgstr "Favoriten wiederherstellen"
+
+msgctxt "#30203"
+msgid "Clear favourites"
+msgstr "Favoriten löschen"
+
+msgctxt "#30211"
+msgid "Backup keywords"
+msgstr "Schlüsselwörter sichern"
+
+msgctxt "#30212"
+msgid "Restore keywords"
+msgstr "Schlüsselwörter wiederherstellen"
+
+msgctxt "#30213"
+msgid "Clear keywords"
+msgstr "Schlüsselwörter löschen"
+
+msgctxt "#30214"
+msgid "Use Custom folder for Favourites"
+msgstr "Eigenen Ordner für Favoriten verwenden"
+
+msgctxt "#30215"
+msgid "Favourites location"
+msgstr "Speicherort der Favoriten"
+
+msgctxt "#30301"
+msgid "Enable custom sites"
+msgstr "Benutzerdefinierte Seiten aktivieren"
+
+msgctxt "#30302"
+msgid "Install custom site"
+msgstr "Benutzerdefinierte Seite installieren"
+
+msgctxt "#30303"
+msgid "Uninstall custom site"
+msgstr "Benutzerdefinierte Seite deinstallieren"
+
+msgctxt "#30304"
+msgid "Enable custom site"
+msgstr "Benutzerdefinierte Seite aktivieren"
+
+msgctxt "#30305"
+msgid "Disable custom site"
+msgstr "Benutzerdefinierte Seite deaktivieren"
+
+msgctxt "#30306"
+msgid "List installed custom sites"
+msgstr "Benutzerdefinierte Seiten auflisten"
+
+msgctxt "#30307"
+msgid "Enable all custom sites"
+msgstr "Alle benutzerdefinierten Seiten aktivieren"
+
+msgctxt "#30308"
+msgid "Disable all custom sites"
+msgstr "Alle benutzerdefinierten Seiten deaktivieren"
+
+msgctxt "#30309"
+msgid "Install all custom sites from folder"
+msgstr "Alle benutzerdefinierten Seiten aus Ordner installieren"
+
+msgctxt "#30401"
+msgid "4K"
+msgstr "4K"
+
+msgctxt "#30402"
+msgid "FHD"
+msgstr "FHD"
+
+msgctxt "#30403"
+msgid "HD"
+msgstr "HD"
+
+msgctxt "#30404"
+msgid "SD"
+msgstr "SD"
+
+msgctxt "#30405"
+msgid "Ask"
+msgstr "Nachfragen"
+
+msgctxt "#30406"
+msgid "Choose an option"
+msgstr "Option auswählen"
+
+msgctxt "#30407"
+msgid "Set/Change PIN"
+msgstr "PIN festlegen/ändern"
+
+msgctxt "#30408"
+msgid "Remove PIN"
+msgstr "PIN entfernen"
+
+msgctxt "#30409"
+msgid "Enter your PIN Code"
+msgstr "PIN-Code eingeben"
+
+msgctxt "#30410"
+msgid "PIN Code incorrect"
+msgstr "PIN-Code falsch"
+
+msgctxt "#30411"
+msgid "The PIN Code is incorrect"
+msgstr "Der PIN-Code ist falsch"
+
+msgctxt "#30412"
+msgid "Retry"
+msgstr "Wiederholen"
+
+msgctxt "#30413"
+msgid "Default viewtype set"
+msgstr "Standardansicht festgelegt"
+
+msgctxt "#30414"
+msgid "Default set as:"
+msgstr "Standard festgelegt als:"
+
+msgctxt "#30415"
+msgid "Oh oh"
+msgstr "Oh oh"
+
+msgctxt "#30416"
+msgid "It looks like this website is too slow."
+msgstr "Diese Website scheint zu langsam zu sein."
+
+msgctxt "#30417"
+msgid "It looks like the page does not exist."
+msgstr "Die Seite scheint nicht zu existieren."
+
+msgctxt "#30418"
+msgid "It looks like this website is down."
+msgstr "Diese Website scheint nicht erreichbar zu sein."
+
+msgctxt "#30419"
+msgid "Python version to old - update to Krypton or FTMC"
+msgstr "Python-Version zu alt – auf Krypton oder FTMC aktualisieren"
+
+msgctxt "#30420"
+msgid "Keywords empty"
+msgstr "Keine Schlüsselwörter"
+
+msgctxt "#30421"
+msgid "No keywords to back up"
+msgstr "Keine Schlüsselwörter zum Sichern vorhanden"
+
+msgctxt "#30422"
+msgid "Error: invalid path"
+msgstr "Fehler: Ungültiger Pfad"
+
+msgctxt "#30423"
+msgid "Do you have permission to write to the selected folder?"
+msgstr "Hast du die Berechtigung, in den ausgewählten Ordner zu schreiben?"
+
+msgctxt "#30424"
+msgid "Backup complete"
+msgstr "Sicherung abgeschlossen"
+
+msgctxt "#30425"
+msgid "Backup file:"
+msgstr "Sicherungsdatei:"
+
+msgctxt "#30426"
+msgid "Error"
+msgstr "Fehler"
+
+msgctxt "#30427"
+msgid "Invalid backup file"
+msgstr "Ungültige Sicherungsdatei"
+
+msgctxt "#30428"
+msgid "Empty backup"
+msgstr "Leere Sicherung"
+
+msgctxt "#30429"
+msgid "Could not find a supported link"
+msgstr "Es wurde kein unterstützter Link gefunden"
+
+msgctxt "#30430"
+msgid "Resolve failed"
+msgstr "Auflösung fehlgeschlagen"
+
+msgctxt "#30431"
+msgid "link could not be resolved"
+msgstr "Link konnte nicht aufgelöst werden"
+
+msgctxt "#30432"
+msgid "The Cookie file is locked, please restart Kodi"
+msgstr "Die Cookie-Datei ist gesperrt, bitte Kodi neu starten"
+
+msgctxt "#30433"
+msgid "Download failed"
+msgstr "Download fehlgeschlagen"
+
+msgctxt "#30434"
+msgid "No response from server"
+msgstr "Keine Antwort vom Server"
+
+msgctxt "#30435"
+msgid "Unknown filesize"
+msgstr "Unbekannte Dateigröße"
+
+msgctxt "#30436"
+msgid "Unable to download"
+msgstr "Download nicht möglich"
+
+msgctxt "#30437"
+msgid "Download File Size"
+msgstr "Größe der Download-Datei"
+
+msgctxt "#30438"
+msgid "Download Path"
+msgstr "Download-Pfad"
+
+msgctxt "#30439"
+msgid "Cumination Download"
+msgstr "Cumination-Download"
+
+msgctxt "#30440"
+msgid "Stopped Downloading"
+msgstr "Download gestoppt"
+
+msgctxt "#30441"
+msgid "Searching for..."
+msgstr "Suche nach ..."
+
+msgctxt "#30442"
+msgid "Warning"
+msgstr "Warnung"
+
+msgctxt "#30443"
+msgid "This will clear all the keywords"
+msgstr "Dadurch werden alle Schlüsselwörter gelöscht"
+
+msgctxt "#30444"
+msgid "Continue"
+msgstr "Fortfahren"
+
+msgctxt "#30445"
+msgid "Select directory to place backup"
+msgstr "Verzeichnis für die Sicherung auswählen"
+
+msgctxt "#30446"
+msgid "Backing up"
+msgstr "Sicherung läuft"
+
+msgctxt "#30447"
+msgid "Initialising"
+msgstr "Initialisierung"
+
+msgctxt "#30448"
+msgid "Reading database"
+msgstr "Datenbank wird gelesen"
+
+msgctxt "#30449"
+msgid "Writing backup file"
+msgstr "Sicherungsdatei wird geschrieben"
+
+msgctxt "#30450"
+msgid "Select backup file"
+msgstr "Sicherungsdatei auswählen"
+
+msgctxt "#30451"
+msgid "Restore complete"
+msgstr "Wiederherstellung abgeschlossen"
+
+msgctxt "#30452"
+msgid "Restore skips items that are already present in keywords to avoid duplicates"
+msgstr "Bei der Wiederherstellung werden bereits vorhandene Schlüsselwörter übersprungen, um Duplikate zu vermeiden"
+
+msgctxt "#30453"
+msgid "Added"
+msgstr "Hinzugefügt"
+
+msgctxt "#30454"
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgctxt "#30455"
+msgid "Select quality"
+msgstr "Qualität auswählen"
+
+msgctxt "#30456"
+msgid "Playing video"
+msgstr "Video wird abgespielt"
+
+msgctxt "#30457"
+msgid "Searching for videofile"
+msgstr "Suche nach Videodatei"
+
+msgctxt "#30458"
+msgid "Loading video page"
+msgstr "Videoseite wird geladen"
+
+msgctxt "#30459"
+msgid "Searching for supported hosts"
+msgstr "Suche nach unterstützten Hostern"
+
+msgctxt "#30460"
+msgid "Playing from direct link"
+msgstr "Wiedergabe über direkten Link"
+
+msgctxt "#30461"
+msgid "No regular expression specified"
+msgstr "Kein regulärer Ausdruck angegeben"
+
+msgctxt "#30462"
+msgid "Passing link to ResolveURL"
+msgstr "Link wird an ResolveURL übergeben"
+
+msgctxt "#30463"
+msgid "Playing from"
+msgstr "Wiedergabe von"
+
+msgctxt "#30464"
+msgid "Found subsites"
+msgstr "Unterseiten gefunden"
+
+msgctxt "#30465"
+msgid "Loading StreamDefence sites"
+msgstr "StreamDefence-Seiten werden geladen"
+
+msgctxt "#30466"
+msgid "Loading FileCrypt sites"
+msgstr "FileCrypt-Seiten werden geladen"
+
+msgctxt "#30467"
+msgid "Loading ShortIX sites"
+msgstr "ShortIX-Seiten werden geladen"
+
+msgctxt "#30468"
+msgid "Exit"
+msgstr "Beenden"
+
+msgctxt "#30469"
+msgid "Enter"
+msgstr "Betreten"
+
+msgctxt "#30470"
+msgid "About"
+msgstr "Über"
+
+msgctxt "#30471"
+msgid "Loading Keeplinks sites"
+msgstr "Keeplinks-Seiten werden geladen"
+
+msgctxt "#30500"
+msgid "Set content type"
+msgstr "Inhaltstyp festlegen"
+
+msgctxt "#30501"
+msgid "movies"
+msgstr "Filme"
+
+msgctxt "#30502"
+msgid "videos"
+msgstr "Videos"
+
+msgctxt "#33001"
+msgid "Error loading custom site"
+msgstr "Fehler beim Laden der benutzerdefinierten Seite"
+
+msgctxt "#33002"
+msgid "Custom site disabled"
+msgstr "Benutzerdefinierte Seite deaktiviert"
+
+msgctxt "#33003"
+msgid "Sites"
+msgstr "Seiten"
+
+msgctxt "#33004"
+msgid "Favourite videos"
+msgstr "Favorisierte Videos"
+
+msgctxt "#33005"
+msgid "Download folder"
+msgstr "Download-Ordner"
+
+msgctxt "#33006"
+msgid "Create custom list"
+msgstr "Eigene Liste erstellen"
+
+msgctxt "#33007"
+msgid "WARNING:"
+msgstr "WARNUNG:"
+
+msgctxt "#33008"
+msgid "This addon contains adult material.[CR]You may enter only if you are at least 18 years of age."
+msgstr "Dieses Addon enthält nur für Erwachsene geeignetes Material.[CR]Der Zutritt ist nur Personen ab 18 Jahren gestattet."
+
+msgctxt "#33009"
+msgid "Custom site disabled due to errors."
+msgstr "Benutzerdefinierte Seite wegen Fehlern deaktiviert."
+
+msgctxt "#33010"
+msgid "Listing custom site"
+msgstr "Benutzerdefinierte Seite wird aufgelistet"
+
+msgctxt "#33011"
+msgid "Clear local cache"
+msgstr "Lokalen Cache leeren"
+
+msgctxt "#33012"
+msgid "Cached Data has been cleared"
+msgstr "Zwischengespeicherte Daten wurden gelöscht"
+
+msgctxt "#33013"
+msgid "All cookies have been cleared"
+msgstr "Alle Cookies wurden gelöscht"
+
+msgctxt "#33014"
+msgid "The keyword already exists!"
+msgstr "Das Schlüsselwort existiert bereits!"
+
+msgctxt "#33015"
+msgid "Advanced"
+msgstr "Erweitert"
+
+msgctxt "#33016"
+msgid "Advanced settings, use at your own risk"
+msgstr "Erweiterte Einstellungen, Nutzung auf eigene Gefahr"
+
+msgctxt "#33017"
+msgid "Filter out keywords from the video listings (separator ;)"
+msgstr "Schlüsselwörter aus den Videolisten herausfiltern (Trennzeichen ;)"
+
+msgctxt "#33018"
+msgid "Filter out hosters for videos (separator ;)"
+msgstr "Hoster für Videos herausfiltern (Trennzeichen ;)"
+
+msgctxt "#33019"
+msgid "Debug Log Options"
+msgstr "Debug-Protokoll-Optionen"
+
+msgctxt "#33020"
+msgid "Start Kodi Logfile Uploader"
+msgstr "Kodi-Logfile-Uploader starten"
+
+msgctxt "#33021"
+msgid "Enable Enhanced Debug Log"
+msgstr "Erweitertes Debug-Protokoll aktivieren"
+
+msgctxt "#33022"
+msgid "Enable Flaresolverr"
+msgstr "Flaresolverr aktivieren"
+
+msgctxt "#33023"
+msgid "Address where Flaresolverr is running"
+msgstr "Adresse, unter der Flaresolverr läuft"
+
+msgctxt "#33024"
+msgid "Flaresolverr"
+msgstr "Flaresolverr"
+
+msgctxt "#33025"
+msgid "Chaturbate Authentication Cookie"
+msgstr "Chaturbate-Authentifizierungs-Cookie"
+
+msgctxt "#33026"
+msgid "sessionid"
+msgstr "sessionid"
+
+msgctxt "#33027"
+msgid "Page Item Limit (0=no pagination)"
+msgstr "Einträge pro Seite (0 = keine Seitenaufteilung)"
+
+msgctxt "#33028"
+msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Hanime-Anmeldung: Tab-Tastendrücke bis Turnstile (0 = Standard: 3)"
+
+msgctxt "#33029"
+msgid "Released"
+msgstr "Veröffentlicht"
+
+msgctxt "#33030"
+msgid "Select one or more tags"
+msgstr "Einen oder mehrere Tags auswählen"
+
+msgctxt "#33031"
+msgid "No tags found in the catalogue"
+msgstr "Keine Tags im Katalog gefunden"
+
+msgctxt "#33032"
+msgid "Could not load catalogue tags"
+msgstr "Katalog-Tags konnten nicht geladen werden"
+
+msgctxt "#33033"
+msgid "Tags"
+msgstr "Tags"
