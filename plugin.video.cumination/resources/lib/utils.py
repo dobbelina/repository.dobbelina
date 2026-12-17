@@ -35,6 +35,10 @@ import six
 import StorageServer
 from kodi_six import xbmc, xbmcgui, xbmcplugin, xbmcvfs, xbmcaddon
 from resources.lib import cloudflare, random_ua, strings, jsunpack
+from resources.lib.cloudflare_detection import (
+    is_challenge_page,
+    is_challenge_response,
+)
 from resources.lib.basics import (
     addDir, addon, addon_handle, addon_sys,
     cookiePath, cum_image, cuminationicon, eod,
@@ -137,16 +141,6 @@ urllib_request.install_opener(opener)
 # launching another browser solve.
 # -----------------------------------------------------------------------------
 _CF_IDENTITY_PATH = os.path.join(TRANSLATEPATH(profileDir), 'cf_identities.json')
-_CF_CHALLENGE_MARKERS = (
-    '__cf_chl_f_tk',
-    '__cf_chl_jschl_tk__=',
-    'cf-chl-',
-    'cf_chl_',
-    '<title>just a moment',
-    '<title>attention required',
-    'checking your browser',
-    'verify you are human',
-)
 
 
 def _cf_log(msg, level=LOGINFO):
@@ -275,19 +269,6 @@ def _cf_save_identity(host, ua):
     _cf_log('IDENTITY SAVED host=%s ua_saved=True' % host)
 
 
-def _cf_is_challenge(html):
-    if not html:
-        return False
-    try:
-        low = html[:20000].lower()
-    except Exception:
-        try:
-            low = six.ensure_text(html, errors='ignore')[:20000].lower()
-        except Exception:
-            return False
-    return any(marker in low for marker in _CF_CHALLENGE_MARKERS)
-
-
 def _cf_caller_has_custom_ua(headers):
     if not headers:
         return False
@@ -403,7 +384,7 @@ def _cf_direct_fetch(url, saved_ua, referer='', headers=None, ignoreCertificateE
         if status != 200:
             _cf_log('FAST GET REJECT host=%s url=%s status=%s final=%s' % (host, url, status, final_url))
             return 'fallback', None
-        if _cf_is_challenge(html):
+        if is_challenge_page(html):
             _cf_log('FAST GET CHALLENGED host=%s url=%s status=200-interstitial' % (host, url))
             return 'challenge', None
 
@@ -412,7 +393,11 @@ def _cf_direct_fetch(url, saved_ua, referer='', headers=None, ignoreCertificateE
     except urllib_error.HTTPError as exc:
         code = getattr(exc, 'code', None)
         _cf_log('FAST GET HTTPERROR host=%s url=%s code=%s' % (host, url, code))
-        if code in (403, 429, 503):
+        try:
+            body = _cf_decode_response(exc)
+        except Exception:
+            body = ''
+        if is_challenge_response(code, exc.info(), body):
             return 'challenge', None
         return 'fallback', None
     except urllib_error.URLError:
@@ -902,7 +887,14 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             else:
                 result = e.read()
             result = result.decode('latin-1', errors='ignore') if PY3 else result.encode('utf-8')
-            if 'cloudflare' in e.info().get('Server', '').lower():
+            if is_challenge_response(e.code, e.info(), result):
+                if addon.getSetting('fs_enable') == 'true':
+                    notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
+                    return flaresolve(url, referer)
+                else:
+                    notify(i18n('oh_oh'), 'This site has a Cloudflare Challenge.')
+                    raise
+            elif 'cloudflare' in e.info().get('Server', '').lower():
                 if e.code == 403 and not e.info().get('cf-mitigated', False):
                     # Drop to TLS1.2 and try again
                     ctx = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
@@ -933,13 +925,6 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
                                     return ''
                                 else:
                                     raise
-                elif any(x == e.code for x in [403, 429, 503]) and any(x in result for x in ['__cf_chl_f_tk', '__cf_chl_jschl_tk__=', '/cdn-cgi/challenge-platform/']):
-                    if addon.getSetting('fs_enable') == 'true':
-                        notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
-                        return flaresolve(url, referer)
-                    else:
-                        notify(i18n('oh_oh'), 'This site has a Cloudflare Challenge.')
-                        raise
             elif 400 < e.code < 500:
                 if not e.code == 403:
                     notify(i18n('oh_oh'), i18n('not_exist'))
@@ -963,7 +948,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not('response' in locals() and response):
+    if not ('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -976,8 +961,6 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
         result = response.read()
     if cencoding.lower() == 'br':
         result = decompress(result)
-
-
 
     encoding = None
     content_type = response.headers.get('content-type', '')
@@ -1013,7 +996,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
 
     # Cloudflare can return an interstitial with HTTP 200.  Detect it here so
     # the first visit can establish an identity even when there was no HTTPError.
-    if cf_eligible and _cf_is_challenge(result):
+    if cf_eligible and is_challenge_page(result):
         _cf_log('BASE GET CHALLENGED host=%s url=%s status=200-interstitial' % (cf_host, cf_request_url))
         if _cf_enabled():
             notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
@@ -1051,7 +1034,7 @@ def flaresolve(url, referer):
             raise ValueError('FlareSolverr solution status=%s' % status)
         if not listhtml:
             raise ValueError('FlareSolverr returned empty response')
-        if _cf_is_challenge(listhtml):
+        if is_challenge_page(listhtml):
             kodilog(listhtml)
             raise ValueError('FlareSolverr returned challenge/interstitial HTML')
 

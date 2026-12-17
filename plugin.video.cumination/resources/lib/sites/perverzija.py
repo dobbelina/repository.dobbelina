@@ -24,6 +24,8 @@ from resources.lib.adultsite import AdultSite
 site = AdultSite('perverzija', '[COLOR hotpink]Perverzija[/COLOR]', 'https://tube.perverzija.com/', 'https://tube.perverzija.com/wp-content/uploads/2018/12/favico2.ico', 'perverzija')
 site1 = AdultSite('pervtube', '[COLOR hotpink]PervTube[/COLOR]', 'https://pervtube.net/', 'https://pervtube.net/wp-content/uploads/2018/12/cropped-perverzija-usne-192x192.jpg', 'pervtube')
 
+_SITE_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'
+
 
 def getBaselink(url):
     if 'perverzija' in url:
@@ -49,7 +51,8 @@ def Main(url):
 
 @site.register()
 def List(url):
-    listhtml = utils.getHtml(url)
+    # listhtml = _get_site_html(url, cached=False)
+    listhtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
     videos = listhtml.split('class="video-listing-filter"')[-1].split('<div class="item-thumbnail">')
     videos.pop(0)
     for video in videos:
@@ -78,7 +81,7 @@ def List(url):
 @site.register()
 def Tag(url):
     siteurl = getBaselink(url)
-    cathtml = utils.getHtml(url)
+    cathtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
     match = re.compile(r'(tag/[^"]+)">\s+([^\)]+\))', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, name in match:
         name = utils.cleantext(name)
@@ -89,7 +92,7 @@ def Tag(url):
 @site.register()
 def Studios(url):
     siteurl = getBaselink(url)
-    cathtml = utils.getHtml(url)
+    cathtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
     match = re.compile(r'(studio/[^"]+)">\s+([^\)]+\))', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, name in match:
         name = utils.cleantext(name)
@@ -100,7 +103,7 @@ def Studios(url):
 @site.register()
 def Stars(url):
     siteurl = getBaselink(url)
-    cathtml = utils.getHtml(url)
+    cathtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
     match = re.compile(r'(stars/[^"]+)">\s+([^\)]+\))', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, name in match:
         name = utils.cleantext(name)
@@ -111,6 +114,9 @@ def Stars(url):
 @site.register()
 def Lookupinfo(url):
     class PerverzijaLookup(utils.LookupInfo):
+        def getinfo(self):
+            return utils.LookupInfo.getinfo(self, headers={'User-Agent': _SITE_USER_AGENT})
+
         def url_constructor(self, url):
             if 'studio/' in url:
                 return url
@@ -140,7 +146,7 @@ def Search(url, keyword=None):
 def Play(url, name, download=None):
     vp = utils.VideoPlayer(name, download=download, IA_check='skip')
     try:
-        videohtml = utils.getHtml(url)
+        videohtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
         match = re.search(r'''["']player-embed["'][^>]*>\s*<iframe\b[^>]*?\ssrc\s*=\s*["']([^"']+)''', videohtml, re.IGNORECASE | re.DOTALL)
         if not match:
             utils.notify('Perverzija', 'No video player found')
