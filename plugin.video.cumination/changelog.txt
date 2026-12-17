@@ -4,3 +4,4 @@
 - pmvhaven - listing fix
 - avple - playback fix
 - Add German translations for Kodi addon strings
+- HypnoTube fix search and pagination
