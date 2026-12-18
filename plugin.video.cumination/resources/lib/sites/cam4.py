@@ -48,8 +48,7 @@ cam4logged = utils.addon.getSetting('cam4logged').lower() == 'true'
 
 @site.register(default_mode=True)
 def Main():
-    global cam4logged
-
+    site.show_about()
     player = utils.addon.getSetting('cam4player')
     if not player:
         utils.addon.setSetting('cam4player', 'Playvid_Adaptive')
@@ -353,7 +352,19 @@ def Playvid_Adaptive(url, name):
     else:
         from urllib.parse import urlencode
 
-    html = utils._getHtml(url)
+    hdr = utils.base_hdrs.copy()
+
+    hdr.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'max-age=0',
+        'Connection': 'close',
+        'Referer': site.url,
+    })
+
+    html = utils._getHtml(url, site.url, headers=hdr)
+
     try:
         cdn_list = json.loads(html).get('cdnURL')
     except:
@@ -432,7 +443,18 @@ def Playvid_proxy(url, name):
     LOG('URL: %s' % url)
 
     # ---------- FETCH CDN URL ----------
-    html = utils._getHtml(url)
+    hdr = utils.base_hdrs.copy()
+
+    hdr.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'max-age=0',
+        'Connection': 'close',
+        'Referer': site.url,
+    })
+
+    html = utils._getHtml(url, site.url, headers=hdr)
     try:
         playlist_url = json.loads(html).get('cdnURL')
     except:
@@ -909,9 +931,24 @@ def Playvid_proxy_old(url, name):
 
 def Playvid_classic(url, name):
     vp = utils.VideoPlayer(name)
-    html = utils._getHtml(url)
-    video = json.loads(html).get('cdnURL')
-    vp.play_from_direct_link(video)
+    hdr = utils.base_hdrs.copy()
+
+    hdr.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'max-age=0',
+        'Connection': 'close',
+        'Referer': site.url,
+    })
+
+    html = utils._getHtml(url, site.url, headers=hdr)
+    try:
+        video = json.loads(html).get('cdnURL')
+        vp.play_from_direct_link(video)
+    except:
+        video = json.loads(html).get('edgeURL')
+        vp.play_from_direct_link(video)
 
 
 @site.register()
@@ -920,7 +957,17 @@ def onlineFav(url):
         '{0}/api/directoryCams?directoryJson=true&online=true&url=true&'
         'orderBy=VIDEO_QUALITY{1}'.format(site.url, url)
     )
-    data = utils._getHtml(listurl)
+    hdr = utils.base_hdrs.copy()
+
+    hdr.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'max-age=0',
+        'Connection': 'close',
+        'Referer': site.url,
+    })
+    data = utils._getHtml(listurl, site.url, headers=hdr)
     model_list = json.loads(data).get('users', {})
 
     conn = sqlite3.connect(utils.favoritesdb)

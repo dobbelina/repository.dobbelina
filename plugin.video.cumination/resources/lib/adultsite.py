@@ -2,6 +2,7 @@ from resources.lib.url_dispatcher import URL_Dispatcher
 from weakref import WeakSet
 import re
 from resources.lib import basics
+from resources.lib.aboutdialog import show_about
 
 
 class AdultSite(URL_Dispatcher):
@@ -18,6 +19,8 @@ class AdultSite(URL_Dispatcher):
         self.webcam = webcam
         self.custom = False
         self.extract_meta = extract_meta
+        self.meta = self.get_meta_description()
+        self.showed_description = False
         self.add_to_instances()
 
     def add_to_instances(self):
@@ -92,3 +95,6 @@ class AdultSite(URL_Dispatcher):
             return None
 
         return None
+
+    def show_about(self):
+        show_about(self)
