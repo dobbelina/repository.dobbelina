@@ -7,3 +7,4 @@
 - HypnoTube fix search and pagination
 - perverzija - fixed Cloudflare triggering caused by a specific type of user-agent
 - pornxp - new domain
+- upornia - listing fix

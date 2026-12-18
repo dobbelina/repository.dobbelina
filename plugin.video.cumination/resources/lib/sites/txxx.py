@@ -128,6 +128,9 @@ def List(url, page=1):
 
     for item in jdata.get('videos'):
         name = item.get('title') if utils.PY3 else item.get('title').encode('utf-8')
+        if not name:
+            continue
+
         duration = item.get('duration')
 
         hd = False
