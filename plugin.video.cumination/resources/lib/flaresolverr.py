@@ -35,7 +35,7 @@ class FlareSolverrManager:
                 session_destroy_request = {"cmd": "sessions.destroy", "session": session_id}
                 requests.post(self.flaresolverr_url, json=session_destroy_request)
 
-    def request(self, url, method="GET", cookies=None, tries=3):
+    def request(self, url, method="GET", cookies=None, tries=3, wait_in_seconds=None):
         flaresolverr_request = {
             "cmd": "request.{}".format(method.lower()),
             "url": url,
@@ -45,6 +45,8 @@ class FlareSolverrManager:
 
         if cookies:
             flaresolverr_request["cookies"] = cookies
+        if wait_in_seconds:
+            flaresolverr_request["waitInSeconds"] = int(wait_in_seconds)
 
         flaresolverr_response = None
         last_error = None

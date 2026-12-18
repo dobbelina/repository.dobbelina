@@ -35,10 +35,6 @@ import six
 import StorageServer
 from kodi_six import xbmc, xbmcgui, xbmcplugin, xbmcvfs, xbmcaddon
 from resources.lib import cloudflare, random_ua, strings, jsunpack
-from resources.lib.cloudflare_detection import (
-    is_challenge_page,
-    is_challenge_response,
-)
 from resources.lib.basics import (
     addDir, addon, addon_handle, addon_sys,
     cookiePath, cum_image, cuminationicon, eod,
@@ -133,14 +129,29 @@ urllib_request.install_opener(opener)
 
 
 # -----------------------------------------------------------------------------
-# Cloudflare browser-identity reuse (CF Base Test v1.0.4)
+# Cloudflare / Bunny Shield browser-identity reuse
 #
 # FlareSolverr is used as a browser identity refresher.  Once a domain has a
-# matching cf_clearance cookie and the exact User-Agent returned by
+# matching clearance cookie and the exact User-Agent returned by
 # FlareSolverr, ordinary GET requests can usually reuse that identity without
 # launching another browser solve.
 # -----------------------------------------------------------------------------
 _CF_IDENTITY_PATH = os.path.join(TRANSLATEPATH(profileDir), 'cf_identities.json')
+_CF_CHALLENGE_MARKERS = (
+    '__cf_chl_f_tk',
+    '__cf_chl_jschl_tk__=',
+    'cf-chl-',
+    'cf_chl_',
+    '<title>just a moment',
+    '<title>attention required',
+    'checking your browser',
+    'verify you are human',
+)
+_BUNNY_CHALLENGE_MARKERS = (
+    '<title>establishing a secure connection',
+    '/.bunny-shield/',
+    'data-pow=',
+)
 
 
 def _cf_log(msg, level=LOGINFO):
@@ -232,7 +243,10 @@ def _cf_cookies_for_url(url):
 def _cf_has_clearance(host, url=None):
     target = url or ('https://%s/' % host if host else '')
     try:
-        return any(c.name == 'cf_clearance' for c in _cf_cookies_for_url(target))
+        return any(
+            c.name == 'cf_clearance' or c.name.startswith('bunny_shield')
+            for c in _cf_cookies_for_url(target)
+        )
     except Exception:
         return False
 
@@ -268,6 +282,33 @@ def _cf_save_identity(host, ua):
     _cf_save_json(_CF_IDENTITY_PATH, data)
     _cf_log('IDENTITY SAVED host=%s ua_saved=True' % host)
 
+
+def _is_bunny_challenge(html):
+    if not html:
+        return False
+    try:
+        low = html.lower()
+    except Exception:
+        try:
+            low = six.ensure_text(html, errors='ignore').lower()
+        except Exception:
+            return False
+    return any(marker in low for marker in _BUNNY_CHALLENGE_MARKERS)
+
+
+def _cf_is_challenge(html):
+    if not html:
+        return False
+    try:
+        low = html.lower()
+    except Exception:
+        try:
+            low = six.ensure_text(html, errors='ignore').lower()
+        except Exception:
+            return False
+    return any(marker in low for marker in _CF_CHALLENGE_MARKERS) or any(
+        marker in low for marker in _BUNNY_CHALLENGE_MARKERS
+    )
 
 def _cf_caller_has_custom_ua(headers):
     if not headers:
@@ -384,7 +425,7 @@ def _cf_direct_fetch(url, saved_ua, referer='', headers=None, ignoreCertificateE
         if status != 200:
             _cf_log('FAST GET REJECT host=%s url=%s status=%s final=%s' % (host, url, status, final_url))
             return 'fallback', None
-        if is_challenge_page(html):
+        if _cf_is_challenge(html):
             _cf_log('FAST GET CHALLENGED host=%s url=%s status=200-interstitial' % (host, url))
             return 'challenge', None
 
@@ -393,11 +434,7 @@ def _cf_direct_fetch(url, saved_ua, referer='', headers=None, ignoreCertificateE
     except urllib_error.HTTPError as exc:
         code = getattr(exc, 'code', None)
         _cf_log('FAST GET HTTPERROR host=%s url=%s code=%s' % (host, url, code))
-        try:
-            body = _cf_decode_response(exc)
-        except Exception:
-            body = ''
-        if is_challenge_response(code, exc.info(), body):
+        if code in (403, 429, 503):
             return 'challenge', None
         return 'fallback', None
     except urllib_error.URLError:
@@ -838,8 +875,9 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
         if cf_state == 'success':
             return cf_direct
         if cf_state == 'challenge' and _cf_enabled():
-            notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
-            solved = flaresolve(cf_request_url, referer)
+            notify('Flaresolverr', 'Protection challenge detected, retrying with Flaresolverr.')
+            is_bunny = any(c.name.startswith('bunny_shield') for c in _cf_cookies_for_url(cf_request_url))
+            solved = flaresolve(cf_request_url, referer, bunny=is_bunny)
             _cf_log('FAST GET FALLBACK COMPLETE host=%s url=%s' % (cf_host, cf_request_url))
             return solved
         _cf_log('FAST GET BASE FALLBACK host=%s url=%s' % (cf_host, cf_request_url))
@@ -887,14 +925,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             else:
                 result = e.read()
             result = result.decode('latin-1', errors='ignore') if PY3 else result.encode('utf-8')
-            if is_challenge_response(e.code, e.info(), result):
-                if addon.getSetting('fs_enable') == 'true':
-                    notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
-                    return flaresolve(url, referer)
-                else:
-                    notify(i18n('oh_oh'), 'This site has a Cloudflare Challenge.')
-                    raise
-            elif 'cloudflare' in e.info().get('Server', '').lower():
+            if 'cloudflare' in e.info().get('Server', '').lower():
                 if e.code == 403 and not e.info().get('cf-mitigated', False):
                     # Drop to TLS1.2 and try again
                     ctx = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
@@ -925,6 +956,21 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
                                     return ''
                                 else:
                                     raise
+                elif any(x == e.code for x in [403, 429, 503]) and any(x in result for x in ['__cf_chl_f_tk', '__cf_chl_jschl_tk__=', '/cdn-cgi/challenge-platform/']):
+                    if addon.getSetting('fs_enable') == 'true':
+                        notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
+                        return flaresolve(url, referer)
+                    else:
+                        notify(i18n('oh_oh'), 'This site has a Cloudflare Challenge.')
+                        raise
+            elif cf_eligible and e.code in (403, 429, 503) and _cf_is_challenge(result):
+                _cf_log('BASE GET HTTPERROR CHALLENGED host=%s url=%s code=%s' % (cf_host, cf_request_url, e.code))
+                if _cf_enabled():
+                    notify('Flaresolverr', 'Protection challenge detected, retrying with Flaresolverr.')
+                    return flaresolve(cf_request_url, referer, bunny=_is_bunny_challenge(result))
+                else:
+                    notify(i18n('oh_oh'), 'This site has a browser challenge.')
+                    raise
             elif 400 < e.code < 500:
                 if not e.code == 403:
                     notify(i18n('oh_oh'), i18n('not_exist'))
@@ -948,7 +994,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not ('response' in locals() and response):
+    if not('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -994,13 +1040,14 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             pass
     response.close()
 
-    # Cloudflare can return an interstitial with HTTP 200.  Detect it here so
-    # the first visit can establish an identity even when there was no HTTPError.
-    if cf_eligible and is_challenge_page(result):
+    # Cloudflare / Bunny Shield can return an interstitial with HTTP 200.
+    # Detect it here so the first visit can establish an identity even when
+    # there was no HTTPError.
+    if cf_eligible and _cf_is_challenge(result):
         _cf_log('BASE GET CHALLENGED host=%s url=%s status=200-interstitial' % (cf_host, cf_request_url))
         if _cf_enabled():
-            notify('Flaresolverr', 'Cloudflare detected, retrying with Flaresolverr.')
-            return flaresolve(cf_request_url, referer)
+            notify('Flaresolverr', 'Protection challenge detected, retrying with Flaresolverr.')
+            return flaresolve(cf_request_url, referer, bunny=_is_bunny_challenge(result))
 
     if 'sucuri_cloudproxy_js' in result:
         headers['Cookie'] = get_sucuri_cookie(result)
@@ -1008,21 +1055,22 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
     return result
 
 
-def flaresolve(url, referer):
+def flaresolve(url, referer, bunny=False):
     host = _cf_host(url)
     cookies = _cf_flare_cookies(url)
-    _cf_log('FLARESOLVERR USED host=%s url=%s imported_cookies=%s' % (host, url, len(cookies)))
+    _cf_log('FLARESOLVERR USED host=%s url=%s imported_cookies=%s bunny=%s' % (host, url, len(cookies), bunny))
 
     from resources.lib.flaresolverr import FlareSolverrManager
     flaresolverr = FlareSolverrManager(addon.getSetting('fs_host'))
+    wait_secs = 5 if bunny else None
     try:
         try:
-            response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1)
+            response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1, wait_in_seconds=wait_secs)
         except ValueError as exc:
             if not cookies or 'invalid cookie domain' not in str(exc).lower():
                 raise
             _cf_log('FLARESOLVERR COOKIE RETRY host=%s reason=invalid-cookie-domain' % host)
-            response = flaresolverr.request(url, tries=1)
+            response = flaresolverr.request(url, tries=1, wait_in_seconds=wait_secs)
 
         listjson = response.json()
         solution = listjson.get('solution') or {}
@@ -1030,11 +1078,23 @@ def flaresolve(url, referer):
         listhtml = solution.get('response') or ''
         ua = solution.get('userAgent') or ''
 
+        # Bunny Shield solves its PoW via JS and reloads; give the same FlareSolverr
+        # browser session one extra wait + reload if the challenge page is still shown.
+        if _is_bunny_challenge(listhtml):
+            _cf_log('FLARESOLVERR BUNNY RETRY host=%s url=%s' % (host, url))
+            xbmc.sleep(3000)
+            response = flaresolverr.request(url, tries=1, wait_in_seconds=5)
+            listjson = response.json()
+            solution = listjson.get('solution') or {}
+            status = solution.get('status')
+            listhtml = solution.get('response') or ''
+            ua = solution.get('userAgent') or ''
+
         if status != 200:
             raise ValueError('FlareSolverr solution status=%s' % status)
         if not listhtml:
             raise ValueError('FlareSolverr returned empty response')
-        if is_challenge_page(listhtml):
+        if _cf_is_challenge(listhtml):
             kodilog(listhtml)
             raise ValueError('FlareSolverr returned challenge/interstitial HTML')
 
