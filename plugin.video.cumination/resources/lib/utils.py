@@ -287,10 +287,10 @@ def _is_bunny_challenge(html):
     if not html:
         return False
     try:
-        low = html.lower()
+        low = html[:30000].lower()
     except Exception:
         try:
-            low = six.ensure_text(html, errors='ignore').lower()
+            low = six.ensure_text(html, errors='ignore')[:30000].lower()
         except Exception:
             return False
     return any(marker in low for marker in _BUNNY_CHALLENGE_MARKERS)
@@ -300,15 +300,16 @@ def _cf_is_challenge(html):
     if not html:
         return False
     try:
-        low = html.lower()
+        low = html[:30000].lower()
     except Exception:
         try:
-            low = six.ensure_text(html, errors='ignore').lower()
+            low = six.ensure_text(html, errors='ignore')[:30000].lower()
         except Exception:
             return False
     return any(marker in low for marker in _CF_CHALLENGE_MARKERS) or any(
         marker in low for marker in _BUNNY_CHALLENGE_MARKERS
     )
+
 
 def _cf_caller_has_custom_ua(headers):
     if not headers:
