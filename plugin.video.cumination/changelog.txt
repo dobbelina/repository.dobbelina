@@ -6,3 +6,5 @@
 - Add German translations for Kodi addon strings
 - HypnoTube fix search and pagination
 - perverzija - fixed Cloudflare triggering caused by a specific type of user-agent
+- pornxp - new domain
+- upornia - listing fix
