@@ -17,11 +17,12 @@
 '''
 
 import re
+import socket
 from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite('naughtyblog', '[COLOR hotpink]NaughtyBlog[/COLOR]  [COLOR red][Debrid only][/COLOR]', 'https://www.naughtyblog.org/', 'naughtyblog.png', 'naughtyblog')
+site = AdultSite('naughtyblog', '[COLOR hotpink]NaughtyBlog[/COLOR]  [COLOR red][Debrid only][/COLOR]', 'https://www.naughtyblog.st/', 'naughtyblog.png', 'naughtyblog')
 
 
 @site.register(default_mode=True)
@@ -37,15 +38,109 @@ def Main():
 
 @site.register()
 def List(url):
-    listhtml = utils.getHtml(url, '')
-    match = re.compile(r'<div id="post-(.*?)>\s+<a href="([^"]+)".*?title="([^"]+)".*?<img.*?src="([^"]+)".*?<strong>([^<]+)<.*?<em>([^<]+)<.*?<p>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
-    if not match:
+    try:
+        listhtml = utils.getHtml(url, '')
+    except socket.timeout:
+        utils.notify(utils.i18n('oh_oh'), utils.i18n('slow_site'))
+        utils.eod()
         return
-    for tags, videopage, name, img, title, release, plot in match:
-        name = utils.cleantext(name)
-        plot = "{}\n{}\n{}".format(utils.cleantext(title), utils.cleantext(release), utils.cleantext(plot))
-        if any(tag in tags for tag in ['siterip', 'onlyfans-leak']):
+
+    if not listhtml:
+        utils.eod()
+        return
+
+    posts = re.compile(r'<(?:div|article)\s+id="post-', re.IGNORECASE).split(listhtml)[1:]
+    if not posts:
+        utils.eod()
+        return
+
+    tag_stripper = re.compile(r'<[^>]+>')
+    section_cutoff = re.compile(r'<(?:nav|aside|footer)\b|<div[^>]+(?:wp-pagenavi|navigation|sidebar|pagination)', re.IGNORECASE)
+    taxonomy_re = re.compile(r'/(?:category|tag|site|pornstar|author|page)/|#(?:respond|comments)', re.IGNORECASE)
+    link_title_re = re.compile(r'<a\b[^>]*?href="([^"]+)"[^>]*?title="([^"]+)"|<a\b[^>]*?title="([^"]+)"[^>]*?href="([^"]+)"', re.DOTALL | re.IGNORECASE)
+    heading_link_re = re.compile(r'<h[1-6][^>]*>\s*<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE)
+    any_link_re = re.compile(r'<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE)
+    img_tag_re = re.compile(r'<img\b([^>]*)>', re.DOTALL | re.IGNORECASE)
+    img_src_res = [
+        re.compile(r'data-lazy-src="([^"]+)"', re.IGNORECASE),
+        re.compile(r'data-src="([^"]+)"', re.IGNORECASE),
+        re.compile(r'src="([^"]+)"', re.IGNORECASE),
+    ]
+    img_alt_re = re.compile(r'alt="([^"]+)"', re.IGNORECASE)
+    strong_re = re.compile(r'<strong>(.*?)</strong>', re.DOTALL | re.IGNORECASE)
+    em_re = re.compile(r'<em>(.*?)</em>', re.DOTALL | re.IGNORECASE)
+    plot_re = re.compile(r'<p\b[^>]*>(.*?)</p>', re.DOTALL | re.IGNORECASE)
+
+    for post in posts:
+        if '>' not in post:
             continue
+        tags, body = post.split('>', 1)
+        if any(tag in tags.lower() for tag in ['siterip', 'onlyfans-leak']):
+            continue
+
+        body = section_cutoff.split(body, 1)[0]
+
+        videopage = ''
+        name = ''
+        for m in link_title_re.finditer(body):
+            candidate_url, candidate_name = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+            if not taxonomy_re.search(candidate_url):
+                videopage, name = candidate_url, candidate_name
+                break
+
+        if not videopage:
+            for pattern in (heading_link_re, any_link_re):
+                for m in pattern.finditer(body):
+                    candidate_url = m.group(1)
+                    if not taxonomy_re.search(candidate_url):
+                        videopage = candidate_url
+                        name = tag_stripper.sub('', m.group(2)).strip()
+                        break
+                if videopage:
+                    break
+
+        if not videopage:
+            continue
+
+        if videopage.startswith('/'):
+            videopage = site.url + videopage[1:]
+
+        img = ''
+        img_alt = ''
+        img_m = img_tag_re.search(body)
+        if img_m:
+            img_attrs = img_m.group(1)
+            for src_re in img_src_res:
+                src_m = src_re.search(img_attrs)
+                if src_m and not src_m.group(1).startswith('data:'):
+                    img = src_m.group(1)
+                    break
+            if img.startswith('//'):
+                img = 'https:' + img
+            elif img.startswith('/'):
+                img = site.url + img[1:]
+
+            alt_m = img_alt_re.search(img_attrs)
+            if alt_m:
+                img_alt = alt_m.group(1)
+
+        title_m = strong_re.search(body)
+        release_m = em_re.search(body)
+        plot_m = plot_re.search(body)
+
+        title = tag_stripper.sub('', title_m.group(1)).strip() if title_m else ''
+        release = tag_stripper.sub('', release_m.group(1)).strip() if release_m else ''
+        plot_text = tag_stripper.sub('', plot_m.group(1)).strip() if plot_m else ''
+
+        if not name:
+            name = title or img_alt or videopage.rstrip('/').split('/')[-1]
+
+        name = utils.cleantext(name)
+        plot = "{}\n{}\n{}".format(
+            utils.cleantext(title),
+            utils.cleantext(release),
+            utils.cleantext(plot_text)
+        ).strip()
 
         contextmenu = []
         contexturl = (utils.addon_sys + "?mode=naughtyblog.Lookupinfo&url=" + urllib_parse.quote_plus(videopage))
@@ -53,10 +148,17 @@ def List(url):
 
         site.add_download_link(name, videopage, 'Playvid', img, plot, contextm=contextmenu)
 
-    np = re.compile(r'aria-label="Next Page"\s*href="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
+    np = (
+        re.compile(r'<a\b[^>]*?(?:aria-label="Next Page"[^>]*?href="([^"]+)"|href="([^"]+)"[^>]*?aria-label="Next Page")', re.DOTALL | re.IGNORECASE).search(listhtml)
+        or re.compile(r'<a\b[^>]*?(?:class="[^"]*\bnext\b[^"]*"[^>]*?href="([^"]+)"|href="([^"]+)"[^>]*?class="[^"]*\bnext\b[^"]*")', re.DOTALL | re.IGNORECASE).search(listhtml)
+    )
     if np:
-        page_number = np.group(1).split('/')[-2]
-        site.add_dir('Next Page (' + page_number + ')', np.group(1), 'List', site.img_next)
+        next_url = np.group(1) or np.group(2)
+        if next_url.startswith('/'):
+            next_url = site.url + next_url[1:]
+        page_match = re.compile(r'/page/(\d+)|[?&]paged=(\d+)').search(next_url)
+        page_number = (page_match.group(1) or page_match.group(2)) if page_match else next_url.split('/')[-2]
+        site.add_dir('Next Page (' + page_number + ')', next_url, 'List', site.img_next)
     utils.eod()
 
 
@@ -91,7 +193,8 @@ def Search(url, keyword=None):
     if not keyword:
         site.search_dir(searchUrl, 'Search')
     else:
-        title = keyword.replace(' ', '+')
+        cleaned_keyword = re.compile(r'\s+[-–—|/]+\s+').sub(' ', keyword).strip()
+        title = urllib_parse.quote_plus(cleaned_keyword)
         searchUrl = searchUrl + title
         List(searchUrl)
 
@@ -119,7 +222,7 @@ def SitesABC(url):
 @site.register()
 def PornstarsAndSites(url):
     listhtml = utils.getHtml(url)
-    match = re.compile('<li><a href="([^"]+)"[^>]+>([^<]+)<span[^>]+>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    match = re.compile(r'<li>\s*<a\b[^>]*?href="([^"]+)"[^>]*>([^<]+)<span[^>]*>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
     for listpage, name, videos in match:
         name = utils.cleantext(name.strip())
         name = "{0} - {1} videos".format(name, videos.strip())
