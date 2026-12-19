@@ -1059,11 +1059,13 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
 def flaresolve(url, referer, bunny=False):
     host = _cf_host(url)
     cookies = _cf_flare_cookies(url)
+    if bunny:
+        cookies = [c for c in cookies if not c.get('name', '').startswith('bunny_shield')]
     _cf_log('FLARESOLVERR USED host=%s url=%s imported_cookies=%s bunny=%s' % (host, url, len(cookies), bunny))
 
     from resources.lib.flaresolverr import FlareSolverrManager
     flaresolverr = FlareSolverrManager(addon.getSetting('fs_host'))
-    wait_secs = 5 if bunny else None
+    wait_secs = 10 if bunny else None
     try:
         try:
             response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1, wait_in_seconds=wait_secs)
@@ -1079,12 +1081,11 @@ def flaresolve(url, referer, bunny=False):
         listhtml = solution.get('response') or ''
         ua = solution.get('userAgent') or ''
 
-        # Bunny Shield solves its PoW via JS and reloads; give the same FlareSolverr
-        # browser session one extra wait + reload if the challenge page is still shown.
+        # Bunny Shield solves its PoW via JS inside an iframe and reloads;
+        # give the same FlareSolverr browser session a longer wait if still shown.
         if _is_bunny_challenge(listhtml):
             _cf_log('FLARESOLVERR BUNNY RETRY host=%s url=%s' % (host, url))
-            xbmc.sleep(3000)
-            response = flaresolverr.request(url, tries=1, wait_in_seconds=5)
+            response = flaresolverr.request(url, tries=1, wait_in_seconds=15)
             listjson = response.json()
             solution = listjson.get('solution') or {}
             status = solution.get('status')
