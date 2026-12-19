@@ -8,8 +8,14 @@
 - perverzija - fixed Cloudflare triggering caused by a specific type of user-agent
 - pornxp - new domain
 - upornia - listing fix
-- Added Taboojizz 
-- Added Taboodude 
+- Added Taboojizz
+- Added Taboodude
 - FemdomHD new site
 - Added Bunny Shield bypass support via FlareSolverr
 - PimpBunny site fixed
+- xsharings - removed
+- eroticage - removed
+- xmoviesforyou - listing fix
+- vaginanl - listing, playback fix
+
+

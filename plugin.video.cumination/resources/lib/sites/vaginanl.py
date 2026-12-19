@@ -21,6 +21,7 @@ from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
 site = AdultSite('vaginanl', '[COLOR hotpink]Vagina.nl[/COLOR] [COLOR orange](Dutch)[/COLOR]', 'https://vagina.nl/', 'https://c749a9571b.mjedge.net/img/logo-default.png', 'vaginanl')
+cookiehdr = {'Cookie': 'vnl_18=1'}
 
 
 @site.register(default_mode=True)
@@ -32,7 +33,8 @@ def main(url):
 
 @site.register()
 def List(url):
-    html = utils.getHtml(url, '')
+    html = utils._getHtml(url, '', cookiehdr)
+    # html = _confirm_age_gate(html, url)
     if "Geen zoekresultaten gevonden" in html or "Nothing found" in html:
         return
     match = re.compile(r'class="card".+?href="([^"]+)" class="thumbnail-link" title="([^"]+)".+?data-src="([^"]+)".+?>\s*([\d:]+)\s*<', re.DOTALL | re.IGNORECASE).findall(html)
@@ -54,7 +56,8 @@ def List(url):
 def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
-    vp.play_from_site_link(url)
+    html = utils._getHtml(url, site.url, cookiehdr)
+    vp.play_from_html(html)
 
 
 @site.register()

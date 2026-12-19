@@ -37,7 +37,7 @@ def List(url):
     listhtml = utils.getHtml(url, '')
 
     delimiter = r'<a\s+href="'
-    re_videopage = r'([^"]+)"\s+class="(?:group|card)[^"]*"'
+    re_videopage = r'([^"]+)"\s+class="(?:group|card|xmas-card)[^"]*"'
     re_name = r'[^>]+alt="([^"]+)"'
     re_img = r'<img[^>]+src="([^"]+)"'
     re_quality = r'>\s*(HD)\s*<'
