@@ -145,7 +145,7 @@ def List(url, page=1):
         # cm_page = (utils.addon_sys + "?mode={}.GotoPage".format(site.name) + "&url=" + urllib_parse.quote_plus(npurl) + "&np=" + str(npnr) + "&lp=" + str(lpnr))
         # cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
 
-        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next) #, contextm=cm)
+        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next)
     else:
         re_npurl = r'class="item active".+?class="item.+?href="([^"]+)"'
         re_npnr = r'class="item active".+?class="item.+?href="[^"]*.?(\d+)/"'
@@ -264,4 +264,3 @@ def Pornstars(url):
         utils.next_page(site, '{}.Pornstars'.format(site.name), html, re_npurl, re_npnr, re_lpnr=re_lpnr)  # , contextm='{}.GotoPage'.format(site.name))
 
     utils.eod()
-
