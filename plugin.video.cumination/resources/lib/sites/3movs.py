@@ -35,16 +35,58 @@ movs_headers.update({
     'Referer': 'https://www.3movs.com/',
 })
 
+sort_by = [('Newest', '{}latest-updates/1/'),
+           ('Top Rated', '{}top-rated/all-time/'),
+           ('Most Viewed', '{}most-viewed/all-time/'),
+           ('Longest', '{}longest/')
+           ]
+
+
+def get_sort_index():
+    try:
+        index = int(utils.addon.getSetting('sortwxf') or '0')
+        return index if 0 <= index < len(sort_by) else 0
+    except ValueError:
+        return 0
+
 
 @site.register(default_mode=True)
 def Main():
+    index = get_sort_index()
+    label, url_template = sort_by[index]
+
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search_videos/?q=', 'Search', site.img_search)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
-    site.add_dir('[COLOR hotpink]Most Viewed[/COLOR]', site.url + 'most-viewed/all-time/', 'List', site.img_cat)
-    site.add_dir('[COLOR hotpink]Top Rated[/COLOR]', site.url + 'top-rated/all-time/', 'List', site.img_cat)
-    site.add_dir('[COLOR hotpink]Longest[/COLOR]', site.url + 'longest/', 'List', site.img_cat)
-    List(site.url + 'latest-updates/1/')
+    site.add_dir('[COLOR hotpink]Pornstars[/COLOR]', site.url + 'pornstars/', 'Pornstars', site.img_star)
+    site.add_dir(
+        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
+        url_template,
+        '{}.Sort'.format(site.name),
+        site.img_filters,
+        Folder=False
+    )
+
+    List(url_template.format(site.url))
     utils.eod()
+
+
+@site.register()
+def Sort(url):
+    labels = [label for label, _ in sort_by]
+    current = get_sort_index()
+
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        labels,
+        preselect=current
+    )
+
+    if selection < 0:
+        return
+
+    if selection != current:
+        utils.addon.setSetting('sortwxf', str(selection))
+        utils.refresh()
 
 
 @site.register()
@@ -64,7 +106,6 @@ def List(url, page=1):
             current_url = f"{base.rstrip('/')}/{page}/?{query_str}"
         else:
             current_url = f"{url.rstrip('/')}/{page}/"
-
     try:
         html = utils.getHtml(current_url, site.url, headers=movs_headers)
     except:
@@ -90,12 +131,6 @@ def List(url, page=1):
             v_title = html_module.unescape(v_title_match.group(1))
             v_thumb = v_thumb_match.group(1) if v_thumb_match else site.img_cat
             v_duration = v_duration_match.group(1).strip() if v_duration_match else ""
-
-            # # Ajouter la durée au titre
-            # name = v_title
-            # if v_duration:
-            #     name += ' [COLOR hotpink][' + v_duration + '][/COLOR]'
-
             site.add_download_link(v_title, v_url, 'Playvid', v_thumb, v_title, duration=v_duration)
 
     if 'data-parameters="' in html:
@@ -109,7 +144,7 @@ def List(url, page=1):
         # cm_page = (utils.addon_sys + "?mode={}.GotoPage".format(site.name) + "&url=" + urllib_parse.quote_plus(npurl) + "&np=" + str(npnr) + "&lp=" + str(lpnr))
         # cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
 
-        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next)  # , contextm=cm)
+        site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(npnr, lpnr), npurl, 'List', site.img_next) #, contextm=cm)
     else:
         re_npurl = r'class="item active".+?class="item.+?href="([^"]+)"'
         re_npnr = r'class="item active".+?class="item.+?href="[^"]*.?(\d+)/"'
@@ -149,7 +184,7 @@ def Search(url, keyword=None):
         site.search_dir(url, 'Search')
     else:
         search_url = site.url + 'search_videos/?q=' + keyword.replace(' ', '-')
-        List(search_url, 1)  # Ajoute juste le paramètre page ici
+        List(search_url, 1)
 
 
 @site.register()
@@ -198,9 +233,34 @@ def GotoPage(url, np, lp):
             url = re.sub(r'=\d+?$', f'={pg}', url)
         else:
             url = re.sub(r'/\d+/?$', f'/{pg}/', url)
-        # url = url.replace('/{}/?'.format(np), '/{}/?'.format(pg))
         if int(lp) > 0 and int(pg) > int(lp):
             utils.notify(msg='Out of range!')
             return
         contexturl = (utils.addon_sys + "?mode={}.List".format(site.name) + "&url=" + urllib_parse.quote_plus(url))
         xbmc.executebuiltin('Container.Update(' + contexturl + ')')
+
+
+@site.register()
+def Pornstars(url):
+    try:
+        html = utils.getHtml(url, site.url, headers=movs_headers)
+    except:
+        utils.notify('Error', 'Failed to load pornstars')
+        utils.eod()
+        return
+    delimiter = 'class="thumb album item model"'
+    re_videopage = 'href="([^"]+)"'
+    re_name = 'title="([^"]+)"'
+    re_img = 'data-src="([^"]+)"'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, thumbnails='cache', Folder=True)
+
+    container = re.search(r'<div class="pagination p-ig"(.+?)<div class="section">', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if container:
+        html = container.group(1)
+        re_npurl = r'class="item active.+?href.+?href="([^"]+)"'
+        re_npnr = r'class="item active.+?href.+?href="[^"]*.?(\d+)/"'
+        re_lpnr = r'(?<=/pornstars/)\d+(?=/" title="Page \d+">[^<]+</a></div>\s*<div class="item pager")'
+        utils.next_page(site, '{}.Pornstars'.format(site.name), html, re_npurl, re_npnr, re_lpnr=re_lpnr)  # , contextm='{}.GotoPage'.format(site.name))
+
+    utils.eod()
+
