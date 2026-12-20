@@ -52,6 +52,7 @@ def get_sort_index():
 
 @site.register(default_mode=True)
 def Main():
+    site.show_about()
     index = get_sort_index()
     label, url_template = sort_by[index]
 
