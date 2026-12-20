@@ -72,6 +72,10 @@ msgctxt "#30014"
 msgid "Most viewed"
 msgstr "Les plus vus"
 
+msgctxt "#30015"
+msgid "Longest"
+msgstr "Les plus long"
+
 msgctxt "#30016"
 msgid "Play m3u8 streams with Inputstream Adaptive"
 msgstr "Lire les flux m3u8 avec Inputstream Adaptive"
