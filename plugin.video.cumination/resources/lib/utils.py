@@ -995,7 +995,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not('response' in locals() and response):
+    if not ('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')
@@ -1066,7 +1066,7 @@ def flaresolve(url, referer, bunny=False):
     from resources.lib.flaresolverr import FlareSolverrManager
     flaresolverr = FlareSolverrManager(addon.getSetting('fs_host'))
     wait_secs = 10 if bunny else None
-    try:
+        try:
         try:
             response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1, wait_in_seconds=wait_secs)
         except ValueError as exc:
@@ -2168,7 +2168,7 @@ def next_page(site, list_mode, html, re_npurl, re_npnr=None, re_lpnr=None, video
         if contextm:
             cm_page = (addon_sys + "?mode=" + str(contextm) + "&list_mode=" + list_mode + "&url=" + urllib_parse.quote_plus(npurl) + "&np=" + str(npnr) + "&lp=" + str(lpnr))
             cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
-        site.add_dir('Next Page {}{}'.format(np, lp), npurl, list_mode, site.img_next, contextm=cm)
+        site.add_dir('[COLOR hotpink]Next Page {}{}[/COLOR]'.format(np, lp), npurl, list_mode, site.img_next, contextm=cm)
 
 
 def fix_url(url, siteurl=None, baseurl=None):
