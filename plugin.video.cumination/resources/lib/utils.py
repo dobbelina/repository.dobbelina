@@ -504,33 +504,33 @@ def downloadVideo(url, name):
             return b if isinstance(b, str) else b.decode('utf-8', 'ignore')
 
         def lines(t):
-            return [l.strip() for l in t.splitlines() if l.strip()]
+            return [line.strip() for line in t.splitlines() if line.strip()]
 
         ls = lines(text)
         # Master playlist: pick the highest-bandwidth variant
-        if any(l.startswith('#EXT-X-STREAM-INF') for l in ls):
+        if any(line.startswith('#EXT-X-STREAM-INF') for line in ls):
             best, best_bw = None, -1
-            for i, l in enumerate(ls):
-                if l.startswith('#EXT-X-STREAM-INF') and i + 1 < len(ls):
-                    m = re.search(r'BANDWIDTH=(\d+)', l)
+            for i, line in enumerate(ls):
+                if line.startswith('#EXT-X-STREAM-INF') and i + 1 < len(ls):
+                    m = re.search(r'BANDWIDTH=(\d+)', line)
                     bw = int(m.group(1)) if m else 0
                     if bw > best_bw:
                         best, best_bw = ls[i + 1], bw
             base = urllib_parse.urljoin(base, best)
             ls = lines(tostr(fetch(base)))
 
-        if any('METHOD=AES' in l for l in ls if l.startswith('#EXT-X-KEY')):
+        if any('METHOD=AES' in line for line in ls if line.startswith('#EXT-X-KEY')):
             dialog.ok("Cumination", "Encrypted HLS streams can't be downloaded.")
             return False
 
-        segments = [urllib_parse.urljoin(base, l) for l in ls if not l.startswith('#')]
+        segments = [urllib_parse.urljoin(base, line) for line in ls if not line.startswith('#')]
         if not segments:
             dialog.ok("Cumination", '{0}[CR]{1}'.format(i18n('unkn_size'), i18n('no_dnld')))
             return False
 
         init = None
-        for l in ls:
-            m = re.match(r'#EXT-X-MAP:.*URI="([^"]+)"', l)
+        for line in ls:
+            m = re.match(r'#EXT-X-MAP:.*URI="([^"]+)"', line)
             if m:
                 init = urllib_parse.urljoin(base, m.group(1))
                 break
@@ -995,7 +995,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
             raise
         return None
 
-    if not('response' in locals() and response):
+    if not ('response' in locals() and response):
         # raise  Exception()
         return ''
     cencoding = response.info().get('Content-Encoding', '')

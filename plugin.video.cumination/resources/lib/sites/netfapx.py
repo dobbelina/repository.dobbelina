@@ -44,15 +44,15 @@ def List(url):
         utils.eod()
         return
 
-    delimiter = '<article class="pinbox"'
-    re_videopage = 'class="thumb">.+?href="([^"]+)"'
-    re_name = 'class="title".+?title="([^"]+)"'
-    re_img = 'img.+?src="([^"]+)"'
-    re_duration = r'title="Duration">([\d:]+)'
+    delimiter = 'class=playpreview'
+    re_videopage = r'href=([^\s>]+)'
+    re_name = 'alt="?([^">]+)'
+    re_img = r'src=([^\s]+jpg)'
+    re_duration = r'Duration>([\d:]+)'
     utils.videos_list(site, 'netfapx.Playvid', html, delimiter, re_videopage, re_name, re_img, re_duration=re_duration)
 
-    re_npurl = r'href="([^"]+)"\s*class="next">Next'
-    re_npnr = r'/page/(\d+)\D+class="next">Next'
+    re_npurl = r'href="([^"]+)"\s*class="?next"?>Next'
+    re_npnr = r'/page/(\d+)\D+class="?next"?>Next'
     utils.next_page(site, 'netfapx.List', html, re_npurl, re_npnr, videos_per_page=30, contextm='netfapx.GotoPage')
     utils.eod()
 
@@ -73,28 +73,60 @@ def GotoPage(list_mode, url, np, lp):
 @site.register()
 def Categories(url):
     cathtml = utils.getHtml(url)
-    cathtml = cathtml.split('class="infovideo-cat"')
-    match = re.compile(r'href="([^"]+)"><img width="\d+" height="\d+" src="([^"]+)">', re.IGNORECASE | re.DOTALL).findall(cathtml[0])
-    for caturl, img in match:
-        name = img.split('/')[-1].split('.')[0].replace('-', ' ')
-        site.add_dir(name, caturl, 'List', img)
-    match = re.compile(r'a href="([^"]+)"[^>]+>([^<]+)</a>', re.IGNORECASE | re.DOTALL).findall(cathtml[1].split('class="footerbar"')[0])
-    for caturl, name in match:
-        site.add_dir('[tag] ' + name, caturl, 'List', '')
+    flags = re.IGNORECASE | re.DOTALL
+    category_section = re.search(r'<div\b[^>]*\bclass=["\']?cat-thumb\b[^>]*>(.*?)</div>', cathtml, flags)
+    if category_section:
+        match = re.compile(
+            r'<a\b[^>]*\bhref=["\']?([^"\'\s>]+)["\']?[^>]*>\s*'
+            r'<img\b[^>]*\bsrc=["\']?([^"\'\s>]+)',
+            flags
+        ).findall(category_section.group(1))
+        for caturl, img in match:
+            name = img.split('/')[-1].split('.')[0].replace('-', ' ')
+            site.add_dir(name, caturl, 'List', img)
+
+    tag_section = re.search(r'<div\b[^>]*\bclass=["\']?infovideo-cat\b[^>]*>(.*?)</div>', cathtml, flags)
+    if tag_section:
+        match = re.compile(
+            r'<a\b[^>]*\bhref=["\']?([^"\'\s>]+)["\']?[^>]*>([^<]+)</a>',
+            flags
+        ).findall(tag_section.group(1))
+        for caturl, name in match:
+            site.add_dir('[tag] ' + name, caturl, 'List', '')
     utils.eod()
 
 
 @site.register()
 def Pornstars(url):
     cathtml = utils.getHtml(url)
-    match = re.compile(r'class="preview">.+?href="([^"]+)">.+?src="([^"]+)".+?alt="([^"]+)".+?title="Videos">(\d+)', re.IGNORECASE | re.DOTALL).findall(cathtml)
-    for caturl, img, name, count in match:
+    flags = re.IGNORECASE | re.DOTALL
+    link_re = re.compile(r'<a\b[^>]*\bhref=["\']?([^"\'\s>]+)["\']?[^>]*>', flags)
+    image_re = re.compile(r'<img\b[^>]*>', flags)
+    src_re = re.compile(r'\bsrc=["\']?([^"\'\s>]+)', flags)
+    alt_re = re.compile(r'\balt=["\']([^"\']+)["\']', flags)
+    count_re = re.compile(r'\btitle=["\']?Videos["\']?[^>]*>\s*([\d,]+)', flags)
+
+    for card in re.findall(r'<article\b[^>]*>(.*?)</article>', cathtml, flags):
+        link = link_re.search(card)
+        image = image_re.search(card)
+        count = count_re.search(card)
+        if not link or not image or not count:
+            continue
+        img = src_re.search(image.group(0))
+        name = alt_re.search(image.group(0))
+        if not img or not name:
+            continue
+
+        caturl = link.group(1)
+        img = img.group(1)
+        name = name.group(1)
+        count = count.group(1)
         caturl = caturl.replace('/pornstar/', '/videos/')
         name = utils.cleantext(name) + '[COLOR hotpink] ({} videos)[/COLOR]'.format(count)
         site.add_dir(name, caturl, 'List', img)
 
-    re_npurl = r'href="([^"]+)"\s*class="next">Next'
-    re_npnr = r'/page/(\d+)\D+class="next">Next'
+    re_npurl = r'href=["\']?([^"\'\s>]+)["\']?\s*class=["\']?next["\']?[^>]*>Next'
+    re_npnr = r'/page/(\d+)\D+class=["\']?next["\']?[^>]*>Next'
     utils.next_page(site, 'netfapx.Pornstars', cathtml, re_npurl, re_npnr, contextm='netfapx.GotoPage')
     utils.eod()
 
