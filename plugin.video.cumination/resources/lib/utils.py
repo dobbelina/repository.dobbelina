@@ -1066,7 +1066,7 @@ def flaresolve(url, referer, bunny=False):
     from resources.lib.flaresolverr import FlareSolverrManager
     flaresolverr = FlareSolverrManager(addon.getSetting('fs_host'))
     wait_secs = 10 if bunny else None
-        try:
+    try:
         try:
             response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1, wait_in_seconds=wait_secs)
         except ValueError as exc:
