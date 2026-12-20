@@ -18,6 +18,7 @@
 
 import re
 import json
+import base64
 from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
@@ -136,7 +137,6 @@ def Search(url, keyword=None):
 
 
 def xor_decrypt(encoded, key):
-    import base64
     decoded = base64.b64decode(encoded)
     key_bytes = key.encode('utf-8')
     key_len = len(key_bytes)
@@ -145,11 +145,11 @@ def xor_decrypt(encoded, key):
 
 @site.register()
 def Playvid(url, name, download=None):
-    vp = utils.VideoPlayer(name, download)
+    vp = utils.VideoPlayer(name, download, IA_check='IA')
     vp.progress.update(25, "[CR]Loading video page[CR]")
     if url.startswith('/'):
         url = urllib_parse.urljoin(site.url, url)
-    video_page = utils.getHtml(url, site.url)
+    video_page = utils._getHtml(url, site.url)
     videourl = ''
     ajaxurl = 'https://sextb.net/ajax/player'
     embeds = re.compile(r'class="btn-player.+?data-source="([^"]+).+?data-id="([^"]+).+?/i>\s*([^<]+)', re.DOTALL | re.IGNORECASE).findall(video_page)
@@ -163,32 +163,67 @@ def Playvid(url, name, download=None):
     source = utils.selector('Select Hoster', sources)
     if source:
         filmid, episode = source.split('$$')
-
         match = re.compile(r'window.__pt = "([^"]+)";\s+window.__pk = "([^"]+)";', re.DOTALL | re.IGNORECASE).search(video_page)
-        if match:
+        tok_match = re.search(r'<meta\s+name="_token"[^>]*value="([^"]+)"', video_page, re.IGNORECASE)
+        sock_match = re.search(r'<meta\s+name="_socket"[^>]*value="([^"]+)"', video_page, re.IGNORECASE)
+        if match and tok_match and sock_match:
             pt, pk = match.groups()
+            ad_urls = []
+            for tag in re.findall(r'<script\b[^>]*(?<![\w-])data-(?:spots?|ad)(?=[\s=>])[^>]*>', video_page, re.IGNORECASE):
+                src_match = re.search(r'(?<![\w-])src=["\']([^"\']+)["\']', tag, re.IGNORECASE)
+                if src_match:
+                    ad_url = urllib_parse.urljoin(url, src_match.group(1))
+                    if ad_url not in ad_urls:
+                        ad_urls.append(ad_url)
+            ad_urls = ad_urls[:10]
+            page_host = urllib_parse.urlparse(url).netloc
+            for ad_url in ad_urls:
+                if urllib_parse.urlparse(ad_url).netloc == page_host:
+                    utils._getHtml(ad_url, url)
 
-            form_data = {'filmId': filmid, 'episode': episode, 'pt': pt}
+            auth = base64.b64encode('{0}:{1}'.format(tok_match.group(1), sock_match.group(1)).encode('utf-8')).decode('ascii')
+            headers = {'Referer': url, 'Origin': site.url.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest', 'Authorization': 'Basic ' + auth}
+            form_data = {'filmId': filmid, 'episode': episode, 'pt': pt, 'av': json.dumps(ad_urls, separators=(',', ':'))}
 
-            player_html = utils._postHtml(ajaxurl, form_data=form_data, headers={'Referer': url, 'X-Requested-With': 'XMLHttpRequest'})
+            player_html = utils._postHtml(ajaxurl, form_data=form_data, headers=headers)
             data = json.loads(player_html)
             player_enc = data.get('player_enc')
 
-            decrypted_html = xor_decrypt(player_enc, pk)
-            iframe_match = re.search(r'src="([^"]+)"', decrypted_html)
+            if player_enc:
+                decrypted_html = xor_decrypt(player_enc, pk)
+                iframe_match = re.search(r'src="([^"]+)"', decrypted_html)
 
-            if iframe_match:
-                iframe_url = iframe_match.group(1)
-                if iframe_url.startswith('//'):
-                    iframe_url = 'https:' + iframe_url
+                if iframe_match:
+                    iframe_url = iframe_match.group(1)
+                    if iframe_url.startswith('//'):
+                        iframe_url = 'https:' + iframe_url
 
-                vp.progress.update(75, "[CR]Resolving video...[/CR]")
-
-                videourl = iframe_url + '$$' + url
-                vp.play_from_link_to_resolve(videourl)
+                    vp.progress.update(75, "[CR]Resolving video...[CR]")
+                    videourl = iframe_url + '$$' + url
+            else:
+                utils.kodilog('SexTB /ajax/player error: {0}'.format(data))
 
     if not videourl:
         vp.progress.close()
         return
 
-    vp.play_from_link_to_resolve(videourl)
+    use_universal = utils.addon.getSetting("universal_resolvers") == "true"
+    host_title = urllib_parse.urlparse(videourl.split('$$')[0]).netloc
+    hmf = vp.resolveurl.HostedMediaFile(videourl, title=host_title, include_universal=use_universal)
+    if not hmf:
+        vp.progress.close()
+        utils.notify(utils.i18n('rslv_fail'), '{} {}'.format(host_title, utils.i18n('not_rslv')))
+        return
+    try:
+        link = hmf.resolve()
+    except vp.resolveurl.resolver.ResolverError:
+        link = False
+    if not link:
+        vp.progress.close()
+        utils.notify(utils.i18n('rslv_fail'), '{} {}'.format(host_title, utils.i18n('not_rslv')))
+        return
+
+    stream_url, sep, hdrs = link.partition('|')
+    if not download and re.search(r'\.txt(?:$|\?)', stream_url, re.IGNORECASE) and '.m3u8' not in link.lower():
+        link = stream_url + '#.m3u8' + sep + hdrs
+    vp.play_from_direct_link(link)
