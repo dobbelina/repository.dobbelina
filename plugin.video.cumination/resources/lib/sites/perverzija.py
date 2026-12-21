@@ -51,7 +51,6 @@ def Main(url):
 
 @site.register()
 def List(url):
-    # listhtml = _get_site_html(url, cached=False)
     listhtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
     videos = listhtml.split('class="video-listing-filter"')[-1].split('<div class="item-thumbnail">')
     videos.pop(0)
@@ -64,9 +63,7 @@ def List(url):
         duration = duration[0] if duration else ''
 
         contextmenu = []
-        contexturl = (utils.addon_sys
-                      + "?mode=" + str('perverzija.Lookupinfo')
-                      + "&url=" + urllib_parse.quote_plus(videourl))
+        contexturl = (utils.addon_sys + "?mode=" + str('perverzija.Lookupinfo') + "&url=" + urllib_parse.quote_plus(videourl))
         contextmenu.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + contexturl + ')'))
 
         site.add_download_link(name, videourl, 'Play', img, name, noDownload=True, contextm=contextmenu, duration=duration)
@@ -145,44 +142,33 @@ def Search(url, keyword=None):
 @site.register()
 def Play(url, name, download=None):
     vp = utils.VideoPlayer(name, download=download, IA_check='skip')
-    try:
-        videohtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
-        match = re.search(r'''["']player-embed["'][^>]*>\s*<iframe\b[^>]*?\ssrc\s*=\s*["']([^"']+)''', videohtml, re.IGNORECASE | re.DOTALL)
-        if not match:
-            utils.notify('Perverzija', 'No video player found')
+
+    videohtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
+    match = re.search(r'''["']player-embed["'][^>]*>\s*<iframe\b[^>]*?\ssrc\s*=\s*["']([^"']+)''', videohtml, re.IGNORECASE | re.DOTALL)
+    if not match:
+        utils.notify('Perverzija', 'No video player found')
+        return
+    iframeurl = urllib_parse.urljoin(url, match.group(1).replace('&amp;', '&'))
+    host = (urllib_parse.urlsplit(iframeurl).hostname or '').lower()
+    if 'xtremestream' in host:
+        vp.progress.update(25, "[CR]Loading video page[CR]")
+        iframehtml = _fresh_player_text(iframeurl, url)
+        vp.progress.update(50, "[CR]Looking for qualities[CR]")
+        videourl = _xtremestream_hls(iframeurl, iframehtml)
+        if not videourl or vp.progress.iscanceled():
             return
-        iframeurl = urllib_parse.urljoin(url, match.group(1).replace('&amp;', '&'))
-        host = (urllib_parse.urlsplit(iframeurl).hostname or '').lower()
-        if 'xtremestream' in host:
-            vp.progress.update(25, "[CR]Loading video page[CR]")
-            iframehtml = _fresh_player_text(iframeurl, url)
-            vp.progress.update(50, "[CR]Looking for qualities[CR]")
-            videourl = _xtremestream_hls(iframeurl, iframehtml)
-            if not videourl or vp.progress.iscanceled():
-                return
-            vp.progress.update(75, "[CR]Loading selected quality[CR]")
-            # These are standard AES-128 HLS playlists supplied by the site's
-            # Chromecast API. InputStream Adaptive handles PHP segment/key URLs,
-            # decryption, audio and the complete VOD seek timeline directly.
-            # A native enabled-state check preserves clear prerequisite errors;
-            # Cumination performs the full InputStream Helper setup once below.
-            if not utils.xbmc.getCondVisibility('System.AddonIsEnabled(inputstream.adaptive)'):
-                raise _PlaybackError('Install and enable InputStream Adaptive for XtremeStream playback')
-            vp.IA_check = 'IA'
-            vp.play_from_direct_link(_hls_play_url(videourl, iframeurl))
-        elif vp.resolveurl.HostedMediaFile(iframeurl).valid_url():
-            vp.play_from_link_to_resolve(iframeurl)
-        else:
-            utils.notify('Perverzija', 'This video host is not supported')
-    except _PlaybackError as exc:
-        utils.kodilog('Perverzija: ' + str(exc))
-        utils.notify('Perverzija', str(exc))
-    except Exception as exc:
-        # Do not include live player/signing tokens in the log or notification.
-        utils.kodilog('Perverzija playback failed ({})'.format(type(exc).__name__))
-        utils.notify('Perverzija', 'Could not load the video stream. Please retry.')
-    finally:
-        vp.progress.close()
+        vp.progress.update(75, "[CR]Loading selected quality[CR]")
+        # These are standard AES-128 HLS playlists supplied by the site's
+        # Chromecast API. InputStream Adaptive handles PHP segment/key URLs,
+        # decryption, audio and the complete VOD seek timeline directly.
+        # A native enabled-state check preserves clear prerequisite errors;
+        # Cumination performs the full InputStream Helper setup once below.
+        vp.IA_check = 'IA'
+        vp.play_from_direct_link(_hls_play_url(videourl, iframeurl))
+    elif vp.resolveurl.HostedMediaFile(iframeurl).valid_url():
+        vp.play_from_link_to_resolve(iframeurl)
+    else:
+        utils.notify('Perverzija', 'This video host is not supported')
 
 
 class _PlaybackError(Exception):
@@ -193,8 +179,7 @@ def _fresh_player_text(url, referer, api=False):
     # parsed_url = urllib_parse.urlsplit(url)
     # operation = urllib_parse.parse_qs(parsed_url.query).get('op', ['page'])[0]
     # utils.kodilog('Perverzija: _fresh_player_text() host={} path={} op={}'.format(parsed_url.hostname, parsed_url.path, operation))
-    headers = {'User-Agent': utils.USER_AGENT, 'Accept-Encoding': 'identity',
-               'Cache-Control': 'no-cache'}
+    headers = {'User-Agent': utils.USER_AGENT, 'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'}
     if api:
         headers['X-XS-P'] = '1'
     # getHtml caches responses; player and cast tokens must be fetched afresh.
@@ -212,14 +197,15 @@ def _xtremestream_hls(iframeurl, iframehtml):
         query = {'data': video_id, 'vt': video_token, 'op': 'key'}
         player_key = _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl, api=True)
         if len(player_key) != 16:
-            raise _PlaybackError('Unable to initialize the XtremeStream playback session')
+            utils.kodilog('Perverzija: _xtremestream_hls() player_key={}'.format(player_key))
         query.update(op='manifest')
         if not _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl):
-            raise _PlaybackError('Unable to initialize the XtremeStream playback session')
+            utils.kodilog('Perverzija: _xtremestream_hls() manifest request failed')
         query = {'data': video_id, 'vt': video_token, 'op': 'castsign'}
         cast_token = _fresh_player_text(api_url + '?' + urllib_parse.urlencode(query), iframeurl, api=True).strip()
-        if not re.fullmatch(r'[A-Za-z0-9_+./=-]{16,512}(?:~(?:\d{1,3}\.){2,3}\d{1,3})?', cast_token):
-            raise _PlaybackError('Unable to create the XtremeStream playback session')
+        if not re.fullmatch(r'[B-Zb-z5-9_+./=-]{16,512}(?:~(?:\d{1,3}\.){2,3}\d{1,3})?', cast_token):
+            utils.kodilog('Perverzija: _xtremestream_hls() cast_token={}'.format(cast_token))
+
         query.update(op='castmaster', ct=cast_token)
         playlist_url = api_url + '?' + urllib_parse.urlencode(query)
     else:
@@ -228,11 +214,13 @@ def _xtremestream_hls(iframeurl, iframehtml):
         video_id = re.search(r'''\bvar\s+video_id\s*=\s*[`'"]([^`'"]+)''', iframehtml, re.IGNORECASE)
         loader = re.search(r'''\bvar\s+m3u8_loader_url\s*=\s*[`'"]([^`'"]+)''', iframehtml, re.IGNORECASE)
         if not video_id or not loader:
+            utils.kodilog(iframehtml)
             raise _PlaybackError('Unsupported XtremeStream player layout')
         playlist_url = urllib_parse.urljoin(iframeurl, loader.group(1)) + video_id.group(1)
 
     playlist = _fresh_player_text(playlist_url, iframeurl)
     if not playlist.lstrip('\ufeff \t\r\n').startswith('#EXTM3U'):
+        utils.kodilog('Perverzija: _xtremestream_hls() playlist={}'.format(playlist))
         raise _PlaybackError('XtremeStream did not return a playable HLS playlist')
 
     # Retain the complete master when it declares separate audio renditions.
@@ -260,6 +248,7 @@ def _xtremestream_hls(iframeurl, iframehtml):
 
 def _hls_play_url(url, referer):
     if urllib_parse.urlsplit(url).scheme not in ('http', 'https') or any(c in url for c in '|\r\n'):
+        utils.kodilog('Perverzija: _hls_play_url() invalid URL={}'.format(url))
         raise _PlaybackError('Invalid XtremeStream stream URL')
     # The PHP API accepts this filename hint. Cumination uses the .m3u8 marker
     # to configure InputStream Adaptive with the HLS MIME type and headers.

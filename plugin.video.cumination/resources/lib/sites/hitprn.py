@@ -23,7 +23,7 @@ from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite('hitprn', '[COLOR hotpink]Hitprn[/COLOR]', 'https://www.hitprn.net/', 'https://hitprn.net/wp-content/uploads/2025/02/hitprn-logo.png', 'hitprn')
+site = AdultSite('hitprn', '[COLOR hotpink]Hitprn[/COLOR]', 'https://www.hitprn.net/', 'https://www.hitprn.net/wp-content/uploads/2026/06/hitprn-logo.png', 'hitprn')
 
 addon = utils.addon
 
