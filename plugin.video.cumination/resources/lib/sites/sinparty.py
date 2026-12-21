@@ -20,12 +20,10 @@ import json
 import sqlite3
 import math
 import xbmcgui
-import urllib.request
 import os
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
-from six.moves import urllib_parse
+from six.moves import urllib_parse, urllib_request
 
 site = AdultSite('sinparty', '[COLOR hotpink]Sinparty[/COLOR]', 'https://sinparty.com/', 'https://content.spmediacdn.com/resources/img/logos/logo-sinparty-1200x630.jpg', 'sinparty', True, extract_meta=True)
 # UA = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1"
@@ -96,7 +94,7 @@ def List(url):
         response = utils._getHtml(url)
         data = json.loads(response)
     except Exception as e:
-        xbmcgui.Dialog().textviewer("Error", f"URL: {url}\n{str(e)}")
+        xbmcgui.Dialog().textviewer("Error", "URL: {}\n{}".format(url, str(e)))
         utils.kodilog(str(e))
         return None
 
@@ -166,8 +164,8 @@ def sinparty_next_page(url, json_data):
     total = json_data.get("data", {}).get("total", 0)
     if not total:
         return None, None, None, True
-    parsed = urlparse(url)
-    query_params = parse_qs(parsed.query)
+    parsed = urllib_parse.urlparse(url)
+    query_params = urllib_parse.parse_qs(parsed.query)
     current_page = int(query_params.get("page", ["1"])[0])
     per_page = int(query_params.get("per_page", ["100"])[0])
     total_pages = math.ceil(total / per_page)
@@ -177,8 +175,8 @@ def sinparty_next_page(url, json_data):
     next_page = current_page + 1
     query_params["page"] = [str(next_page)]
 
-    new_query = urlencode(query_params, doseq=True)
-    next_url = urlunparse((
+    new_query = urllib_parse.urlencode(query_params, doseq=True)
+    next_url = urllib_parse.urlunparse((
         parsed.scheme,
         parsed.netloc,
         parsed.path,
@@ -214,14 +212,14 @@ def Playvid(url, name, download=None):
             utils.notify(name, str(e))
         return
     data = json.loads(response)
-    if data.get("data", {}).get("isLive") == False:
+    if data.get("data", {}).get("isLive") is False:
         utils.notify(name, 'Model offline!')
         return
     if data.get("data", {}).get("type") == "private":
         utils.notify(name, 'In private show!')
         return
     videourl = data.get("data", {}).get("playback_url")
-    if videourl == None:
+    if videourl is None:
         hls = data.get("formats", {}).get("mp4-hls", {})
         encodings = hls.get("encodings", [])
 
@@ -234,7 +232,7 @@ def Playvid(url, name, download=None):
             url = enc.get("location")
 
             if w and h and url:
-                label = f"{w}x{h} ({kbps} kbps)"
+                label = "{}x{} ({} kbps)".format(w, h, kbps)
                 sources[label] = url
 
         videourl = utils.selector(
@@ -265,6 +263,7 @@ def clean_database(showdialog=True):
                 utils.notify('Finished', 'sinparty.com images cleared')
     except:
         pass
+
 
 @site.register()
 def sinparty_select_filters():
@@ -326,7 +325,7 @@ def sinparty_select_filters():
         setting_val2 = None
 
     selected_filter = utils.selector(
-        f"Select filter for {selected_categ}",
+        "Select filter for {}".format(selected_categ),
         sorted(subfilters),
         setting_valid="sinParty_filterask" if setting_val2 is not None else False,
         sort_by=lambda x: x.lower(),
@@ -338,6 +337,7 @@ def sinparty_select_filters():
     utils.refresh()
     return selected_categ, selected_filter
 
+
 def getFavorites():
     favorites = {}
     conn = sqlite3.connect(utils.favoritesdb)
@@ -348,18 +348,17 @@ def getFavorites():
     c.close()
     return favorites
 
-from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 
 def add_or_replace_param(url, key, value):
-    parsed = urlparse(url)
+    parsed = urllib_parse.urlparse(url)
 
-    params = parse_qs(parsed.query)
+    params = urllib_parse.parse_qs(parsed.query)
 
     params[key] = [value]
 
-    new_query = urlencode(params, doseq=True)
+    new_query = urllib_parse.urlencode(params, doseq=True)
 
-    new_url = urlunparse((
+    new_url = urllib_parse.urlunparse((
         parsed.scheme,
         parsed.netloc,
         parsed.path,
@@ -370,20 +369,22 @@ def add_or_replace_param(url, key, value):
 
     return new_url
 
+
 def http_head(url):
-    req = urllib.request.Request(url, method="HEAD")
+    req = urllib_request.Request(url, method="HEAD")
     try:
-        with urllib.request.urlopen(req) as response:
+        with urllib_request.urlopen(req) as response:
             return response.status
     except Exception as e:
         return e
+
 
 @site.register()
 def onlineFav():
     favorites = getFavorites()
     for fav in favorites:
-        name  = fav.get("name")
-        url   = fav.get("url")
+        name = fav.get("name")
+        url = fav.get("url")
         image = fav.get("image")
         try:
             status = http_head(url)
@@ -411,7 +412,7 @@ def onlineFav():
             utils.kodilog(name + ' Private show!')
             continue
         elif status >= 400:
-            utils.kodilog(name + f" - Error {status}")
+            utils.kodilog("{} - Error {}".format(name, status))
             continue
 
         # utils.notify(name, "Online!")

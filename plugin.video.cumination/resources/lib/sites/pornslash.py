@@ -19,14 +19,11 @@
 import xbmc
 import xbmcgui
 import re
-import urllib.parse
-import random
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 from six.moves import urllib_parse
-import requests
 
 PROXY_PORT = 8787
 site = AdultSite('pornslash', '[COLOR hotpink]PornSlash[/COLOR]', 'https://www.pornslash.com/', 'pornslash.png', 'pornslash')
@@ -43,11 +40,14 @@ def Main():
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/', 'Search', site.img_search)
     List(site.url + 'videos/new?p=1')
 
+
 @site.register()
 def List(url):
     listhtml = utils.getHtml(url)
-    match = re.compile(r'class="video-item".+?href="([^"]+)".+?src="([^"]+)".+?quality">([^>]+)<.+?duration">([^>]+)<.+?data-title="([^"]+)".+?data-encid="([^"]+)"'
-                       , re.DOTALL | re.IGNORECASE).findall(listhtml)
+    match = re.compile(
+        r'class="video-item".+?href="([^"]+)".+?src="([^"]+)".+?quality">([^>]+)<.+?duration">([^>]+)<.+?data-title="([^"]+)".+?data-encid="([^"]+)"',
+        re.DOTALL | re.IGNORECASE
+    ).findall(listhtml)
     for videopage, img, resolution, duration, name, encid in match:
         name = utils.cleantext(name) + ' [COLOR yellow]{}[/COLOR]'.format(resolution)
         videopage = site.url.rstrip("/") + videopage
@@ -59,7 +59,7 @@ def List(url):
         nextpage = re.search(r'\?p=(\d+)', np).group(1)
         cm_page = (utils.addon_sys + "?mode=pornslash.GotoPage" + "&url=" + urllib_parse.quote_plus(np) + "&np=" + str(nextpage))
         cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
-        site.add_dir('[COLOR hotpink]Next Page...({0})[/COLOR]'.format(nextpage), np, 'List', site.img_next, contextm = cm)
+        site.add_dir('[COLOR hotpink]Next Page...({0})[/COLOR]'.format(nextpage), np, 'List', site.img_next, contextm=cm)
     utils.eod()
 
 
@@ -67,13 +67,15 @@ def List(url):
 def Categories(url):
     cathtml = utils.getHtml(url)
     match = re.compile(
-        r'class="cat-item"\shref="([^"]+)".*?src="([^"]+)".*?"cat-name">([^>]+)<'
-        , re.DOTALL | re.IGNORECASE).findall(cathtml)
+        r'class="cat-item"\shref="([^"]+)".*?src="([^"]+)".*?"cat-name">([^>]+)<',
+        re.DOTALL | re.IGNORECASE
+    ).findall(cathtml)
 
     if match:
         for videourl, img, cat in match:
             site.add_dir(cat, site.url.rstrip("/") + videourl + "?p=1", 'List', img)
         utils.eod()
+
 
 @site.register()
 def Stars(url):
@@ -93,11 +95,12 @@ def Stars(url):
         noDownload=True
     )
     # slash_ethnicity = '' if slash_ethnicity == 'ALL' else slash_ethnicity
-    # ---------    
+    # ---------
 
     match = re.compile(
-        r'<a[^>]+class="poster-wrapper"[^>]+href="([^"]+)".*?<img[^>]+src="([^"]+)"[^>]+alt="([^"]+)"'
-        , re.DOTALL | re.IGNORECASE).findall(starshtml)
+        r'<a[^>]+class="poster-wrapper"[^>]+href="([^"]+)".*?<img[^>]+src="([^"]+)"[^>]+alt="([^"]+)"',
+        re.DOTALL | re.IGNORECASE
+    ).findall(starshtml)
     if match:
         for videourl, img, name in match:
             site.add_dir(name, site.url.rstrip("/") + videourl, 'List', img)
@@ -107,6 +110,7 @@ def Stars(url):
             nextpage = re.search(r'[\?\&]p=(\d+)', np).group(1)
             site.add_dir('Next Page... ({0})'.format(nextpage), np, 'Stars', site.img_next)
         utils.eod()
+
 
 @site.register()
 def GotoPage(url, np, lp=None):
@@ -132,21 +136,16 @@ def Search(url, keyword=None):
 
 class HLSProxy(BaseHTTPRequestHandler):
     def do_GET(self):
-        import urllib.parse
         import requests
 
         path = self.path
 
         # --- MANIFEST ---
         clean = self.path.lstrip("/")
-        utils.kodilog(f"[Proxy] RAW PATH = [{self.path}]")
         if clean.startswith("proxy.m3u8"):
-            qs = urllib.parse.urlparse(path).query
-            params = urllib.parse.parse_qs(qs)
+            qs = urllib_parse.urlparse(path).query
+            params = urllib_parse.parse_qs(qs)
             real_url = params.get("u", [""])[0]
-
-            utils.kodilog(f"[Proxy] GET manifest: {real_url}")
-
             r = requests.get(real_url, headers={
                 "User-Agent": "Mozilla/5.0",
                 "Accept": "*/*"
@@ -160,8 +159,6 @@ class HLSProxy(BaseHTTPRequestHandler):
 
         # --- SEGMENTE ---
         target = self.path[1:]
-        utils.kodilog(f"[Proxy] GET segment: {target}")
-
         r = requests.get(
             target,
             stream=True,
@@ -180,7 +177,6 @@ class HLSProxy(BaseHTTPRequestHandler):
         for chunk in r.iter_content(chunk_size=8192):
             if chunk:
                 self.wfile.write(chunk)
-
 
 
 def start_generic_proxy(port):
@@ -207,7 +203,7 @@ def stop_generic_proxy(port):
             _proxy_servers[port].shutdown()
             _proxy_servers[port].server_close()
         except Exception as e:
-            xbmc.log(f"Proxy stop error on port {port}: {e}", xbmc.LOGERROR)
+            utils.kodilog("Proxy stop error on port {}: {}".format(port, e))
 
         del _proxy_servers[port]
         del _proxy_threads[port]
@@ -235,7 +231,7 @@ def Playvid(url, name):
         vp.progress.close()
         stop_generic_proxy(PORT)
         return
-    
+
     variants = re.findall(
         r'#EXT-X-STREAM-INF:.*?RESOLUTION=(\d+x\d+).*?\n(https?://[^\s]+)',
         m3u
@@ -265,8 +261,8 @@ def Playvid(url, name):
 
     vp.progress.update(75, "[CR]Found Stream[CR]")
 
-    encoded = urllib.parse.quote_plus(selected_url)
-    proxy_url = f"http://127.0.0.1:{PORT}/proxy.m3u8?u={encoded}"
+    encoded = urllib_parse.quote_plus(selected_url)
+    proxy_url = "http://127.0.0.1:{}/proxy.m3u8?u={}".format(PORT, encoded)
 
     li = xbmcgui.ListItem(path=proxy_url)
     li.setProperty("IsPlayable", "true")
@@ -291,6 +287,7 @@ class ProxyMonitor(xbmc.Monitor):
     def onPlayBackEnded(self):
         stop_generic_proxy(self.port)
 
+
 @site.register()
 def filters(url):
     cathtml = utils.getHtml(url)
@@ -301,7 +298,7 @@ def filters(url):
         {'display': 'Age Group', 'name': 'age'},
         {'display': 'Ethnicity', 'name': 'ethnicity'},
         {'display': 'Country', 'name': 'country'}
-        ]
+    ]
     names = [s["display"] for s in filter_dict]
     # selected_filter = utils.selector(
     #     'Select filter',
@@ -324,7 +321,6 @@ def filters(url):
     # xbmc.executebuiltin("Container.Update(plugin://plugin.video.cumination/?mode=Stars&url=%s)" % new_url)
 
 
-
 def extract_select_items(html, name):
     block = re.search(
         rf'<div class="select-menu" data-name={name}>(.*?</a>)</div>',
@@ -341,4 +337,4 @@ def extract_select_items(html, name):
         re.IGNORECASE
     )
     items = pattern.findall(content)
-    return {title.strip(): url.strip() for url, title in items}    
+    return {title.strip(): url.strip() for url, title in items}

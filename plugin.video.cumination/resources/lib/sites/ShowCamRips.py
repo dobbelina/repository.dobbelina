@@ -19,7 +19,6 @@
 # -*- coding: utf-8 -*-
 
 import re
-import html
 import base64
 import os
 import time
@@ -229,7 +228,7 @@ def _extract_videos(listhtml):
                 'https://www.showcamrips.com' + m[0] if m[0].startswith('/') else m[0],
                 m[1],
                 m[2],
-                utils.cleantext(html.unescape(m[3])).strip(),
+                utils.cleantext(utils.cleantext(m[3])).strip(),
                 _extract_img_url(m[4], m[2])
             )
             for m in matches
@@ -252,7 +251,7 @@ def _extract_videos(listhtml):
                 'https://www.showcamrips.com' + m[0] if m[0].startswith('/') else m[0],
                 m[1],
                 m[2],
-                utils.cleantext(html.unescape(m[3])).strip(),
+                utils.cleantext(utils.cleantext(m[3])).strip(),
                 _extract_img_url(m[4], m[2])
             )
             for m in matches
@@ -274,7 +273,7 @@ def _extract_videos(listhtml):
                 'https://www.showcamrips.com' + m[0] if m[0].startswith('/') else m[0],
                 m[1],
                 m[2],
-                utils.cleantext(html.unescape(m[3])).strip(),
+                utils.cleantext(utils.cleantext(m[3])).strip(),
                 site.image  # Pas d'image disponible
             )
             for m in matches
@@ -304,7 +303,7 @@ def _get_next_page_url(listhtml, url, is_model_page, is_search, current_page):
             re.I
         )
         if page2_match:
-            next_url = html.unescape(page2_match.group(1))
+            next_url = utils.cleantext(page2_match.group(1))
             if next_url.startswith('/'):
                 next_url = 'https://www.showcamrips.com' + next_url
             return next_url
@@ -317,7 +316,7 @@ def _get_next_page_url(listhtml, url, is_model_page, is_search, current_page):
         re.I
     )
     if next_match:
-        next_url = html.unescape(next_match.group(1))
+        next_url = utils.cleantext(next_match.group(1))
         if next_url.startswith('/'):
             next_url = 'https://www.showcamrips.com' + next_url
         elif not next_url.startswith('http'):
@@ -403,7 +402,7 @@ def Categories(url):
         if cat_id == 'allmodels' or cat_url in seen:
             continue
         seen.add(cat_url)
-        name = utils.cleantext(html.unescape(name)).strip()
+        name = utils.cleantext(utils.cleantext(name)).strip()
         if name and len(name) > 1:
             site.add_dir(name, cat_url + '/', 'showcamrips.List', site.img_cat)
     utils.eod()
@@ -428,7 +427,7 @@ def Models(url):
         if model_url in seen:
             continue
         seen.add(model_url)
-        name = utils.cleantext(html.unescape(name)).strip()
+        name = utils.cleantext(utils.cleantext(name)).strip()
         if name:
             site.add_dir(name, model_url + '/', 'showcamrips.List', site.img_models)
 

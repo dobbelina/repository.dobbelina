@@ -39,7 +39,8 @@ addon = utils.addon
 # def Main():
 #     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/', 'Search', site.img_search)
 #     List(site.url + 'videos/page1.html')
-url = site.url + 'videos/' 
+url = site.url + 'videos/'
+
 
 @site.register(default_mode=True)
 def List(url=None):
@@ -53,7 +54,7 @@ def List(url=None):
         tag = sort_setting.split('|')[0]
 
         site.add_dir(
-            f'[COLOR hotpink]Filters[/COLOR] Sort/Tag: [COLOR yellow][{tag}][/COLOR]',
+            '[COLOR hotpink]Filters[/COLOR] Sort/Tag: [COLOR yellow][{}][/COLOR]'.format(tag),
             url,
             'filters',
             site.img_filters,
@@ -72,7 +73,6 @@ def List(url=None):
     re_duration = r'class="item__stat -duration.*?label[^>]*>([^<]+)<'
     re_quality = r'">(HD)</span>'
 
-
     utils.videos_list(
         site, 'pornyteen.Playvid', html, delimiter,
         re_videopage, re_name, re_img,
@@ -81,7 +81,7 @@ def List(url=None):
     )
 
     re_npurl = r"<a rel='next'.+?href='([^']+)'"
-    re_npnr  = r"<a rel='next'.+?href='page(\d+)\.html'"
+    re_npnr = r"<a rel='next'.+?href='page(\d+)\.html'"
     # re_lpnr  = r"<a class='page-numbers' href='[^']*/(\d+)[^']*'>\s*[\d,]+\s*</a>(?!.*<a class='page-numbers')"
 
     utils.next_page(
@@ -89,9 +89,10 @@ def List(url=None):
         re_npurl, re_npnr,
         contextm='pornyteen.GotoPage',
         # baseurl=site.url + 'videos/'
-        baseurl= re.sub(r"/[^/]+$", "/", url)
+        baseurl=re.sub(r"/[^/]+$", "/", url)
     )
     utils.eod()
+
 
 @site.register()
 def filters(url):
@@ -102,40 +103,41 @@ def filters(url):
         return
     elif selection == 0:        # Sort by
         container = re.compile(
-            r'<ul class="dropdown-list g--dropdown">(.+?)</ul>'
-            , re.DOTALL | re.IGNORECASE
+            r'<ul class="dropdown-list g--dropdown">(.+?)</ul>',
+            re.DOTALL | re.IGNORECASE
         ).findall(html)
 
         container = re.compile(
-            r'class="dropdown-list__link"\shref="([^"]+)"\stitle="([^"]+)"'
-            , re.DOTALL | re.IGNORECASE
+            r'class="dropdown-list__link"\shref="([^"]+)"\stitle="([^"]+)"',
+            re.DOTALL | re.IGNORECASE
         ).findall(container[0])
         if not container:
             return
         labels = [label for url, label in container]
-        urls   = [url   for url, label in container]
+        urls = [url for url, label in container]
         selection = xbmcgui.Dialog().select('Select order', labels)
         if selection != -1:
             utils.addon.setSetting('pornyteen_sort', labels[selection] + '|' + urls[selection])
             utils.refresh()
     elif selection == 1:        # Tags
         container = re.compile(
-            r'<ul class="counter-list"(.+?)</ul>'
-            , re.DOTALL | re.IGNORECASE
+            r'<ul class="counter-list"(.+?)</ul>',
+            re.DOTALL | re.IGNORECASE
         ).findall(html)
 
         container = re.compile(
-            r'''class="counter-list__li".+?title='([^']+)'\shref='([^']+).+?counter">([^>]+)<'''
-            , re.DOTALL | re.IGNORECASE
+            r'''class="counter-list__li".+?title='([^']+)'\shref='([^']+).+?counter">([^>]+)<''',
+            re.DOTALL | re.IGNORECASE
         ).findall(container[0])
         if not container:
             return
         labels = [label + ' [' + counter + ']' for label, url, counter in container]
-        urls   = [url   for label, url, counter in container]
+        urls = [url for label, url, counter in container]
         selection = xbmcgui.Dialog().select('Select order', labels)
         if selection != -1:
             utils.addon.setSetting('pornyteen_sort', labels[selection] + '|' + urls[selection])
             utils.refresh()
+
 
 @site.register()
 def Search(url, keyword=None):

@@ -19,16 +19,12 @@
 import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-from six.moves import urllib_parse
+from six.moves import urllib_parse, urllib_request, urllib_error
 import xbmc
 import xbmcgui
 import ssl
-from http.cookiejar import MozillaCookieJar
-from urllib.error import HTTPError, URLError
-from urllib import request
-import html
+from six.moves.http_cookiejar import MozillaCookieJar
 import time
-from urllib.parse import urljoin, urlparse
 
 
 site = AdultSite("anybunny", "[COLOR hotpink]Anybunny[/COLOR]", "https://anybunny.org/", "anybunny.png", "anybunny")
@@ -145,12 +141,12 @@ def Playvid(url, name, download=None):
 def fetch(url, headers=None, cookie_jar=None):
     if cookie_jar is None:
         cookie_jar = MozillaCookieJar()
-    opener = request.build_opener(
-        request.HTTPCookieProcessor(cookie_jar),
-        request.HTTPSHandler(context=ssl.create_default_context()),
+    opener = urllib_request.build_opener(
+        urllib_request.HTTPCookieProcessor(cookie_jar),
+        urllib_request.HTTPSHandler(context=ssl.create_default_context()),
     )
     req_headers = {**DEFAULT_HEADERS, **(headers or {})}
-    response = opener.open(request.Request(url, headers=req_headers), timeout=30)
+    response = opener.open(urllib_request.Request(url, headers=req_headers), timeout=30)
     try:
         return response.read().decode('utf-8', 'replace'), cookie_jar
     finally:
@@ -158,9 +154,9 @@ def fetch(url, headers=None, cookie_jar=None):
 
 
 def fetch_player_page(url, referer, cookie_jar):
-    opener = request.build_opener(
-        request.HTTPCookieProcessor(cookie_jar),
-        request.HTTPSHandler(context=ssl.create_default_context()),
+    opener = urllib_request.build_opener(
+        urllib_request.HTTPCookieProcessor(cookie_jar),
+        urllib_request.HTTPSHandler(context=ssl.create_default_context()),
     )
     headers = {
         **DEFAULT_HEADERS,
@@ -176,8 +172,8 @@ def fetch_player_page(url, referer, cookie_jar):
         'Pragma': 'no-cache',
     }
     try:
-        response = opener.open(request.Request(url, headers=headers), timeout=30)
-    except HTTPError as error:
+        response = opener.open(urllib_request.Request(url, headers=headers), timeout=30)
+    except urllib_error.HTTPError as error:
         if 300 <= error.code < 400:
             return '', error.headers.get('Location'), error.headers, cookie_jar
         raise
@@ -190,7 +186,7 @@ def fetch_player_page(url, referer, cookie_jar):
 
 
 def clean_media_url(value):
-    value = html.unescape(value).replace('\\/', '/').strip().strip('"\'<>')
+    value = utils.cleantext(value).replace('\\/', '/').strip().strip('"\'<>')
     value = re.sub(r'^\[\d+\]', '', value)
     value = re.split(r':cast:', value, maxsplit=1, flags=re.IGNORECASE)[0]
     return value.rstrip('),;')
@@ -200,7 +196,7 @@ def extract_iframe_url(page_text, page_url):
     match = re.search(r'<iframe\b[^>]*\bsrc\s*=\s*(?:(["\'])(.*?)\1|([^\s>]+))', page_text, re.DOTALL | re.IGNORECASE)
     if match:
         value = match.group(2) if match.group(2) else match.group(3)
-        return urljoin(page_url, html.unescape(value))
+        return urllib_parse.urljoin(page_url, utils.cleantext(value))
     return None
 
 
@@ -261,11 +257,11 @@ def extract_all_media_urls(text):
 
 def media_belongs_to_page(media_url, page_url):
     """Check if media URL belongs to the page (not cached/recommended content)."""
-    path = urlparse(page_url).path.lower()
+    path = urllib_parse.urlparse(page_url).path.lower()
     if path.startswith('/view/'):
         return True
 
-    media_path = urlparse(media_url).path.lower()
+    media_path = urllib_parse.urlparse(media_url).path.lower()
     page_id = re.search(r'/(?:t|too)/?(\d+)', path)
     if page_id:
         return page_id.group(1) in media_path
@@ -275,33 +271,33 @@ def media_belongs_to_page(media_url, page_url):
 
 
 def follow_redirects(url, referer, cookie_jar=None):
-    handlers: list[request.BaseHandler] = [request.HTTPSHandler(context=ssl.create_default_context())]
+    handlers: list[urllib_request.BaseHandler] = [urllib_request.HTTPSHandler(context=ssl.create_default_context())]
     if cookie_jar is not None:
-        handlers.insert(0, request.HTTPCookieProcessor(cookie_jar))
-    opener = request.build_opener(*handlers)
+        handlers.insert(0, urllib_request.HTTPCookieProcessor(cookie_jar))
+    opener = urllib_request.build_opener(*handlers)
     headers = {**DEFAULT_HEADERS, 'Referer': referer}
 
     for method, extra_headers in (('GET', {'Range': 'bytes=0-0'}), ('GET', {})):
         try:
-            response = opener.open(request.Request(url, headers={**headers, **extra_headers}, method=method), timeout=30)
+            response = opener.open(urllib_request.Request(url, headers={**headers, **extra_headers}, method=method), timeout=30)
             try:
                 return response.geturl()
             finally:
                 response.close()
-        except (HTTPError, URLError):
+        except (urllib_error.HTTPError, urllib_error.URLError):
             if not extra_headers:
                 raise
     return url
 
 
-class NoRedirectHandler(request.HTTPRedirectHandler):
+class NoRedirectHandler(urllib_request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         del req, fp, code, msg, headers, newurl
         return None
 
 
 def resolve_anybunny(url, return_all=False):
-    parsed = urlparse(url)
+    parsed = urllib_parse.urlparse(url)
     if parsed.scheme not in ('http', 'https') or parsed.netloc.lower() != 'anybunny.org':
         raise ValueError('URL Anybunny invalid')
 
@@ -322,7 +318,6 @@ def resolve_anybunny(url, return_all=False):
         if is_view_url and iframe_url and '/stream1/' in iframe_url.lower():
             try:
                 redirected_url = follow_redirects(iframe_url, url, cookie_jar)
-                # print(f'Debug: Redirected URL: {redirected_url}')
                 if (
                     'stream1.anybunny.org' in redirected_url.lower()
                     and '/m4vid/' in redirected_url.lower()
@@ -332,7 +327,7 @@ def resolve_anybunny(url, return_all=False):
                 if '/svpapp/' in redirected_url.lower():
                     player_url = redirected_url
                     player_referer = iframe_url
-            except (HTTPError, URLError):
+            except (urllib_error.HTTPError, urllib_error.URLError):
                 pass
 
         # Non-view pages can be resolved directly without waiting for an iframe.
@@ -366,7 +361,7 @@ def resolve_anybunny(url, return_all=False):
                 try:
                     follow_redirects(valid_urls[0], url)
                     return valid_urls
-                except (HTTPError, URLError):
+                except (urllib_error.HTTPError, urllib_error.URLError):
                     pass
         return [] if return_all else None
 
@@ -378,7 +373,7 @@ def resolve_anybunny(url, return_all=False):
     )
     if player_location and player_location != player_url:
         player_text, _, _, cookie_jar = fetch_player_page(
-            urljoin(player_url, player_location), player_url, cookie_jar
+            urllib_parse.urljoin(player_url, player_location), player_url, cookie_jar
         )
 
     all_urls = extract_all_media_urls(player_text)
@@ -390,7 +385,7 @@ def resolve_anybunny(url, return_all=False):
         if not is_view_url:
             try:
                 follow_redirects(all_urls[0], iframe_url)
-            except (HTTPError, URLError):
+            except (urllib_error.HTTPError, urllib_error.URLError):
                 return []
         return all_urls
 

@@ -17,7 +17,6 @@
 '''
 import re
 import json
-import html
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from six.moves import urllib_parse
@@ -47,7 +46,7 @@ def List(url):
         listhtml,
         re.IGNORECASE,
     )
-    
+
     for item in match:
         _, href, slug, title, block = item.groups()
         video_url = urllib_parse.urljoin(site.url, slug or href)
@@ -76,80 +75,80 @@ def List(url):
         count = len([m for m in re.finditer(r'data-thumb-id=', listhtml)])
         if count >= 50:
             next_url = _manual_next_page_url(url)
-    
+
     if next_url:
         site.add_dir('[COLOR hotpink]Next Page...[/COLOR]', next_url, 'List', site.img_next)
-    
+
     utils.eod()
 
 
 def _extract_best_image(block, full_match):
     thumb = ""
-    
+
     srcset_match = re.search(r'<img[^>]+srcSet="([^"]+)"', block, re.IGNORECASE)
     if srcset_match:
         thumb = _select_best_from_srcset(srcset_match.group(1))
-    
+
     if not thumb:
         img = re.search(r'<img[^>]+data-src="([^"]+)"', block, re.IGNORECASE)
         if img:
             thumb = img.group(1)
-    
+
     if not thumb:
         img = re.search(r'<img[^>]+src="([^"]+)"', block, re.IGNORECASE)
         if img:
             thumb = img.group(1)
-    
+
     if not thumb:
         images = re.search(r'data-images="([^"]+)"', full_match, re.IGNORECASE)
         if images:
-            image_text = html.unescape(images.group(1))
+            image_text = utils.cleantext(images.group(1))
             first = re.search(r'https?://[^",\]]+', image_text)
             if first:
                 thumb = first.group(0)
-    
+
     if not thumb:
         thumb_match = re.search(r'data-(?:thumb|poster)="([^"]+)"', block, re.IGNORECASE)
         if thumb_match:
             thumb = thumb_match.group(1)
-    
+
     return _proxied_image(thumb)
 
 
 def _select_best_from_srcset(srcset_value):
     if not srcset_value:
         return ""
-    
-    srcset_value = html.unescape(srcset_value)
+
+    srcset_value = utils.cleantext(srcset_value)
     best_url = ""
     best_width = -1
     fallback_larger_url = ""
     fallback_larger_width = 99999
-    
+
     for candidate in srcset_value.split(','):
         candidate = candidate.strip()
         if not candidate:
             continue
-        
+
         parts = candidate.rsplit(' ', 1)
         image_url = parts[0].strip()
         width = 0
-        
+
         if len(parts) > 1:
             width_match = re.search(r'(\d+)w', parts[1])
             if width_match:
                 width = int(width_match.group(1))
-        
+
         if 320 <= width <= 1920 and width > best_width:
             best_width = width
             best_url = image_url
         elif width > 1920 and width < fallback_larger_width:
             fallback_larger_width = width
             fallback_larger_url = image_url
-    
+
     if not best_url and fallback_larger_url:
         best_url = fallback_larger_url
-    
+
     return best_url
 
 
@@ -175,7 +174,7 @@ def _render_directory(url, section):
         return None
 
     items = _extract_serialized_directory_items(page_html, section)
-    
+
     if not items:
         items = _extract_directory_links(page_html, section)
 
@@ -191,7 +190,7 @@ def _render_directory(url, section):
         if next_page.startswith('/'):
             next_page = site.url + next_page[1:]
         site.add_dir('[COLOR hotpink]Next Page...[/COLOR]', next_page, section.capitalize(), site.img_next)
-    
+
     utils.eod()
 
 
@@ -210,15 +209,15 @@ def _extract_serialized_directory_items(page_html, section):
             data = json.loads(match.group(0))
         except Exception:
             continue
-        
+
         raw_name = data.get(key) or ""
         if not raw_name:
             continue
-            
+
         label = _display_directory_name(raw_name, section)
         slug = _slugify(raw_name)
         dedupe_key = raw_name.lower()
-        
+
         if not label or not slug or dedupe_key in seen:
             continue
         seen.add(dedupe_key)
@@ -226,7 +225,7 @@ def _extract_serialized_directory_items(page_html, section):
         images = data.get("thumbs_urls") or data.get("images") or []
         thumb = _proxied_image(images[0]) if images else ''
         count = int(data.get("count") or data.get("videos_count") or 0)
-        
+
         url = urllib_parse.urljoin(site.url, "/{}/{}".format(section, slug))
         items.append({
             'label': label,
@@ -234,7 +233,7 @@ def _extract_serialized_directory_items(page_html, section):
             'thumb': thumb,
             'count': count
         })
-    
+
     return items
 
 
@@ -242,13 +241,13 @@ def _extract_directory_links(page_html, section):
     items = []
     seen = set()
     pattern = r'<a\b(?=[^>]*href="/' + re.escape(section) + r'/[^"]+")[^>]*>[\s\S]*?</a>'
-    
+
     for match in re.finditer(pattern, page_html, re.IGNORECASE):
         anchor = match.group(0)
         href_match = re.search(r'href="(/' + re.escape(section) + r'/[^"]+)"', anchor, re.IGNORECASE)
         if not href_match:
             continue
-            
+
         href = href_match.group(1)
         url = urllib_parse.urljoin(site.url, href)
         if url in seen:
@@ -266,7 +265,7 @@ def _extract_directory_links(page_html, section):
         if not label:
             text = re.sub(r'<[^>]+>', '', anchor)
             label = utils.cleantext(text)
-        
+
         if not label or label.lower() in ("actors", "categories", "producers"):
             continue
 
@@ -274,26 +273,26 @@ def _extract_directory_links(page_html, section):
         srcset_match = re.search(r'<img[^>]+srcSet="([^"]+)"', anchor, re.IGNORECASE)
         if srcset_match:
             thumb = _select_best_from_srcset(srcset_match.group(1))
-        
+
         if not thumb:
             img = re.search(r'<img[^>]+data-src="([^"]+)"', anchor, re.IGNORECASE)
             if img:
                 thumb = img.group(1)
-        
+
         if not thumb:
             img = re.search(r'<img[^>]+src="([^"]+)"', anchor, re.IGNORECASE)
             if img:
                 thumb = img.group(1)
-        
+
         thumb = _proxied_image(thumb)
-        
+
         items.append({
             'label': label,
             'url': url,
             'thumb': thumb,
             'count': 0
         })
-    
+
     items.sort(key=lambda x: x['label'].lower())
     return items
 
@@ -309,7 +308,7 @@ def _decode_next_strings(page_html):
 
 
 def _display_directory_name(text, section):
-    text = html.unescape(text or "").strip()
+    text = utils.cleantext(text or "").strip()
     if section == "actors":
         return text
     text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
@@ -320,7 +319,7 @@ def _display_directory_name(text, section):
 
 
 def _slugify(text):
-    text = html.unescape(text or "")
+    text = utils.cleantext(text or "")
     text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1-\2", text)
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", text)
     text = re.sub(r"(?<=\d)(?=[A-Za-z])", "-", text)
@@ -332,16 +331,16 @@ def _slugify(text):
 def _proxied_image(src):
     if not src:
         return ""
-    
-    src = html.unescape(src).strip()
-    
+
+    src = utils.cleantext(src).strip()
+
     if src.startswith("https://apstream.org") or src.startswith("http://apstream.org"):
         if "width=" in src:
             src = re.sub(r'width=\d+', 'width=1920', src)
         else:
             src += "&width=1920&quality=90" if "?" in src else "?width=1920&quality=90"
         return src
-    
+
     if src.startswith("/api/images?"):
         if "width=" in src:
             src = re.sub(r'width=\d+', 'width=1920', src)
@@ -350,13 +349,13 @@ def _proxied_image(src):
         else:
             src += "&width=1920&quality=90" if "?" in src else "?width=1920&quality=90"
         return urllib_parse.urljoin(site.url, src)
-    
+
     if src.startswith("http"):
         proxy_url = "/api/images?src={}&width=1920&quality=90".format(
             urllib_parse.quote(src, safe="")
         )
         return urllib_parse.urljoin(site.url, proxy_url)
-    
+
     return urllib_parse.urljoin(site.url, src)
 
 
@@ -364,7 +363,7 @@ def _extract_next_page(page_html, current_url):
     links = re.findall(r'href="([^"]*(?:\?|&)page=(\d+)[^"]*)"', page_html, re.IGNORECASE)
     if not links:
         return ""
-    
+
     current_page = 1
     parsed = urllib_parse.urlparse(current_url)
     params = urllib_parse.parse_qs(parsed.query)
@@ -372,7 +371,7 @@ def _extract_next_page(page_html, current_url):
         current_page = int((params.get("page") or ["1"])[0])
     except Exception:
         current_page = 1
-    
+
     candidates = []
     for href, number in links:
         try:
@@ -381,7 +380,7 @@ def _extract_next_page(page_html, current_url):
             continue
         if page > current_page:
             candidates.append((page, urllib_parse.urljoin(site.url, href)))
-    
+
     if candidates:
         candidates.sort(key=lambda item: item[0])
         return candidates[0][1]
@@ -404,38 +403,38 @@ def _manual_next_page_url(current_url):
 def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
-    
+
     try:
         page_html = utils.getHtml(url, site.url)
     except Exception:
         vp.progress.close()
         utils.notify('Oh oh', 'Could not load video page')
         return
-    
+
     text = _decode_next_strings(page_html)
     links = []
     seen = set()
-    
+
     for embed_url in re.findall(r'"embed_url"\s*:\s*"(https?://[^"]+)"', text, re.IGNORECASE):
-        embed_url = re.sub(r"\s+", "", html.unescape(embed_url).replace("\\/", "/")).strip()
+        embed_url = re.sub(r"\s+", "", utils.cleantext(embed_url).replace("\\/", "/")).strip()
         if embed_url and embed_url not in seen:
             seen.add(embed_url)
             links.append(embed_url)
-    
+
     for pattern in [
         r'(https?://(?:streamtape|doodstream|dood\.|dooood|miiixdrop|mixdrop|m1xdrop|voe\.sx|lulustream|lulu|mydaddy\.cc)[^\s"\'<>\\]+)',
     ]:
         for url_found in re.findall(pattern, text, re.IGNORECASE):
-            url_found = re.sub(r"\s+", "", html.unescape(url_found).replace("\\/", "/")).strip()
+            url_found = re.sub(r"\s+", "", utils.cleantext(url_found).replace("\\/", "/")).strip()
             if url_found and url_found not in seen:
                 seen.add(url_found)
                 links.append(url_found)
-    
+
     if not links:
         vp.progress.close()
         utils.notify('Oh oh', 'No video host found')
         return
-    
+
     vp.play_from_link_list(links)
 
 
@@ -454,7 +453,7 @@ def Lookupinfo(url):
         page_html = utils.getHtml(url, site.url)
     except Exception:
         return
-    
+
     lookup_list = [
         ("Cat", r'href="(/categories/[^"]+)"[^>]*>[\s\S]*?<span[^>]*>([^<]+)</span>', ''),
         ("Actor", r'href="(/actors/[^"]+)"[^>]*>[\s\S]*?<span[^>]*>([^<]+)</span>', ''),

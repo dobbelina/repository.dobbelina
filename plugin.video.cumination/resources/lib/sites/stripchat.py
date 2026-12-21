@@ -21,28 +21,16 @@ import json
 import re
 import threading
 import random
-import urllib.parse
 import xbmc
 import xbmcgui
 import calendar
 import gzip
 import io
 from datetime import datetime, timedelta
-
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-from six.moves import urllib_parse
-
-
-try:
-    from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
-    import urllib2 as urlreq
-    from urlparse import urlparse, parse_qs
-except ImportError:
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    import urllib.request as urlreq
-    from urllib.parse import urlparse, parse_qs
-
+from six.moves import urllib_parse, urllib_request
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 
 abbr_to_full = {abbr.lower(): name for abbr, name in zip(calendar.day_abbr, calendar.day_name)}
 UA = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1"
@@ -65,13 +53,13 @@ def clean_model_name(name):
 
 def get_api_data(url):
     try:
-        req = urlreq.Request(url, headers={
+        req = urllib_request.Request(url, headers={
             'User-Agent': UA,
             'Accept': 'application/json',
             'Referer': 'https://stripchat.com/'
         })
 
-        with urlreq.urlopen(req, timeout=15) as response:
+        with urllib_request.urlopen(req, timeout=15) as response:
             data = response.read()
 
             if data[:2] == b'\x1f\x8b':
@@ -350,21 +338,20 @@ def clean_database(search_terms=(".strpst.com", ".doppiocdn.com"), showdialog=Tr
         conn = sqlite3.connect(utils.TEXTURESDB)
         with conn:
             for term in search_terms:
-                like_pattern = f"%{term}%"
-                rows = conn.execute("SELECT id, cachedurl FROM texture WHERE url LIKE ?;", (like_pattern,)).fetchall()               
+                like_pattern = "%{}%".format(term)
+                rows = conn.execute("SELECT id, cachedurl FROM texture WHERE url LIKE ?;", (like_pattern,)).fetchall()
                 for row in rows:
                     conn.execute("DELETE FROM sizes WHERE idtexture = ?;", (row[0],))
                     try:
                         os.remove(utils.TRANSLATEPATH("special://thumbnails/" + row[1]))
                     except:
-                        pass                       
-                conn.execute("DELETE FROM texture WHERE url LIKE ?;", (like_pattern,))           
+                        pass
+                conn.execute("DELETE FROM texture WHERE url LIKE ?;", (like_pattern,))
             if showdialog:
                 cleaned_sites = ", ".join(search_terms)
-                utils.notify('Finished', f'images cleared')
+                utils.notify('Finished', 'images cleared')
     except Exception as e:
         pass
-
 
 
 @site.register()
@@ -383,8 +370,8 @@ class GenericProxy(BaseHTTPRequestHandler):
         return
 
     def do_GET(self):
-        parsed = urlparse(self.path)
-        qs = parse_qs(parsed.query)
+        parsed = urllib_parse.urlparse(self.path)
+        qs = urllib_parse.parse_qs(parsed.query)
         base_url = qs.get('u', [None])[0]
 
         if not base_url:
@@ -399,8 +386,8 @@ class GenericProxy(BaseHTTPRequestHandler):
             final_url = base + "/" + path
 
         try:
-            req = urlreq.Request(final_url, headers={'User-Agent': UA, 'Origin': 'https://stripchat.com', 'Referer': 'https://stripchat.com/'})
-            data = urlreq.urlopen(req, timeout=10).read()
+            req = urllib_request.Request(final_url, headers={'User-Agent': UA, 'Origin': 'https://stripchat.com', 'Referer': 'https://stripchat.com/'})
+            data = urllib_request.urlopen(req, timeout=10).read()
         except Exception as e:
             self.send_error(500, "Error: %s" % e)
             return
@@ -508,7 +495,7 @@ def Playvid_Proxy(url, name):
             port = random.randint(30000, 60000)
             stop_generic_proxy(port)
             start_generic_proxy(port)
-            encoded = urllib.parse.quote_plus(stream_url)
+            encoded = urllib_parse.quote_plus(stream_url)
             proxy_url = "http://127.0.0.1:%d/proxy.m3u8?u=%s" % (port, encoded)
             utils.kodilog("Using proxy URL: %s" % proxy_url)
 

@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import html as html_module
 import json
 import re
 
@@ -69,7 +68,7 @@ class ArchivebateScraper:
         matches = re.findall(r'wire:initial-data="([^"]+)"', page_html, re.IGNORECASE)
         for raw in matches:
             try:
-                data = json.loads(html_module.unescape(raw))
+                data = json.loads(utils.cleantext(raw))
                 fingerprint = data.get("fingerprint") or {}
                 if fingerprint.get("name") == component_name:
                     return data
@@ -253,7 +252,7 @@ class ArchivebateScraper:
                     # Pattern 3: texte après le username/platform (souvent dans le même <p>)
                     meta_match = re.search(r'<p[^>]*>([^<]+(?:&middot;|·)[^<]+(?:&middot;|·)[^<]+)<\/p>', block, re.IGNORECASE)
                     if meta_match:
-                        meta_text = html_module.unescape(meta_match.group(1))
+                        meta_text = utils.cleantext(meta_match.group(1))
                         parts = [p.strip() for p in re.split(r'&middot;|·|\|', meta_text) if p.strip()]
                         # La date est souvent la 3ème partie ou contient "ago"
                         for part in parts:
@@ -274,7 +273,7 @@ class ArchivebateScraper:
             platform = ""
             meta_match = re.search(r'<p[^>]*>([^<]+(?:&middot;|·)[^<]+)<\/p>', block, re.IGNORECASE)
             if meta_match:
-                meta_text = html_module.unescape(meta_match.group(1))
+                meta_text = utils.cleantext(meta_match.group(1))
                 parts = [p.strip() for p in re.split(r'&middot;|·|\|', meta_text) if p.strip()]
                 if len(parts) >= 2:
                     platform = parts[1]
@@ -290,7 +289,7 @@ class ArchivebateScraper:
                 continue
             seen.add(video_url)
 
-            username = html_module.unescape(profile_match.group(2)).strip()
+            username = utils.cleantext(profile_match.group(2)).strip()
             thumb = thumb_match.group(1) if thumb_match else ""
             if thumb and not thumb.startswith("http"):
                 thumb = self.base_url + thumb
@@ -337,7 +336,7 @@ class ArchivebateScraper:
             embed_match = re.search(r'(https://mixdrop\.[^"\']+/[ef]/[^"\']+)', html_text, re.IGNORECASE)
 
         if embed_match:
-            return html_module.unescape(embed_match.group(1).strip())
+            return utils.cleantext(embed_match.group(1).strip())
 
         return None
 

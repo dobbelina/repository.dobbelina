@@ -17,8 +17,7 @@
 '''
 
 import re
-import html as html_module
-import urllib.parse as urllib_parse
+from six.moves import urllib_parse
 import xbmc
 import xbmcgui
 
@@ -104,9 +103,9 @@ def List(url, page=1):
     if page > 1:
         if '/search_videos/' in url and '?' in url:
             base, query_str = url.split('?', 1)
-            current_url = f"{base.rstrip('/')}/{page}/?{query_str}"
+            current_url = "{}/{}/?{}".format(base.rstrip('/'), page, query_str)
         else:
-            current_url = f"{url.rstrip('/')}/{page}/"
+            current_url = "{}/{}/".format(url.rstrip('/'), page)
     try:
         html = utils.getHtml(current_url, site.url, headers=movs_headers)
     except:
@@ -129,7 +128,7 @@ def List(url, page=1):
 
         if v_url_match and v_title_match:
             v_url = v_url_match.group(1)
-            v_title = html_module.unescape(v_title_match.group(1))
+            v_title = utils.cleantext(v_title_match.group(1))
             v_thumb = v_thumb_match.group(1) if v_thumb_match else site.img_cat
             v_duration = v_duration_match.group(1).strip() if v_duration_match else ""
             site.add_download_link(v_title, v_url, 'Playvid', v_thumb, v_title, duration=v_duration)
@@ -172,7 +171,7 @@ def Categories(url):
         count_match = re.search(r'<span>([^<]+)</span>', c_inner_html)
         count = count_match.group(1) if count_match else ""
         c_url = site.url + 'search_videos/?q=' + c_title
-        display_title = f"{html_module.unescape(c_title)} [COLOR hotpink]({count})[/COLOR]"
+        display_title = "{} [COLOR hotpink]({})[/COLOR]".format(utils.cleantext(c_title), count)
         cat.append((display_title, c_url, c_thumb))
     for item in sorted(cat, key=lambda x: x[0]):
         site.add_dir(item[0], item[1], 'List', item[2])
@@ -231,9 +230,9 @@ def GotoPage(url, np, lp):
     pg = dialog.numeric(0, 'Enter Page number')
     if pg:
         if '=' in url:
-            url = re.sub(r'=\d+?$', f'={pg}', url)
+            url = re.sub(r'=\d+?$', '={}'.format(pg), url)
         else:
-            url = re.sub(r'/\d+/?$', f'/{pg}/', url)
+            url = re.sub(r'/\d+/?$', '/{}/'.format(pg), url)
         if int(lp) > 0 and int(pg) > int(lp):
             utils.notify(msg='Out of range!')
             return

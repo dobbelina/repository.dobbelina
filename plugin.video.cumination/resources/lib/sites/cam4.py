@@ -20,17 +20,14 @@
 import os
 import sqlite3
 import json
-from six.moves import urllib_parse
+from six.moves import urllib_parse, urllib_request, urllib_error
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 import xbmcgui
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler as HTTPHandler
+from six.moves.BaseHTTPServer import HTTPServer as HTTPServerBase
+from six.moves import socketserver
 
-try:
-    # Python 3
-    from urllib.parse import quote
-except ImportError:
-    # Python 2
-    from urllib import quote
 
 cj = utils.cj
 site = AdultSite('cam4', '[COLOR hotpink]Cam4[/COLOR]', 'https://www.cam4.com/', 'cam4.png', 'cam4', True)
@@ -344,13 +341,6 @@ def Playvid_Adaptive(url, name):
     import json
     import xbmcgui
     import xbmc
-    import sys
-
-    PY2 = sys.version_info[0] == 2
-    if PY2:
-        from urllib import urlencode
-    else:
-        from urllib.parse import urlencode
 
     hdr = utils.base_hdrs.copy()
 
@@ -386,7 +376,7 @@ def Playvid_Adaptive(url, name):
         'Origin': site.url
     }
 
-    header_str = urlencode(headers)
+    header_str = urllib_parse.urlencode(headers)
     final_url = None
 
     for cdn in cdn_urls:
@@ -423,17 +413,6 @@ def Playvid_proxy(url, name):
     import xbmcgui
     import threading
     import requests
-    import sys
-
-    PY2 = sys.version_info[0] == 2
-
-    if PY2:
-        import BaseHTTPServer as httpserver
-        import SocketServer as socketserver
-    else:
-        from http.server import BaseHTTPRequestHandler as HTTPHandler
-        from http.server import HTTPServer as HTTPServerBase
-        import socketserver
 
     # ---------- LOG ----------
     def LOG(msg, level=xbmc.LOGINFO):
@@ -541,7 +520,7 @@ def Playvid_proxy(url, name):
         return "\n".join(new_lines).encode("utf-8")
 
     # ---------- SERVER ----------
-    class ProxyHandler(httpserver.BaseHTTPRequestHandler if PY2 else HTTPHandler):
+    class ProxyHandler(HTTPHandler):
 
         subfolder = None
         last_segment = None
@@ -661,7 +640,7 @@ def Playvid_proxy(url, name):
             self.wfile.write(data)
 
     # ---------- START SERVER ----------
-    class ThreadedHTTPServer(socketserver.ThreadingMixIn, httpserver.HTTPServer if PY2 else HTTPServerBase):
+    class ThreadedHTTPServer(socketserver.ThreadingMixIn, HTTPServerBase):
         daemon_threads = True
 
     server = ThreadedHTTPServer(('127.0.0.1', 0), ProxyHandler)
@@ -693,11 +672,8 @@ def Playvid_proxy_old(url, name):
     PY2 = sys.version_info[0] == 2
 
     if PY2:
-        import BaseHTTPServer as httpserver
         import SocketServer as socketserver
     else:
-        from http.server import BaseHTTPRequestHandler as HTTPHandler
-        from http.server import HTTPServer as HTTPServerBase
         import socketserver
 
     html = utils._getHtml(url)
@@ -744,7 +720,7 @@ def Playvid_proxy_old(url, name):
         except:
             pass
 
-    class ProxyHandler(httpserver.BaseHTTPRequestHandler if PY2 else HTTPHandler):
+    class ProxyHandler(HTTPHandler):
 
         def log_message(self, *args):
             return
@@ -909,8 +885,7 @@ def Playvid_proxy_old(url, name):
             self.end_headers()
             self.wfile.write(data)
 
-    class ThreadedHTTPServer(socketserver.ThreadingMixIn,
-                             httpserver.HTTPServer if PY2 else HTTPServerBase):
+    class ThreadedHTTPServer(socketserver.ThreadingMixIn, HTTPServerBase):
         daemon_threads = True
 
     server = ThreadedHTTPServer(('127.0.0.1', 0), ProxyHandler)
@@ -1497,8 +1472,6 @@ def cam4_graphql_niches(gender="female"):
     Returnează lista de nișe active.
     """
     import json
-    from urllib.request import Request, urlopen
-    from urllib.error import HTTPError
     from resources.lib import utils
 
     url = "https://www.cam4.com/graph?operation=getNicheDirectoryData&ssr=false"
@@ -1562,17 +1535,17 @@ def cam4_graphql_niches(gender="female"):
         "user-agent": "Mozilla/5.0"
     }
 
-    req = Request(url, data=data, headers=headers)
+    req = urllib_request.Request(url, data=data, headers=headers)
 
     try:
-        response = urlopen(req, timeout=15)
+        response = urllib_request.urlopen(req, timeout=15)
         raw = response.read().decode("utf-8")
         parsed = json.loads(raw)
         utils.kodilog("Cam4 niches count={}".format(
             len(parsed["data"]["niches"]["items"])
         ))
         return parsed
-    except HTTPError as e:
+    except urllib_error.HTTPError as e:
         body = e.read().decode("utf-8")
         utils.kodilog("Cam4 GraphQL HTTPError: {}".format(body))
         return {"error": "HTTPError", "body": body}
@@ -1604,7 +1577,7 @@ def list_niches():
         title = "{}  [COLOR orange]({} members, {} posts)[/COLOR]".format(
             name, members, posts
         )
-        encoded_url = quote(url, safe='')
+        encoded_url = urllib_parse.quote(url, safe='')
         plugin_url = "{0}?mode=List&page=1&niches={1}&url={2}".format(
             sys.argv[0], slug, encoded_url
         )

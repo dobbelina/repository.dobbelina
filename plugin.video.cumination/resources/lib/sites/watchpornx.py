@@ -17,7 +17,6 @@
 '''
 
 import re
-import base64
 import requests
 import xbmcgui
 import json
@@ -26,7 +25,6 @@ import xbmc
 from six.moves import urllib_error, urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-from resources.lib.decrypters.kvsplayer import kvs_decode
 
 progress = utils.progress
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
@@ -152,6 +150,7 @@ def Studios(url):
 
     utils.eod()
 
+
 @site.register()
 def GotoPage(url, np, lp=None):
     dialog = xbmcgui.Dialog()
@@ -207,14 +206,14 @@ def Playvid(url, name, download=None):
         return
 
     data_rest = root.get("data-rest")
-    post_id   = int(root.get("data-post", "0"))
-    servers   = extract_servers(html)
+    post_id = int(root.get("data-post", "0"))
+    servers = extract_servers(html)
 
     if not servers:
         xbmcgui.Dialog().notification("Playvid", "No servers", xbmcgui.NOTIFICATION_ERROR)
         return
 
-    server_names = [s.get("l", f"Server {i+1}") for i, s in enumerate(servers)]
+    server_names = [s.get("l", "Server {}".format(i + 1)) for i, s in enumerate(servers)]
 
     if not dontask:
         idx = xbmcgui.Dialog().select("Select server", server_names)

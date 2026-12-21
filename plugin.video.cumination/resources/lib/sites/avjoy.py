@@ -17,7 +17,6 @@
 '''
 
 import re
-import html
 import time
 from six.moves import urllib_parse
 from resources.lib import utils
@@ -78,7 +77,7 @@ def Categories(url):
     for catpage, thumb, img_title, name, count in match:
         if catpage not in seen:
             seen[catpage] = True
-            name = utils.cleantext(html.unescape(name.strip()))
+            name = utils.cleantext(utils.cleantext(name.strip()))
             if count:
                 name += ' [COLOR hotpink]({})[/COLOR]'.format(count.strip())
             caturl = urllib_parse.urljoin(site.url, catpage)
@@ -111,7 +110,7 @@ def Playvid(url, name, download=None):
         src_match = re.search(r'src=[\'"]([^\'"]+)[\'"]', tag, re.IGNORECASE)
         if not src_match:
             continue
-        src = html.unescape(src_match.group(1).strip())
+        src = utils.cleantext(src_match.group(1).strip())
         if '.mp4' not in src:
             continue
 
@@ -155,7 +154,7 @@ def Playvid(url, name, download=None):
     }
 
     header_string = urllib_parse.urlencode(play_headers)
-    videourl = f"{videourl}|{header_string}"
+    videourl = "{}|{}".format(videourl, header_string)
 
     vp.progress.update(90, "[CR]Playing video[CR]")
     vp.play_from_direct_link(videourl)

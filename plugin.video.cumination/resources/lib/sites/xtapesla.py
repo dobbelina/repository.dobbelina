@@ -18,19 +18,14 @@
 
 import xbmc
 import xbmcgui
-import xbmcplugin
-import sys
 import json
 import re
-import html
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 from six.moves import urllib_parse
 from resources.lib.jsunpack import unpack
-from urllib.parse import urljoin, urlparse, parse_qs
-import urllib
 
 
 site = AdultSite('xtapes', '[COLOR hotpink]XTapes.la[/COLOR]', 'https://xtapes.la/', 'xtapes.png', 'xtapes', extract_meta=True)
@@ -49,19 +44,18 @@ def List(url=None):
     filter_setting = utils.addon.getSetting('xtapes_filter')
     if not network_setting:
         networkname_setting = 'ALL'
-        network_setting = site.url # + '?display=tube&filtre=date'
+        network_setting = site.url  # + '?display=tube&filtre=date'
         utils.addon.setSetting('xtapes_network', network_setting)
         utils.addon.setSetting('xtapes_networkname', 'ALL')
         filter_setting = '?display=tube&filtre=date'
         utils.addon.setSetting('xtapes_filter', filter_setting)
-    if url == site.url: # or ('/search/' in url):
+    if url == site.url:  # or ('/search/' in url):
         url = network_setting + filter_setting
 
     # filter_setting = utils.addon.getSetting('xtapes_filter')
     # if not filter_setting:
     #     filter_setting = '?display=tube&filtre=date'
     #     utils.addon.setSetting('xtapes_filter', filter_setting)
-    #     import html
     #     url = url + filter_setting
     # url = re.sub(r"#038;filtre=[^&]+", "", url) if '?' in url else url
     # url = parse_qs(urlparse(url).query)
@@ -69,13 +63,13 @@ def List(url=None):
     #     # url = url.replace('?display', '&display')
     #     networkname_setting = (parse_qs(urlparse(url).query)).get("s", [""])[0]
     #     networkname_setting = (url.split('/search/')[1]).split('/')[0]
-    
+
     try:
         current_filter = filter_setting.split('filtre=')[1]
     except:
         current_filter = 'date'
     site.add_dir(
-        f'[COLOR hotpink]Filters[/COLOR] Sort by: [COLOR yellow][{current_filter}][/COLOR] ' + ('Search:' if '/search/' in url else 'Network/Tag:') + ' [COLOR yellow][{}][/COLOR]'.format(networkname_setting),
+        '[COLOR hotpink]Filters[/COLOR] Sort by: [COLOR yellow][{}][/COLOR] '.format(current_filter) + ('Search:' if '/search/' in url else 'Network/Tag:') + ' [COLOR yellow][{}][/COLOR]'.format(networkname_setting),
         url,
         'filters',
         site.img_filters,
@@ -106,8 +100,8 @@ def List(url=None):
 
     re_npurl = r'class="next page-numbers" href="([^"]+)">Next videos'
     # re_npurl = r'<link rel="next" href="([^"]+)" />'
-    re_npnr  = r'class="next page-numbers" href="[^"]+/(\d+)'
-    re_lpnr  = r"<a class='page-numbers' href='[^']*/(\d+)[^']*'>\s*[\d,]+\s*</a>(?!.*<a class='page-numbers')"
+    re_npnr = r'class="next page-numbers" href="[^"]+/(\d+)'
+    re_lpnr = r"<a class='page-numbers' href='[^']*/(\d+)[^']*'>\s*[\d,]+\s*</a>(?!.*<a class='page-numbers')"
 
     utils.next_page(
         site, 'xtapes.List', html,
@@ -117,24 +111,25 @@ def List(url=None):
 
     utils.eod()
 
+
 @site.register()
 def filters(url):
     html = utils.getHtml(url + '?display=tube&filtre=date')
     container = re.compile(
-        r'<li id="menu-item-.+?href="([^"]+)">([^>]+)</a>\s<ul class="sub-menu">'
-        , re.DOTALL | re.IGNORECASE
+        r'<li id="menu-item-.+?href="([^"]+)">([^>]+)</a>\s<ul class="sub-menu">',
+        re.DOTALL | re.IGNORECASE
     ).findall(html)
     container.append((site.url + "porn-movies-hd/", "Full Movies"))
     container.append(("", "Sort by"))
     if not container:
         return
     labels = [label for url, label in container]
-    urls   = [url   for url, label in container]
+    urls = [url for url, label in container]
     selection = xbmcgui.Dialog().select('Select', labels)
     if selection == 0:
         container = re.compile(
-            r'<ul class="sub-menu">(.+?)\s</ul>'
-            , re.DOTALL | re.IGNORECASE
+            r'<ul class="sub-menu">(.+?)\s</ul>',
+            re.DOTALL | re.IGNORECASE
         ).findall(html)
         if container:
             filters = re.compile(
@@ -143,7 +138,7 @@ def filters(url):
             ).findall(container[0])
             filters.insert(0, (site.url, "ALL"))
             labels = [label for url, label in filters]
-            urls   = [url   for url, label in filters]
+            urls = [url for url, label in filters]
             selection = xbmcgui.Dialog().select('Select filter', labels)
             if selection != -1:
                 filter_value = urls[selection].replace('&amp;', '&')
@@ -153,8 +148,8 @@ def filters(url):
 
     elif selection == 1:
         container = re.compile(
-            r'<ul class="sub-menu">(.+?)\s</ul>'
-            , re.DOTALL | re.IGNORECASE
+            r'<ul class="sub-menu">(.+?)\s</ul>',
+            re.DOTALL | re.IGNORECASE
         ).findall(html)
         if container:
             filters = re.compile(
@@ -163,7 +158,7 @@ def filters(url):
             ).findall(container[1])
             filters.insert(0, (site.url, "ALL"))
             labels = [label for url, label in filters]
-            urls   = [url   for url, label in filters]
+            urls = [url for url, label in filters]
             selection = xbmcgui.Dialog().select('Select filter', labels)
             if selection != -1:
                 filter_value = urls[selection].replace('&amp;', '&')
@@ -188,7 +183,7 @@ def filters(url):
             ).findall(container[0])
 
             labels = [label for url, label in filters]
-            urls   = [url   for url, label in filters]
+            urls = [url for url, label in filters]
 
             selection = xbmcgui.Dialog().select('Select filter', labels)
 
@@ -200,13 +195,11 @@ def filters(url):
     return
 
 
-
-
-
 @site.register()
 def Related(url):
     contexturl = (utils.addon_sys + "?mode=" + str('xtapes.List') + "&url=" + urllib_parse.quote_plus(url))
     xbmc.executebuiltin('Container.Update(' + contexturl + ')')
+
 
 @site.register()
 def Search(url, keyword=None):
@@ -221,21 +214,16 @@ def Search(url, keyword=None):
 
 class HLSProxy(BaseHTTPRequestHandler):
     def do_GET(self):
-        import urllib.parse
         import requests
 
         path = self.path
 
         # --- MANIFEST ---
         clean = self.path.lstrip("/")
-        utils.kodilog(f"[Proxy] RAW PATH = [{self.path}]")
         if clean.startswith("proxy.m3u8"):
-            qs = urllib.parse.urlparse(path).query
-            params = urllib.parse.parse_qs(qs)
+            qs = urllib_parse.urlparse(path).query
+            params = urllib_parse.parse_qs(qs)
             real_url = params.get("u", [""])[0]
-
-            utils.kodilog(f"[Proxy] GET manifest: {real_url}")
-
             r = requests.get(real_url, headers={
                 "User-Agent": "Mozilla/5.0",
                 "Accept": "*/*"
@@ -249,8 +237,6 @@ class HLSProxy(BaseHTTPRequestHandler):
 
         # --- SEGMENTE ---
         target = self.path[1:]
-        utils.kodilog(f"[Proxy] GET segment: {target}")
-
         r = requests.get(
             target,
             stream=True,
@@ -269,7 +255,6 @@ class HLSProxy(BaseHTTPRequestHandler):
         for chunk in r.iter_content(chunk_size=8192):
             if chunk:
                 self.wfile.write(chunk)
-
 
 
 def start_generic_proxy(port):
@@ -296,10 +281,11 @@ def stop_generic_proxy(port):
             _proxy_servers[port].shutdown()
             _proxy_servers[port].server_close()
         except Exception as e:
-            xbmc.log(f"Proxy stop error on port {port}: {e}", xbmc.LOGERROR)
+            utils.logger.error("Proxy stop error on port {}: {}".format(port, e))
 
         del _proxy_servers[port]
         del _proxy_threads[port]
+
 
 class ProxyMonitor(xbmc.Monitor):
     def __init__(self, port):
@@ -371,7 +357,7 @@ def Playvid(url, name, download=None):
         rez = re.search(r'RESOLUTION=\d+x(\d+)', inf_line)
         if rez:
             height = rez.group(1)
-            variant_url = urljoin(base, url_line.strip())
+            variant_url = urllib_parse.urljoin(base, url_line.strip())
             sources[height] = variant_url
 
     if not sources:
@@ -391,8 +377,8 @@ def Playvid(url, name, download=None):
         return
 
     PROXY_PORT = 8787
-    encoded = urllib.parse.quote_plus(videourl)
-    proxy_url = f"http://127.0.0.1:{PROXY_PORT}/proxy.m3u8?u={encoded}"
+    encoded = urllib_parse.quote_plus(videourl)
+    proxy_url = "http://127.0.0.1:{}/proxy.m3u8?u={}".format(PROXY_PORT, encoded)
 
     start_generic_proxy(PROXY_PORT)
     ProxyMonitor(PROXY_PORT)

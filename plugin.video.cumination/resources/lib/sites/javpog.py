@@ -92,7 +92,6 @@ def _doodstream(embed, path):
     rnd = ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(10))
     sep = '&' if '?' in base else '?'
     final = '{0}{1}{2}token={3}&expiry={4}'.format(base, rnd, sep, token, int(time.time() * 1000))
-    utils.kodilog('JAVPOG doodstream -> {}'.format(final))
     return _hdr(final, embed)
 
 
@@ -323,7 +322,6 @@ def Playvid(url, name, download=None):
     for embed in embeds:
         vp.progress.update(50, "[CR]Resolving stream[CR]")
         link = _resolve_embed(embed, url)
-        utils.kodilog('JAVPOG embed {} -> {}'.format(embed, link))
         if link:
             direct = link
             break  # <-- on stoppe dès qu'un embed est résolu

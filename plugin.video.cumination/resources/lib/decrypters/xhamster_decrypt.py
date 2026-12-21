@@ -14,9 +14,9 @@ def to_signed_32(n):
 class _ByteGenerator:
     def __init__(self, algo_id, seed):
         try:
-            self._algorithm = getattr(self, f'_algo{algo_id}')
+            self._algorithm = getattr(self, '_algo{}'.format(algo_id))
         except AttributeError:
-            raise ValueError(f'Unknown algorithm ID: {algo_id}')
+            raise ValueError('Unknown algorithm ID: {}'.format(algo_id))
         self._s = to_signed_32(seed)
 
     def _algo1(self, s):
@@ -116,5 +116,5 @@ def deobfuscate_url(format_url):
     if cipher_type == 'rot13':
         return codecs.decode(ciphertext, cipher_type)
 
-    utils.kodilog(f'Unsupported cipher type "{cipher_type}"')
+    utils.kodilog('Unsupported cipher type "{}"'.format(cipher_type))
     return None

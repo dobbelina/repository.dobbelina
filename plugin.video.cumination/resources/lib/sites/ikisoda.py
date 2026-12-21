@@ -20,12 +20,13 @@ import re
 from resources.lib import utils
 from resources.lib.decrypters.kvsplayer import kvs_decode
 from resources.lib.adultsite import AdultSite
-from urllib.parse import quote
+from six.moves import urllib_parse
 
 site = AdultSite('ikisoda', '[COLOR hotpink]Ikisoda[/COLOR]', 'https://ikisoda.com/', 'ikisoda.png', 'ikisoda')
 
 addon = utils.addon
 perPage = 30
+
 
 @site.register(default_mode=True)
 def Main():
@@ -39,7 +40,7 @@ def Main():
     perPage = getPerPage()
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/?items_per_page=120', 'List1', site.img_cat)
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'jav-models/?&models_per_page={}&sort_by=video_viewed_count&type=actress'.format(perPage), 'List2', site.img_models)
-  
+
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/', 'Search', site.img_search)
     List(site.url)
 
@@ -54,11 +55,11 @@ def List(url):
         url += '?videos_per_page={}&sort_by=post_date'.format(perPage)    # sort_by=post_date for newers, sort_by=custom1 for popular
 
     site.add_download_link(
-        'Current models per page: [COLOR fuchsia][B]{}[/B][/COLOR] - [COLOR red][B]Change[/B][/COLOR]'.format(perPage), 
-        url, 
-        'ChangePerPage', 
-        '', 
-        '', 
+        'Current models per page: [COLOR fuchsia][B]{}[/B][/COLOR] - [COLOR red][B]Change[/B][/COLOR]'.format(perPage),
+        url,
+        'ChangePerPage',
+        '',
+        '',
         noDownload=True
     )
     listhtml = utils.getHtml(url)
@@ -103,7 +104,6 @@ def List(url):
             site.img_next
         )
 
-
     # np = re.compile(r'class="next"\s.*?href="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
     # if np:
     #     np = np.group(1)
@@ -131,7 +131,7 @@ def List1(url):
             "[COLOR gold]{title}[/COLOR]  "
             "[COLOR cyan]{count}[/COLOR]"
         ).format(title=title, count=count)
-        site.add_dir("{label}".format(label=label), href + '?items_per_page={perPage}'.format(perPage), 'List', site.img_cat)
+        site.add_dir(label, href + '?items_per_page={}'.format(perPage), 'List', site.img_cat)
     np = re.compile(r'href="([^"]+)">Next<', re.DOTALL | re.IGNORECASE).search(html)
     if np:
         np = np.group(1)
@@ -151,8 +151,8 @@ def List2(url):
         r'<div class="is-item-title[^"]*">.*?(?:<span>#\d+</span>\s*)?([^<]+?)\s*</div>.*?'  # name
         r'is-info-count-videos">\s*([^<]+)\s*</div>.*?'                   # count videos
         r'is-info-views">.*?<span>([^<]+)</span>.*?'                      # views
-        r'is-info-rating[^"]*">.*?<span>([^<]+)</span>'                   # rating
-        , re.DOTALL
+        r'is-info-rating[^"]*">.*?<span>([^<]+)</span>',                  # rating
+        re.DOTALL
     )
 
     matches = pattern.findall(html)
@@ -164,7 +164,7 @@ def List2(url):
             "[COLOR hotpink] [{rating} rating][/COLOR]"
         ).format(title=title, count=count, views=views, rating=rating)
 
-        site.add_dir("{label}".format(label=label), href + '?items_per_page={perPage}'.format(perPage), 'List', quote(img, safe=':/'))
+        site.add_dir(label, href + '?items_per_page={}'.format(perPage), 'List', urllib_parse.quote(img, safe=':/'))
 
     np = re.search(
         r'<li\s+class="next".*?<a\s+href="([^"]+)"',
@@ -230,35 +230,16 @@ def Playvid(url, name, download=None):
     vp.play_from_direct_link(videourl + '|referer=' + url)
 
 
-def Playvid(url, name, download=None):
-
-    vp = utils.VideoPlayer(name, download)
-    html = utils.getHtml(url)
-    
-    license = re.search(r"license_code:\s*'(\$\d+)",html, flags=re.DOTALL | re.IGNORECASE)
-    video_url = re.search(r"video_url:\s*'([^']+)",html, flags=re.DOTALL | re.IGNORECASE)
-    
-    if license and video_url:
-        lc = license.group(1)
-        vu = video_url.group(1)
-        
-        final_url = kvs_decode(vu, lc)
-   
-        final_url += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
-        vp.play_from_direct_link(final_url)
-    else:
-        vp.play_from_site_link(url + ('/' if not url.endswith('/') else ''))
-
-
 @site.register()
 def ChangePerPage(url=None, name=None):
     vq = utils._get_keyboard(heading=utils.i18n('srch_for'))
     if not vq or not vq.isdigit():
         return False
-        
+
     utils.addon.setSetting("ikisodaper_page", str(vq))
     utils.refresh()
     return True
+
 
 def getPerPage():
     perPage_setting = utils.addon.getSetting('ikisodaper_page')

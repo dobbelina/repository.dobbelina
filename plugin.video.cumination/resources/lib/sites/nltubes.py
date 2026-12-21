@@ -16,9 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import html
 import re
-import urllib.parse as urllib_parse
+from six.moves import urllib_parse
 import xbmc
 import xbmcgui
 from resources.lib import utils
@@ -129,7 +128,7 @@ def NLPLAYVID(url, name, download=None):
     videourl = re.compile(r'contentURL"\s*content="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(videopage)
     if not videourl:
         return
-    videourl = html.unescape(videourl[0])
+    videourl = utils.cleantext(videourl[0])
     videourl += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
     vp.play_from_direct_link(videourl)
 

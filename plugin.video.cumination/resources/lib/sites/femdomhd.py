@@ -49,9 +49,9 @@ def List(url):
         match = re.compile(r'class="page-current.+?(?:;from:|from_albums:)(\d+).+?href=".+:([^"]\d+)">Last<', re.DOTALL | re.IGNORECASE).findall(html)
         if match:
             if re.search(r'/\d+', url):
-                url = re.sub(r'/\d+', f'/{match[0][0]}', url)
+                url = re.sub(r'/\d+', '/{}'.format(match[0][0]), url)
             elif re.search(r'=\d+', url):
-                url = re.sub(r'=\d+', f'={match[0][0]}', url)
+                url = re.sub(r'=\d+', '={}'.format(match[0][0]), url)
             else:
                 url += '2/'
             site.add_dir('[COLOR hotpink]Next Page ({0}/{1})[/COLOR]'.format(match[0][0], match[0][1]), url, 'List', site.img_next)

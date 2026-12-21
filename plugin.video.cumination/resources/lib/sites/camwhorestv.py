@@ -17,7 +17,7 @@
 '''
 
 import re
-from urllib.parse import quote
+from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
@@ -84,7 +84,7 @@ def List(url):
         private = item["private"]
 
         label = "[COLOR blue][PV] [/COLOR]" if private else ""
-        label += f"{name}"  # [COLOR yellow][{views} views][/COLOR]"
+        label += name  # [COLOR yellow][{views} views][/COLOR]"
 
         parts = img.rstrip("/").split("/")
         img_preview = "/".join(parts[:-2]) + "/preview.jpg"
@@ -154,7 +154,7 @@ def Search(url, keyword=None):
     else:
         # Encodage URL propre pour éviter les problèmes avec caractères spéciaux
         keyword_clean = keyword.strip().replace(' ', '-')
-        keyword_encoded = quote(keyword_clean, safe='-')
+        keyword_encoded = urllib_parse.quote(keyword_clean, safe='-')
         search_url = url + keyword_encoded + '/'
         List(search_url)
 

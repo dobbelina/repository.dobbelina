@@ -17,11 +17,9 @@
 '''
 
 import re
-import json
-import urllib.parse as urllib_parse
+from six.moves import urllib_parse, urllib_request
 import xbmc
 import xbmcgui
-import urllib.request
 from resources.lib import utils
 from resources.lib import jsunpack
 from resources.lib.adultsite import AdultSite
@@ -47,7 +45,7 @@ def List(url):
     html = utils._getHtml(url)
     if 'Nothing found' in html:
         utils.notify(url.split('/?s=')[1], 'It looks like nothing was found for this search. Maybe try one of the links below or a new search?')
-    
+
     delimiter = '<article data-video-id='
     re_img = 'data-main-thumb="([^"]+)"'
     re_videopage = 'class="loop-video.+?href="([^"]+)"'
@@ -57,8 +55,8 @@ def List(url):
     utils.videos_list(site, '{}.Playvid'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_duration=re_duration, contextm='pornobae.Related')
 
     re_npurl = r'class="pagination".+?(?!.*class="inactive")<a href="([^"]+)">Next<'
-    re_npnr  = r'class="pagination".+?(?!.*class="inactive")<a href="[^"]+/(\d+)/'
-    re_lpnr  = r'class="pagination".+?(?!.*class="inactive")>Next<.+?<a href="[^"]+/(\d+)/.+>Last'
+    re_npnr = r'class="pagination".+?(?!.*class="inactive")<a href="[^"]+/(\d+)/'
+    re_lpnr = r'class="pagination".+?(?!.*class="inactive")>Next<.+?<a href="[^"]+/(\d+)/.+>Last'
 
     utils.next_page(
         site, '{}.List'.format(site.name), html,
@@ -66,6 +64,7 @@ def List(url):
         contextm='{}.GotoPage'.format(site.name)
     )
     utils.eod()
+
 
 @site.register()
 def Related(url):
@@ -84,6 +83,7 @@ def GotoPage(list_mode, url, np, lp):
             return
         contexturl = (utils.addon_sys + "?mode=" + str(list_mode) + "&url=" + urllib_parse.quote_plus(url))
         xbmc.executebuiltin('Container.Update(' + contexturl + ')')
+
 
 @site.register()
 def Search(url, keyword=None):
@@ -110,7 +110,7 @@ def Playvid(url, name, download=None):
             vp.play_from_link_to_resolve(iframe)
             return
         except Exception as e:
-            utils.kodilog(f"Resolve failed: {e}")
+            utils.kodilog("Resolve failed: {}".format(e))
 
     try:
         raw = utils._getHtml(iframe)
@@ -141,12 +141,10 @@ def Playvid(url, name, download=None):
         return
 
 
-
-
 def head_request(url, timeout=5):
-    req = urllib.request.Request(url, method="HEAD")
+    req = urllib_request.Request(url, method="HEAD")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
+        with urllib_request.urlopen(req, timeout=timeout) as response:
             return response.status
     except Exception as e:
         return e
@@ -157,14 +155,14 @@ def Actors(url):
     html = utils._getHtml(url)
     match = re.compile(r'<article id="post-.+?href="([^"]+)".+?title="([^"]+)".+?src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(html)
     for actor_url, name, img in match:
-        videourl = "http://127.0.0.1:8789/proxy?url=" + urllib.parse.quote(actor_url)
+        videourl = "http://127.0.0.1:8789/proxy?url=" + urllib_parse.quote(actor_url)
         site.add_dir(name, videourl, 'List', img)
 
     # utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img)
 
     re_npurl = r'class="pagination".+?(?!.*class="inactive")<a href="([^"]+)">Next<'
-    re_npnr  = r'class="pagination".+?(?!.*class="inactive")<a href="[^"]+/(\d+)/'
-    re_lpnr  = r'class="pagination".+?(?!.*class="inactive")>Next<.+?<a href="[^"]+/(\d+)/.+>Last'
+    re_npnr = r'class="pagination".+?(?!.*class="inactive")<a href="[^"]+/(\d+)/'
+    re_lpnr = r'class="pagination".+?(?!.*class="inactive")>Next<.+?<a href="[^"]+/(\d+)/.+>Last'
 
     utils.next_page(
         site, '{}.List'.format(site.name), html,
@@ -183,8 +181,8 @@ def Categories(url):
     # utils.videos_list(site, '{}.List'.format(url), html, delimiter, re_videopage, re_name, re_img)
 
     re_npurl = r'class="pagination".+?(?!.*class="current")href="([^"]+)"'
-    re_npnr  = r'class="pagination".+?(?!.*class="current")href="[^"]+/(\d+)/'
-    re_lpnr  = r'class="pagination".+?(?!.*class="inactive")>(\d+)'
+    re_npnr = r'class="pagination".+?(?!.*class="current")href="[^"]+/(\d+)/'
+    re_lpnr = r'class="pagination".+?(?!.*class="inactive")>(\d+)'
 
     utils.next_page(
         site, '{}.Categories'.format(site.name), html,
@@ -192,4 +190,3 @@ def Categories(url):
         contextm='{}.GotoPage'.format(site.name)
     )
     utils.eod()
-

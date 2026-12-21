@@ -20,7 +20,7 @@ import re
 import xbmcplugin
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-import urllib.request
+from six.moves import urllib_request
 import ssl
 
 site = AdultSite('hobbyporn', '[COLOR hotpink]Hobby Porn[/COLOR]', 'https://hobby.porn/', 'https://hobby.porn/static/images/logo.png', 'hobbyporn')
@@ -69,7 +69,7 @@ def Playvid(url, name, download=None):
         match = re.compile(r',"videoUrl":"([^"]+)","quality":"([^"]+)"', re.DOTALL).findall(videopage)
         if match:
             src = {x[1]: x[0] for x in match}
-            videolink  = utils.prefquality(src, sort_by =lambda x: int(x), reverse=True)
+            videolink = utils.prefquality(src, sort_by=lambda x: int(x), reverse=True)
             if videolink:
                 videolink = videolink.replace('\\/', '/') + '|Referer=https://www.pornhub.com/&Cookie=accessAgeDisclaimerPH=1;accessAgeDisclaimerUK=1&Origin=https://www.pornhub.com'
                 vp.play_from_direct_link(videolink)
@@ -152,10 +152,10 @@ def get_html(url, referer=None, cookies=None):
     if cookies:
         headers["Cookie"] = cookies
 
-    req = urllib.request.Request(url, headers=headers)
+    req = urllib_request.Request(url, headers=headers)
 
     ctx = ssl.create_default_context()
     ctx.set_ciphers('DEFAULT@SECLEVEL=1')
 
-    with urllib.request.urlopen(req, timeout=15, context=ctx) as response:
+    with urllib_request.urlopen(req, timeout=15, context=ctx) as response:
         return response.read().decode('utf-8', errors='ignore')

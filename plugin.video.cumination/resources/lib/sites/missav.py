@@ -17,10 +17,10 @@
 '''
 
 import re
-import urllib.request as urllib_request
-from http.cookiejar import CookieJar
+from six.moves import urllib_request
+from six.moves.http_cookiejar import CookieJar
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 import xbmc
 from resources.lib import utils, jsunpack
 from resources.lib.adultsite import AdultSite
@@ -112,8 +112,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 for line in content.splitlines():
                     line = line.strip()
                     if line and not line.startswith('#'):
-                        proxy_segment_name = f"{segment_index}.ts"
-                        segment_map[proxy_segment_name] = f"{base_stream_url}/{line}"
+                        proxy_segment_name = "{}.ts".format(segment_index)
+                        segment_map[proxy_segment_name] = "{}/{}".format(base_stream_url, line)
                         modified_lines.append(proxy_segment_name)
                         segment_index += 1
                     else:
@@ -294,7 +294,7 @@ def Playvid(url, name, download=None):
         server_thread.daemon = True
         server_thread.start()
 
-        local_playlist_url = f"http://127.0.0.1:{port}/playlist.m3u8"
+        local_playlist_url = "http://127.0.0.1:{}/playlist.m3u8".format(port)
 
         vp.progress.update(75, "[CR]Starting playback...[CR]")
         vp.play_from_direct_link(local_playlist_url)

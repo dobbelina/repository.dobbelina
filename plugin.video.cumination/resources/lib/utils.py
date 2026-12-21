@@ -43,7 +43,7 @@ from resources.lib.basics import (
 from resources.lib.brotlidecpy import decompress
 from resources.lib.url_dispatcher import URL_Dispatcher
 from resources.lib.jsonrpc import toggle_debug
-from six.moves import (html_parser, http_cookiejar, urllib_error, urllib_parse, urllib_request)
+from six.moves import html_parser, http_cookiejar, urllib_error, urllib_parse, urllib_request
 
 cache = StorageServer.StorageServer("cumination", int(addon.getSetting('cache_time')))
 url_dispatcher = URL_Dispatcher('utils')

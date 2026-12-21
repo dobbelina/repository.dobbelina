@@ -202,7 +202,7 @@ def Playvid_proxy(url, name):
     import requests
     import xbmc
     import xbmcgui
-    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 
     # ---------------------------------------------------------
     # 1. GET ROOM DATA
@@ -217,7 +217,7 @@ def Playvid_proxy(url, name):
         hdr = utils.base_hdrs
         hdr.update({'X-Requested-With': 'XMLHttpRequest'})
         response = utils._postHtml(
-            f"{site.url}tools/amf.php",
+            "{}tools/amf.php".format(site.url),
             form_data=postRequest,
             headers=hdr,
             compression=False
@@ -253,8 +253,8 @@ def Playvid_proxy(url, name):
     # ---------------------------------------------------------
     # 2. BASE URLS
     # ---------------------------------------------------------
-    base_video = f"{server}/hls/stream_{username}"
-    base_audio = f"{server}/public-aac/stream_{username}"
+    base_video = "{}/hls/stream_{}".format(server, username)
+    base_audio = "{}/public-aac/stream_{}".format(server, username)
 
     headers = {
         "User-Agent": utils.USER_AGENT,
@@ -286,7 +286,7 @@ def Playvid_proxy(url, name):
     # ---------------------------------------------------------
     def prefetch_next(segment_name):
         try:
-            url = f"{base_video}/{segment_name}"
+            url = "{}/{}".format(base_video, segment_name)
             data = raw_get(url)
             if data:
                 cache_ts[segment_name] = (time.time(), data)
@@ -335,7 +335,7 @@ def Playvid_proxy(url, name):
                     self.wfile.write(data)
                     return
 
-            url = f"{base_video}/playlist.m3u8"
+            url = "{}/playlist.m3u8".format(base_video)
             raw = raw_get(url)
             if not raw:
                 self.send_error(404)
@@ -348,7 +348,7 @@ def Playvid_proxy(url, name):
                 if line.startswith("#"):
                     new_lines.append(line)
                 else:
-                    new_lines.append(f"http://127.0.0.1:{port}/{line}")
+                    new_lines.append("http://127.0.0.1:{}/{}".format(port, line))
 
             data = "\n".join(new_lines).encode("utf-8")
             cache_m3u8[self.path] = (now, data)
@@ -372,7 +372,7 @@ def Playvid_proxy(url, name):
                     return
 
             clean = self.path.lstrip("/")
-            url = f"{base_video}/{clean}"
+            url = "{}/{}".format(base_video, clean)
 
             raw = raw_get(url)
             if not raw:
@@ -386,7 +386,7 @@ def Playvid_proxy(url, name):
                 if line.startswith("#"):
                     new_lines.append(line)
                 else:
-                    new_lines.append(f"http://127.0.0.1:{port}/{line}")
+                    new_lines.append("http://127.0.0.1:{}/{}".format(port, line))
 
             data = "\n".join(new_lines).encode("utf-8")
             cache_m3u8[self.path] = (now, data)
@@ -401,7 +401,7 @@ def Playvid_proxy(url, name):
         # -----------------------------------------------------
         def serve_audio_playlist(self, now):
             segment = self.path.split("/")[-1]
-            url = f"{base_audio}/{segment}"
+            url = "{}/{}".format(base_audio, segment)
 
             raw = raw_get(url)
             if not raw:
@@ -415,7 +415,7 @@ def Playvid_proxy(url, name):
                 if line.startswith("#"):
                     new_lines.append(line)
                 else:
-                    new_lines.append(f"http://127.0.0.1:{port}/{line}")
+                    new_lines.append("http://127.0.0.1:{}/{}".format(port, line))
 
             data = "\n".join(new_lines).encode("utf-8")
 
@@ -445,12 +445,12 @@ def Playvid_proxy(url, name):
                     return
 
             # FETCH VIDEO
-            url = f"{base_video}/{clean}"
+            url = "{}/{}".format(base_video, clean)
             data = raw_get(url)
 
             # AUDIO fallback
             if not data:
-                url = f"{base_audio}/{clean}"
+                url = "{}/{}".format(base_audio, clean)
                 data = raw_get(url)
 
             if not data:
@@ -479,7 +479,7 @@ def Playvid_proxy(url, name):
                 base, num = seg.rsplit("-", 1)
                 num = num.replace(".ts", "")
                 next_num = str(int(num) + 1)
-                return f"{base}-{next_num}.ts"
+                return "{}-{}.ts".format(base, next_num)
             except:
                 return None
 
@@ -490,7 +490,7 @@ def Playvid_proxy(url, name):
     port = server.server_port
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    proxy_url = f"http://127.0.0.1:{port}/playlist.m3u8"
+    proxy_url = "http://127.0.0.1:{}/playlist.m3u8".format(port)
 
     li = xbmcgui.ListItem(name, path=proxy_url)
     li.setProperty("inputstream", "inputstream.adaptive")
@@ -517,7 +517,7 @@ def Playvid_Adaptive(url, name):
         hdr = utils.base_hdrs
         hdr.update({"X-Requested-With": "XMLHttpRequest"})
         response = utils._postHtml(
-            f"{site.url}tools/amf.php",
+            "{}tools/amf.php".format(site.url),
             form_data=postRequest,
             headers=hdr,
             compression=False
@@ -553,9 +553,9 @@ def Playvid_Adaptive(url, name):
         return
 
     if amf.startswith("//mobile"):
-        base = f"https:{amf}/hls/stream_{username}.m3u8"
+        base = "https:{}/hls/stream_{}.m3u8".format(amf, username)
     else:
-        base = f"https:{amf}/hls/stream_{username}/playlist.m3u8"
+        base = "https:{}/hls/stream_{}/playlist.m3u8".format(amf, username)
 
     try:
         m3u8 = utils._getHtml(base, referer=site.url)
@@ -586,7 +586,7 @@ def Playvid_Adaptive(url, name):
         site.url[:-1]
     )
 
-    videourl = f"{videourl}|{headers_str}"
+    videourl = "{}|{}".format(videourl, headers_str)
 
     vp.progress.update(75, "[CR]Found Stream[CR]")
 

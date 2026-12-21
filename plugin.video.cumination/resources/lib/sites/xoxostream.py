@@ -30,7 +30,7 @@ def Main():
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/', 'Models', site.img_models)
     site.add_dir('[COLOR hotpink]Tags[/COLOR]', site.url + 'tags/', 'Tags', site.img_tags)
 
-    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{}/1/', 'Search', site.img_search)    
+    site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{}/1/', 'Search', site.img_search)
     List(site.url + '1/')
 
 
@@ -41,7 +41,7 @@ def List(url):
     if not match:
         utils.notify("XOXOstream", "No video found!")
         return
-    for videopage, name, img, duration  in match:
+    for videopage, name, img, duration in match:
         name = utils.cleantext(name)
         videopage = "https:" + videopage if videopage.startswith("/") else videopage
         site.add_download_link(name, videopage, 'Playvid', img, name, duration=duration)
@@ -71,7 +71,7 @@ def Search(url, keyword=None):
 @site.register()
 def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
-    vp.progress.update(25, "[CR]Loading video page[CR]")    
+    vp.progress.update(25, "[CR]Loading video page[CR]")
     html = utils.getHtml(url)
 
     m = re.search(r'<p id="description" class="([^"]+)"', html)
@@ -79,20 +79,8 @@ def Playvid(url, name, download=None):
         raise ValueError("No videolink found!")
 
     class_data = m.group(1).split()
-
-    m_val        = class_data[0]
-    d_val        = class_data[1]
-    q_val        = class_data[2]
-    tid          = class_data[3]
-    quality      = class_data[4]
-    secure_token = class_data[5]
-    timestamp    = class_data[6]
-
-    video_url = (
-        f"https://vdownload-{m_val}.sb-cd.com/"
-        f"{d_val}/{q_val}/{tid}-{quality}.mp4"
-        f"?secure={secure_token},{timestamp}"
-        f"&m={m_val}&d={d_val}&_tid={tid}"
+    video_url = "https://vdownload-{0}.sb-cd.com/{1}/{2}/{3}-{4}.mp4?secure={5},{6}&m={0}&d={1}&_tid={3}".format(
+        class_data[0], class_data[1], class_data[2], class_data[3], class_data[4], class_data[5], class_data[6]
     )
 
     vp.play_from_direct_link(video_url)
@@ -110,6 +98,7 @@ def Tags(url):
         site.add_dir('[COLOR hotpink]{}[/COLOR]'.format(tag), site.url + 'tags/' + tag_url, 'List', site.img_search)
     utils.eod()
 
+
 @site.register()
 def Models(url):
     html = utils.getHtml(url)
@@ -117,7 +106,7 @@ def Models(url):
     if not m:
         raise ValueError("No Tags found!")
     for tag_url, img, tag in m:
-        if '/models/'  not in img:
+        if '/models/' not in img:
             continue
         img = site.url + img.strip('../')
         site.add_dir('[COLOR hotpink]{}[/COLOR]'.format(tag), site.url + 'tags/' + tag_url, 'List', img)

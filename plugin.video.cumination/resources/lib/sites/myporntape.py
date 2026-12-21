@@ -22,7 +22,6 @@ from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from resources.lib.decrypters.kvsplayer import kvs_decode
-from resources.lib.decrypters import txxx
 import xbmcaddon
 import xbmcvfs
 import os
@@ -31,14 +30,10 @@ addon = xbmcaddon.Addon()
 addon_path = xbmcvfs.translatePath(addon.getAddonInfo('path'))
 fallback_img = os.path.join(addon_path, 'resources', 'images', 'cum-nophoto.png')
 
-try:
-    from urllib.parse import urljoin
-except ImportError:
-    from urlparse import urljoin
-
 site = AdultSite('myporntape', '[COLOR hotpink]MyPornTape[/COLOR]', 'https://myporntape.com/', 'myporntape.png', 'myporntape')
 
 addon = utils.addon
+
 
 @site.register(default_mode=True)
 def Main():
@@ -53,8 +48,8 @@ def Main():
 def List(url):
     listhtml = utils.getHtml(url)
     pattern = re.compile(
-        r'class="item  ".*?href="([^"]+)" title="([^"]+)".*?data-original="([^"]+)".*?time">([^>]+)<'
-        , re.DOTALL | re.IGNORECASE
+        r'class="item  ".*?href="([^"]+)" title="([^"]+)".*?data-original="([^"]+)".*?time">([^>]+)<',
+        re.DOTALL | re.IGNORECASE
     )
     matches = pattern.findall(listhtml)
     if not matches:
@@ -73,12 +68,12 @@ def List(url):
 
             # LAST PAGE
             pages = re.findall(r'[?:from\:|from_albums](\d+)"[^>]*>\s*(\d+)\s*</a>', container.group(1), re.IGNORECASE)
-            last_page = pages[-1][0] if pages else None       
+            last_page = pages[-1][0] if pages else None
             if '/search/' in url:
                 q = re.search(r'[?&]q=([^&]+)', url).group(1) if re.search(r'[?&]q=([^&]+)', url) else ''
-                nplink = urljoin(url.split('?')[0], '?q=' + q + '&from_videos=' + next_page + '&from_albums=' + next_page) if next_page else None
+                nplink = urllib_parse.urljoin(url.split('?')[0], '?q=' + q + '&from_videos=' + next_page + '&from_albums=' + next_page) if next_page else None
             else:
-                nplink = urljoin(url.split('?')[0] if '?' in url else url, '?sort_by=post_date&from=' + next_page) if next_page else None
+                nplink = urllib_parse.urljoin(url.split('?')[0] if '?' in url else url, '?sort_by=post_date&from=' + next_page) if next_page else None
             site.add_dir('Next Page... ({0} of {1})'.format(next_page, last_page), nplink, 'List', site.img_next)
     utils.eod()
 
@@ -106,8 +101,9 @@ def Categories(url):
         name = re.sub(r'[^A-Za-z0-9]', '', name)
         name = '[COLOR yellow]' + utils.cleantext(name) + '[/COLOR] [COLOR hotpink][{0} clips][/COLOR]'.format(videos)
         site.add_dir(name, videopage, 'List', img)
-     
+
     utils.eod()
+
 
 @site.register()
 def Search(url, keyword=None):
@@ -117,6 +113,7 @@ def Search(url, keyword=None):
     else:
         url += keyword.replace(' ', '-') + '/?q=' + keyword.replace(' ', '+') + '&from_videos=1&from_albums=1'
         List(url)
+
 
 @site.register()
 def Playvid(url, name, download=None):
@@ -130,10 +127,11 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
     patterns = [
-                r"video_url:\s*'([^']+)'.*?(?:video_url_text:\s*'([^']+)')?",
-                r"video_alt_url:\s*'([^']+)[^;]+?video_alt_url_text:\s*'([^']+)",
-                r"video_alt_url2:\s*'([^']+)[^;]+?video_alt_url2_text:\s*'([^']+)",
-                r"video_url:\s*'([^']+)',\s*postfix:\s*'\.mp4',\s*(preview)"]
+        r"video_url:\s*'([^']+)'.*?(?:video_url_text:\s*'([^']+)')?",
+        r"video_alt_url:\s*'([^']+)[^;]+?video_alt_url_text:\s*'([^']+)",
+        r"video_alt_url2:\s*'([^']+)[^;]+?video_alt_url2_text:\s*'([^']+)",
+        r"video_url:\s*'([^']+)',\s*postfix:\s*'\.mp4',\s*(preview)"
+    ]
     for pattern in patterns:
         items = re.compile(pattern, re.DOTALL | re.IGNORECASE).findall(html)
         for surl, qual in items:
@@ -147,5 +145,3 @@ def Playvid(url, name, download=None):
         vp.progress.close()
         return
     vp.play_from_direct_link(videourl + '|referer=' + url)
-
-

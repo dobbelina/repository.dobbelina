@@ -147,7 +147,7 @@ def Playvid(url, name, download=None):
         fc_end = fc_fact.get('fc_end', None)
         if fc_start and fc_end:
             play_url += '?fc_start={}&fc_end={}'.format(fc_start, fc_end)
-            links[f'{fc_start}-{fc_end}'] = play_url
+            links['{}-{}'.format(fc_start, fc_end)] = play_url
     if links:
         play_url = utils.selector('Select part:', links)
         if not play_url:

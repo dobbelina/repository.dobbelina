@@ -18,7 +18,6 @@
 
 import re
 import json
-import html as html_lib
 import xbmc
 import xbmcgui
 
@@ -38,7 +37,7 @@ def Main():
         ('Years', 'watch-free-moivies-by-release-years/'),
         ('Directors', 'watch-free-moivies-by-Directors/'),
     ):
-        site.add_dir(f'[COLOR hotpink]{title}[/COLOR]', site.url + path, 'Category', site.img_cat)
+        site.add_dir('[COLOR hotpink]{}[/COLOR]'.format(title), site.url + path, 'Category', site.img_cat)
 
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + '?s=', 'Search', site.img_search)
     site.add_dir('[COLOR hotpink]Pornstars[/COLOR]', site.url + path, 'Category', site.img_star)
@@ -119,7 +118,7 @@ def Playvid(url, name, download=None):
 
     match = re.search(r'data-servers=["\']([^"\']*)["\']', videopage, re.IGNORECASE | re.DOTALL)
     if match:
-        servers = json.loads(html_lib.unescape(match.group(1)))
+        servers = json.loads(utils.cleantext(match.group(1)))
         for server in servers:
             src = server.get('u', '')
             if src:

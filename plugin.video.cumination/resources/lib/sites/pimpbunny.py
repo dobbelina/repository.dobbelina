@@ -24,11 +24,6 @@ from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from resources.lib.decrypters.kvsplayer import kvs_decode
 
-try:
-    from urllib.parse import urljoin
-except ImportError:
-    from urlparse import urljoin
-
 
 site = AdultSite('pimpbunny', '[COLOR hotpink]PimpBunny[/COLOR]', 'https://pimpbunny.com/', 'pimpbunny.png', 'pimpbunny')
 addon = utils.addon
@@ -58,20 +53,12 @@ def _fetch_html(url, referer='', no_cache=False):
     return html
 
 
-def _unescape_html(text):
-    if utils.PY3:
-        import html as _html
-        return _html.unescape(text)
-    from six.moves import html_parser
-    return html_parser.HTMLParser().unescape(text)
-
-
 def _format_img(img):
     if not img:
         return ''
     img = img.replace('&amp;', '&')
     img = re.sub(r'\?format=avif[^"\']*', '', img)
-    img = urljoin(site.url, img).replace(' ', '%20')
+    img = urllib_parse.urljoin(site.url, img).replace(' ', '%20')
     identity = utils._cf_get_identity('pimpbunny.com')
     ua = identity.get('user_agent') or utils.USER_AGENT
     seen = set()
@@ -91,7 +78,7 @@ def _add_next_page(html, mode):
     if not next_m:
         next_m = re.search(r'<a\b[^>]*aria-label=["\']Next page["\'][^>]*href=["\']([^"\']+)["\']', html, re.IGNORECASE)
     if next_m:
-        nplink = urljoin(site.url, next_m.group(1).replace('&amp;', '&'))
+        nplink = urllib_parse.urljoin(site.url, next_m.group(1).replace('&amp;', '&'))
         np_num = re.search(r'/(\d+)/?(?:\?|$)', nplink)
         lp_nums = re.findall(r'aria-label=["\']Go to page (\d+)["\']', html, re.IGNORECASE)
         if np_num and lp_nums:
@@ -123,7 +110,7 @@ def List(url):
         href_m = re.search(r'href=["\']([^"\']+)["\']', card, re.IGNORECASE)
         if not href_m:
             continue
-        videopage = urljoin(site.url, href_m.group(1).replace('&amp;', '&'))
+        videopage = urllib_parse.urljoin(site.url, href_m.group(1).replace('&amp;', '&'))
 
         img_m = re.search(r'<img\b[^>]*\bsrc=["\']([^"\']+)["\']', card, re.IGNORECASE)
         img = _format_img(img_m.group(1)) if img_m else ''
@@ -150,7 +137,7 @@ def List(url):
         np = re.compile(r'class="next".*?data-parameters="([^"]+)"', re.DOTALL | re.IGNORECASE).search(listhtml)
         if np and ('from_videos' in np.group(1)):
             nplink = np.group(1).replace(':', '=').replace(';', '&').replace('+from_albums', '')
-            nplink = urljoin(url.split('?')[0] if '?' in url else url, '?' + nplink)
+            nplink = urllib_parse.urljoin(url.split('?')[0] if '?' in url else url, '?' + nplink)
             site.add_dir('Next Page...', nplink, 'List', site.img_next)
 
     utils.eod()
@@ -185,7 +172,7 @@ def Categories(url):
             continue
 
         name = '[COLOR yellow]' + utils.cleantext(name_m.group(1)) + '[/COLOR] [COLOR hotpink][{0}][/COLOR]'.format(videos.strip())
-        site.add_dir(name, urljoin(site.url, catpage), 'List', img)
+        site.add_dir(name, urllib_parse.urljoin(site.url, catpage), 'List', img)
 
     _add_next_page(listhtml, 'Categories')
     utils.eod()
@@ -223,7 +210,7 @@ def Creators(url):
             continue
 
         name = '[COLOR hotpink]' + number + '[/COLOR][COLOR yellow]' + utils.cleantext(name_m.group(1)) + '[/COLOR] [COLOR hotpink][{0}][/COLOR]'.format(videos.strip())
-        site.add_dir(name, urljoin(site.url, creatorpage), 'List', img)
+        site.add_dir(name, urllib_parse.urljoin(site.url, creatorpage), 'List', img)
 
     _add_next_page(listhtml, 'Creators')
     utils.eod()
@@ -262,7 +249,7 @@ def Models(url):
             continue
 
         name = '[COLOR yellow]' + utils.cleantext(name_m.group(1)) + '[/COLOR] [COLOR hotpink][{0}][/COLOR]'.format(videos)
-        site.add_dir(name, urljoin(site.url, modelpage), 'List', img)
+        site.add_dir(name, urllib_parse.urljoin(site.url, modelpage), 'List', img)
 
     _add_next_page(listhtml, 'Models')
     utils.eod()
@@ -297,7 +284,7 @@ def Playvid(url, name, download=None):
 
     if player_m:
         try:
-            props = json.loads(_unescape_html(player_m.group(1)))
+            props = json.loads(utils.cleantext(player_m.group(1)))
             raw_sources = props.get('sources')
             if isinstance(raw_sources, list) and len(raw_sources) >= 2 and isinstance(raw_sources[1], list):
                 for entry in raw_sources[1]:
@@ -380,12 +367,12 @@ def Playvid(url, name, download=None):
             loc = resp.headers.get('Location') or resp.headers.get('location')
             resp.close()
             if loc:
-                return urljoin(target_url, loc), True, False
+                return urllib_parse.urljoin(target_url, loc), True, False
             return target_url, False, False
         except urllib_error.HTTPError as e:
             loc = e.headers.get('Location') or e.headers.get('location') if e.headers else None
             if loc and e.code in (301, 302, 303, 307, 308):
-                return urljoin(target_url, loc), True, False
+                return urllib_parse.urljoin(target_url, loc), True, False
             return target_url, False, (e.code == 403)
         except Exception:
             return target_url, False, False

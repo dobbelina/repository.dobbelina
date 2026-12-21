@@ -18,7 +18,7 @@
 '''
 
 import re
-from urllib.request import Request, urlopen
+from six.moves import urllib_request
 from resources.lib import utils
 from resources.lib.decrypters.kvsplayer import kvs_decode
 from resources.lib.adultsite import AdultSite
@@ -115,12 +115,6 @@ def Playvid(url, name, download=None):
         vp.play_from_site_link(url + ('/' if not url.endswith('/') else ''))
 
 
-def Playvid(url, name, download=None):
-    vp = utils.VideoPlayer(name, download)
-    # vp.play_from_site_link(url, url)
-    play_from_kt_player(vp, utils.getHtml(url, site.url), url)
-
-
 def play_from_kt_player(self, html, url=None):
     from resources.lib.decrypters.kvsplayer import kvs_decode
     license = re.search(r"license_code:\s*'(\$\d+)", html, re.DOTALL | re.IGNORECASE)
@@ -135,10 +129,9 @@ def play_from_kt_player(self, html, url=None):
 
     if videourl.startswith('function/0/'):
         if not license:
-            utils.notify(i18n('oh_oh'), 'Unable to play video: License code not found')
+            utils.notify(utils.i18n('oh_oh'), 'Unable to play video: License code not found')
             self.progress.close()
             return
-        from resources.lib.decrypters.kvsplayer import kvs_decode
         videourl = kvs_decode(videourl, license)
     videourl += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
 
@@ -158,8 +151,8 @@ def get_cookie_for_domain(name, domain):
 
 def fetch_homepage():
     try:
-        req = Request('https://yesporn.vip/', headers=utils.base_hdrs)
-        urlopen(req)
+        req = urllib_request.Request('https://yesporn.vip/', headers=utils.base_hdrs)
+        urllib_request.urlopen(req)
         utils.cj.save(utils.TRANSLATEPATH(utils.cookiePath), ignore_discard=True, ignore_expires=True)
     except Exception as e:
         utils.kodilog("fetch_homepage error: %s" % e)

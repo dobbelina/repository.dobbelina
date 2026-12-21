@@ -18,7 +18,7 @@
 
 import re
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 import xbmc
 import xbmcgui
@@ -105,7 +105,7 @@ def _play_hls_proxy(url, name, referer):
                 self.end_headers()
                 self.wfile.write(content)
             except Exception as exc:
-                utils.kodilog(f'Familypornhd HLS proxy failed for {target}: {exc}')
+                utils.kodilog('Familypornhd HLS proxy failed for {}: {}'.format(target, exc))
                 self.send_error(502)
 
         def log_message(self, format_string, *args):
@@ -125,7 +125,7 @@ def _play_hls_proxy(url, name, referer):
             server.server_close()
             utils.kodilog('Familypornhd HLS proxy stopped')
         except Exception as exc:
-            utils.kodilog(f'Familypornhd HLS proxy stop failed: {exc}')
+            utils.kodilog('Familypornhd HLS proxy stop failed: {}'.format(exc))
 
     def monitor_proxy():
         monitor = xbmc.Monitor()
@@ -144,7 +144,7 @@ def _play_hls_proxy(url, name, referer):
     port = server.server_port
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=monitor_proxy, daemon=True).start()
-    proxy_url = f'http://127.0.0.1:{port}/hls/master.m3u8'
+    proxy_url = 'http://127.0.0.1:{}/hls/master.m3u8'.format(port)
     return proxy_url
 
 

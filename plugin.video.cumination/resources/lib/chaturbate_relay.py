@@ -28,7 +28,6 @@ Python's ``ssl`` module allows. No extra package is required.
 from __future__ import annotations
 
 import gzip
-import http.client
 import json
 import logging
 import queue
@@ -40,9 +39,10 @@ import threading
 import time
 import zlib
 from dataclasses import dataclass, field
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, NamedTuple, Optional
-from urllib.parse import urljoin, urlsplit
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable, NamedTuple
+from six.moves import urllib_parse
+from six.moves import http_client
 
 logger = logging.getLogger(__name__)
 
@@ -86,11 +86,13 @@ class FetchResult(NamedTuple):
 Fetcher = Callable[..., FetchResult]
 
 
-def _now() -> float:
+def _now():
+    # type: -> float
     return time.monotonic()
 
 
-def _new_browser_session() -> Any:
+def _new_browser_session():
+    # type: -> Any
     from curl_cffi import requests as curl_requests
     try:
         # One curl handle per session, not per thread (newer curl_cffi only).
@@ -107,10 +109,12 @@ class CurlFetcher(object):
     CDN open, which saves a TLS handshake per segment.
     """
 
-    def __init__(self) -> None:
+    def __init__(self):
+        # type:  -> None
         self._idle = queue.SimpleQueue()
 
-    def __call__(self, url: str, extra_headers: Optional[dict] = None) -> FetchResult:
+    def __call__(self, url, extra_headers=None):
+        # type: (str, dict) -> FetchResult
         try:
             session = self._idle.get_nowait()
         except queue.Empty:
@@ -151,7 +155,8 @@ CHROME_CIPHERS = ":".join([
 ])
 
 
-def _chrome_like_context() -> ssl.SSLContext:
+def _chrome_like_context():
+    # type: -> aal.SSLContext
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     try:
@@ -180,12 +185,14 @@ class StdlibFetcher(object):
     enough for servers that only reject recognisably non-browser clients.
     """
 
-    def __init__(self) -> None:
+    def __init__(self):
+        # type: -> None
         self._ctx = _chrome_like_context()
         self._pool = {}  # host -> queue of idle HTTPSConnection
         self._lock = threading.Lock()
 
-    def _headers(self, host: str, extra: Optional[dict] = None) -> list:
+    def _headers(self, host, extra=None):
+        # type: (str, dict) -> list
         same = host == "chaturbate.com" or host.endswith(".chaturbate.com")
         return [
             ("Connection", "keep-alive"),
@@ -203,7 +210,8 @@ class StdlibFetcher(object):
             ("Accept-Language", "en-US,en;q=0.9"),
         ] + list((extra or {}).items())
 
-    def _borrow(self, host: str, fresh: bool) -> Any:
+    def _borrow(self, host, fresh):
+        # type: (str, bool) -> Any
         if not fresh:
             with self._lock:
                 idle = self._pool.get(host)
@@ -212,14 +220,16 @@ class StdlibFetcher(object):
                     return idle.get_nowait()
                 except queue.Empty:
                     pass
-        return http.client.HTTPSConnection(host, context=self._ctx, timeout=FETCH_TIMEOUT)
+        return http_client.HTTPSConnection(host, context=self._ctx, timeout=FETCH_TIMEOUT)
 
-    def _give_back(self, host: str, conn: Any) -> None:
+    def _give_back(self, host, conn):
+        # type: (str, Any) -> None
         with self._lock:
             self._pool.setdefault(host, queue.Queue()).put(conn)
 
-    def __call__(self, url: str, extra_headers: Optional[dict] = None) -> FetchResult:
-        parts = urlsplit(url)
+    def __call__(self, url, extra_headers=None):
+        # type: (str, dict) -> FetchResult
+        parts = urllib_parse.urlsplit(url)
         host = parts.netloc
         target = parts.path or "/"
         if parts.query:
@@ -262,7 +272,8 @@ class StdlibFetcher(object):
         raise last_error
 
 
-def curl_cffi_available() -> bool:
+def curl_cffi_available():
+    # type: -> bool
     try:
         import curl_cffi  # noqa: F401
         return True
@@ -270,17 +281,20 @@ def curl_cffi_available() -> bool:
         return False
 
 
-def default_fetcher() -> Fetcher:
+def default_fetcher():
+    # type: -> Fetcher
     """curl_cffi (true Chrome fingerprint) if installed, else the stdlib imitation."""
     return CurlFetcher() if curl_cffi_available() else StdlibFetcher()
 
 
-def _origin(url: str) -> str:
-    parts = urlsplit(url)
+def _origin(url):
+    # type: (str) -> str
+    parts = urllib_parse.urlsplit(url)
     return "{}://{}".format(parts.scheme, parts.netloc)
 
 
-def rewrite_playlist(text: str, playlist_url: str, prefix: str) -> str:
+def rewrite_playlist(text, playlist_url, prefix):
+    # type: (str, str, str) -> str
     """Point every link in an HLS playlist that leads to ``playlist_url``'s host at ``prefix``.
 
     Links are resolved against ``playlist_url`` first, so relative and
@@ -289,9 +303,10 @@ def rewrite_playlist(text: str, playlist_url: str, prefix: str) -> str:
     """
     origin = _origin(playlist_url)
 
-    def local(uri: str) -> str:
-        resolved = urljoin(playlist_url, uri)
-        parts = urlsplit(resolved)
+    def local(uri):
+        # type: (str) -> str
+        resolved = urllib_parse.urljoin(playlist_url, uri)
+        parts = urllib_parse.urlsplit(resolved)
         if _origin(resolved) != origin or parts.scheme != "https":
             return uri
         return prefix + parts.path + ("?" + parts.query if parts.query else "")
@@ -311,15 +326,17 @@ def rewrite_playlist(text: str, playlist_url: str, prefix: str) -> str:
     return "".join(lines)
 
 
-def _sid_of(url: str) -> str:
+def _sid_of(url):
+    # type: (str) -> str
     """The session id in a URL ``open()`` returned."""
-    return urlsplit(url).path.lstrip("/").partition("/")[0]
+    return urllib_parse.urlsplit(url).path.lstrip("/").partition("/")[0]
 
 
-def _is_playlist(url: str, content_type: str, body: bytes) -> bool:
+def _is_playlist(url, content_type, body):
+    # type: (str, str, bytes) -> bool
     return (
         "mpegurl" in content_type.lower()
-        or urlsplit(url).path.endswith(".m3u8")
+        or urllib_parse.urlsplit(url).path.endswith(".m3u8")
         or body[:7] == b"#EXTM3U"
     )
 
@@ -338,7 +355,8 @@ class _Session:
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # keep-alive: the player fetches a segment every second
 
-    def _respond(self, send_body: bool) -> None:
+    def _respond(self, send_body):
+        # type: (bool) -> None
         result = self.server.relay._serve(self.path)
         body = result.body
         self.send_response(result.status)
@@ -349,24 +367,29 @@ class _Handler(BaseHTTPRequestHandler):
         if send_body:
             self.wfile.write(body)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self):
+        # type: -> None
         self._respond(True)
 
-    def do_HEAD(self) -> None:  # noqa: N802
+    def do_HEAD(self):
+        # type: -> None
         self._respond(False)
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format, *args: Any):
+        # type: (str) -> None
         logger.debug("relay: " + format, *args)
 
 
 class _RelayServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, relay: "ChaturbateRelay") -> None:
+    def __init__(self, relay):
+        # type: (ChaturbateRelay) -> None
         self.relay = relay
         super().__init__(("127.0.0.1", 0), _Handler)
 
-    def handle_error(self, request: Any, client_address: Any) -> None:
+    def handle_error(self, request, client_address):
+        # type: (Any, Any) -> None
         error = sys.exc_info()[1]
         if isinstance(error, (BrokenPipeError, ConnectionResetError)):
             logger.debug("Chaturbate relay: player disconnected (%s)", error)
@@ -377,7 +400,8 @@ class _RelayServer(ThreadingHTTPServer):
 class ChaturbateRelay(object):
     """Serves Chaturbate streams to a local player. One instance serves every stream."""
 
-    def __init__(self, fetch: Optional[Fetcher] = None) -> None:
+    def __init__(self, fetch=None):
+        # type: (Optional[Fetcher]) -> None
         self._fetch = fetch if fetch is not None else default_fetcher()
         self._lock = threading.Lock()
         self._sessions = {}
@@ -385,7 +409,8 @@ class ChaturbateRelay(object):
 
     # --- streams ---------------------------------------------------------------------------
 
-    def open(self, room: str, owner_key: str = "default", cookie_header: str = "") -> str:
+    def open(self, room, owner_key="default", cookie_header=""):
+        # type: (str, str, str) -> str
         """Start relaying ``room``; return the URL to give the player.
 
         Blocks for two requests to Chaturbate. A session already open for
@@ -431,12 +456,14 @@ class ChaturbateRelay(object):
         logger.info("Relaying Chaturbate stream for %s", room)
         return "http://127.0.0.1:{}/{}/master.m3u8".format(port, sid)
 
-    def close(self, url: str) -> None:
+    def close(self, url):
+        # type: (str) -> None
         """Stop relaying the session behind ``url`` now."""
         with self._lock:
             self._sessions.pop(_sid_of(url), None)
 
-    def shutdown_if_idle(self) -> bool:
+    def shutdown_if_idle(self):
+        # type: -> bool
         """Stop the server if no session is left. Returns True when it was stopped."""
         with self._lock:
             self._drop_idle()
@@ -448,7 +475,8 @@ class ChaturbateRelay(object):
             server.server_close()
         return True
 
-    def shutdown(self) -> None:
+    def shutdown(self):
+        # type: -> None
         """End every session and stop the server."""
         with self._lock:
             self._sessions.clear()
@@ -459,7 +487,8 @@ class ChaturbateRelay(object):
 
     # --- internals -------------------------------------------------------------------------
 
-    def _playlist_url(self, room: str, cookie_header: str = "") -> str:
+    def _playlist_url(self, room, cookie_header=""):
+        # type: (str, str) -> str
         """Ask Chaturbate's room API for the room's (single-use) playlist URL."""
         extra = {"Cookie": cookie_header} if cookie_header else None
         try:
@@ -469,7 +498,7 @@ class ChaturbateRelay(object):
         except Exception as e:
             raise RelayError("Could not reach Chaturbate: {}".format(e))
         if 300 <= result.status < 400:
-            where = urlsplit(result.location).path.lower()
+            where = urllib_parse.urlsplit(result.location).path.lower()
             if any(k in where for k in ("age", "verif", "login", "auth")):
                 hint = (
                     "Chaturbate wants you to sign in / verify your age from your location "
@@ -499,11 +528,12 @@ class ChaturbateRelay(object):
                 status, "Chaturbate did not offer a stream for {room} (room status: {status})."
             )
             raise RelayError(template.format(room=room, status=status or "unknown"))
-        if urlsplit(url).scheme != "https":
+        if urllib_parse.urlsplit(url).scheme != "https":
             raise RelayError("Chaturbate sent an unexpected stream address for {}.".format(room))
         return url
 
-    def _ensure_server(self) -> int:
+    def _ensure_server(self):
+        # type: -> int
         with self._lock:
             if self._server is None:
                 self._server = _RelayServer(self)
@@ -514,14 +544,16 @@ class ChaturbateRelay(object):
                 ).start()
             return int(self._server.server_address[1])
 
-    def _drop_idle(self) -> None:
+    def _drop_idle(self):
+        # type:  -> None
         """Forget sessions nothing has asked for lately. Caller holds the lock."""
         now = _now()
         for stale in [s for s in self._sessions.values() if now - s.last_used > IDLE_TIMEOUT]:
             logger.info("Chaturbate relay session for %s ended (idle)", stale.room)
             del self._sessions[stale.sid]
 
-    def _serve(self, path: str) -> FetchResult:
+    def _serve(self, path):
+        # type: (str) -> FetchResult
         """Answer one request from the player."""
         sid, _, rest = path.lstrip("/").partition("/")
         with self._lock:

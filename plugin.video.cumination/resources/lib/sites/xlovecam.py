@@ -22,24 +22,14 @@ import re
 import json
 import sqlite3
 import time
-import urllib
 import requests
 import xbmc
 import xbmcgui
-
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
-# Py2 + Py3 compatibility
-try:
-    from urllib.parse import quote, quote_plus, unquote, urlparse
-except ImportError:
-    from urllib import quote, quote_plus, unquote
-    import urlparse
-    parse_qs = urlparse.parse_qs
-    urlparse = urlparse.urlparse
+from six.moves.BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
+from six.moves import urllib_parse
 
 site = AdultSite(
     'xlovecam',
@@ -74,8 +64,8 @@ def List(url):
         xlovecam_sort = '35|Most Popular'
         utils.addon.setSetting("xlovecam_sort", '35|Most Popular')
 
-    xlovecam_filter_id= utils.addon.getSetting('xlovecam_filter_id')
-    xlovecam_filter_value= utils.addon.getSetting('xlovecam_filter_value')
+    xlovecam_filter_id = utils.addon.getSetting('xlovecam_filter_id')
+    xlovecam_filter_value = utils.addon.getSetting('xlovecam_filter_value')
     if not xlovecam_filter_id:
         xlovecam_filter_id = ''
         xlovecam_filter_value = ''
@@ -90,7 +80,7 @@ def List(url):
     nextQuery = None
 
     if url.startswith("{") or url.startswith("%7B"):
-        data = json.loads(unquote(url))
+        data = json.loads(urllib_parse.unquote(url))
         if "from" in data and "time" in data:
             nextQuery = {
                 "from": data["from"],
@@ -102,7 +92,7 @@ def List(url):
     val = addon.getSetting('xlovecam_filter_value')
     sid = addon.getSetting('xlovecam_sort').split('|')[0]
     if val.startswith("{") or val.startswith("%7B"):
-        val = json.loads(unquote(val))["value"]
+        val = json.loads(urllib_parse.unquote(val))["value"]
         # fid = json.loads(unquote(val))["filter_id"]
 
     if sid:
@@ -127,8 +117,8 @@ def List(url):
         fav = 'add'
         if name in fv:
             fav = 'del'
-        contextrecord = (utils.addon_sys + "?mode=chaturbate.Record&id=" + quote_plus(name))
-        contextmenu=[(('[COLOR violet]Find recordings featuring [/COLOR]{}'.format(name), 'RunPlugin(' + contextrecord + ')'))]
+        contextrecord = (utils.addon_sys + "?mode=chaturbate.Record&id=" + urllib_parse.quote_plus(name))
+        contextmenu = [(('[COLOR violet]Find recordings featuring [/COLOR]{}'.format(name), 'RunPlugin(' + contextrecord + ')'))]
 
         try:
             site.add_download_link(name, videourl, "Playvid", img, contextm=contextmenu, fav=fav)
@@ -151,11 +141,12 @@ def List(url):
             payload["filter_id"] = filter_dict["filter_id"]
             payload["value"] = filter_dict["value"]
 
-        np = quote(json.dumps(payload))
-        site.add_dir("Next Page... ({})".format(int(nq["from"]/35+1)), np, "xlovecam.List", site.img_next)
+        np = urllib_parse.quote(json.dumps(payload))
+        site.add_dir("Next Page... ({})".format(int(nq["from"] / 35 + 1)), np, "xlovecam.List", site.img_next)
 
     utils.eod()
     return
+
 
 @site.register()
 def Sort(url):
@@ -179,7 +170,7 @@ def Sort(url):
     chosen_sort = sort_ids[selection]
 
     filter_dict = {"sort": chosen_sort}
-    np = quote(json.dumps(filter_dict))
+    np = urllib_parse.quote(json.dumps(filter_dict))
     utils.addon.setSetting("xlovecam_sort", str(sort_ids[selection]) + '|' + labels[selection])
     utils.refresh()
 
@@ -260,7 +251,7 @@ def Filter(url):
         "value": chosen_value
     }
 
-    np = quote(json.dumps(filter_dict))
+    np = urllib_parse.quote(json.dumps(filter_dict))
     utils.addon.setSetting("xlovecam_filter_value", np)
     utils.addon.setSetting("xlovecam_filter_id", str(chosen_filter_id) + '|' + labels[selection] + '=' + values[sel])
     utils.refresh()
@@ -373,7 +364,7 @@ def onlineFav():
             videourl = site.url
         else:
             continue
-        contextrecord = (utils.addon_sys + "?mode=chaturbate.Record&id=" + quote_plus(name))
+        contextrecord = (utils.addon_sys + "?mode=chaturbate.Record&id=" + urllib_parse.quote_plus(name))
         contextmenu = [(('[COLOR violet]Find recordings featuring [/COLOR]{}'.format(name), 'RunPlugin(' + contextrecord + ')'))]
         try:
             site.add_download_link(name, videourl, "Playvid", img, contextm=contextmenu, fav='del')
@@ -389,20 +380,16 @@ class HLSProxy(BaseHTTPRequestHandler):
 
         path = self.path
         clean = path.lstrip("/")
-        utils.kodilog(f"[Proxy] RAW PATH = [{self.path}]")
-
         # -------------------------
         # MANIFEST (.m3u8)
         # -------------------------
         if clean.startswith("proxy.m3u8"):
-            qs = urllib.parse.urlparse(path).query
-            params = urllib.parse.parse_qs(qs)
+            qs = urllib_parse.urlparse(path).query
+            params = urllib_parse.parse_qs(qs)
             real_url = params.get("u", [""])[0]
 
-            parsed = urllib.parse.urlparse(real_url)
-            BASE_URL = f"{parsed.scheme}://{parsed.netloc}/"
-
-            utils.kodilog(f"[Proxy] GET manifest: {real_url}")
+            parsed = urllib_parse.urlparse(real_url)
+            BASE_URL = "{}://{}/".format(parsed.scheme, parsed.netloc)
 
             r = requests.get(real_url, headers={
                 "User-Agent": "Mozilla/5.0",
@@ -421,7 +408,7 @@ class HLSProxy(BaseHTTPRequestHandler):
             # 2. Rescriem EXT-X-MAP
             text = re.sub(
                 r'EXT-X-MAP:URI="([^"]+)"',
-                lambda m: f'EXT-X-MAP:URI="{BASE_URL}{m.group(1).lstrip("/")}"',
+                lambda m: 'EXT-X-MAP:URI="{}{}"'.format(BASE_URL, m.group(1).lstrip("/")),
                 text
             )
 
@@ -430,11 +417,11 @@ class HLSProxy(BaseHTTPRequestHandler):
                 seg = match.group(1)
                 if seg.startswith("http"):
                     return match.group(0)
-                return f'#EXTINF:{match.group(2)}\n{BASE_URL}{seg.lstrip("/")}'
+                return '#EXTINF:{}\n{}{}'.format(match.group(2), BASE_URL, seg.lstrip("/"))
 
             text = re.sub(
                 r'#EXTINF:([0-9\.]+)\s*\n([^\n]+)',
-                lambda m: f'#EXTINF:{m.group(1)}\n{BASE_URL}{m.group(2).lstrip("/")}',
+                lambda m: '#EXTINF:{}\n{}{}'.fromat(m.group(1), BASE_URL, m.group(2).lstrip("/")),
                 text
             )
 
@@ -453,8 +440,6 @@ class HLSProxy(BaseHTTPRequestHandler):
         # dacă segmentul este relativ → îl facem absolut
         if not target.startswith("http"):
             target = BASE_URL + target.lstrip("/")
-
-        utils.kodilog(f"[Proxy] GET segment: {target}")
 
         r = requests.get(
             target,
@@ -479,20 +464,18 @@ class HLSProxy(BaseHTTPRequestHandler):
         global BASE_URL
         path = self.path
 
-        utils.kodilog(f"[Proxy] RAW PATH = [{self.path}]")
-
         # -------------------------
         # MANIFEST (.m3u8)
         # -------------------------
         if path.startswith("/proxy.m3u8"):
-            qs = urllib.parse.urlparse(path).query
-            params = urllib.parse.parse_qs(qs)
+            qs = urllib_parse.urlparse(path).query
+            params = urllib_parse.parse_qs(qs)
             real_url = params.get("u", [""])[0]
 
-            parsed = urllib.parse.urlparse(real_url)
-            BASE_URL = f"{parsed.scheme}://{parsed.netloc}/"
+            parsed = urllib_parse.urlparse(real_url)
+            BASE_URL = "{}://{}/".format(parsed.scheme, parsed.netloc)
 
-            utils.kodilog(f"[Proxy] GET manifest: {real_url}")
+            utils.kodilog("[Proxy] GET manifest: {}".format(real_url))
 
             r = requests.get(real_url, headers={
                 "User-Agent": "Mozilla/5.0",
@@ -513,7 +496,7 @@ class HLSProxy(BaseHTTPRequestHandler):
                     seg = BASE_URL + line.lstrip("/")
 
                 # rescriem către proxy
-                return f"http://127.0.0.1:{PROXY_PORT}/{seg}"
+                return "http://127.0.0.1:{}/{}".format(PROXY_PORT, seg)
 
             rewritten = re.sub(
                 r'^(?!#)(.+)$',
@@ -536,8 +519,6 @@ class HLSProxy(BaseHTTPRequestHandler):
         # dacă segmentul este relativ → îl convertim în absolut
         if not target.startswith("http"):
             target = BASE_URL + target
-
-        utils.kodilog(f"[Proxy] GET segment: {target}")
 
         r = requests.get(
             target,
@@ -583,7 +564,7 @@ def stop_generic_proxy(port):
             _proxy_servers[port].shutdown()
             _proxy_servers[port].server_close()
         except Exception as e:
-            xbmc.log(f"Proxy stop error on port {port}: {e}", xbmc.LOGERROR)
+            utils.kodilog("Proxy stop error on port {}: {}".format(port, e))
 
         del _proxy_servers[port]
         del _proxy_threads[port]
@@ -665,8 +646,8 @@ def Playvid(url, name):
 
     vp.progress.update(75, "[CR]Found Stream[CR]")
 
-    encoded = quote_plus(selected_url)
-    proxy_url = f"http://127.0.0.1:{PORT}/proxy.m3u8?u={encoded}"
+    encoded = urllib_parse.quote_plus(selected_url)
+    proxy_url = "http://127.0.0.1:{}/proxy.m3u8?u={}".format(PORT, encoded)
 
     li = xbmcgui.ListItem(path=proxy_url)
     li.setProperty("IsPlayable", "true")
@@ -680,10 +661,10 @@ def Playvid(url, name):
     vp.progress.close()
 
 
-def Playvid(url, name, download=None):
-    vp = utils.VideoPlayer(name, download)
-    # vp.play_from_link_to_resolve(url)
-    try:
-        vp.play_from_direct_link(url)
-    except:
-        return
+# def Playvid(url, name, download=None):
+#     vp = utils.VideoPlayer(name, download)
+#     # vp.play_from_link_to_resolve(url)
+#     try:
+#         vp.play_from_direct_link(url)
+#     except:
+#         return

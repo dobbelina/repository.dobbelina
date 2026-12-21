@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
-import xbmc
+
 import xbmcaddon
 import json
 import gzip
@@ -38,8 +38,6 @@ headers = {
     'Accept-Language': 'en-US,en;q=0.9',
 }
 
-def log(msg):
-    xbmc.log(f'[INCESTO69] {msg}', xbmc.LOGINFO)
 
 def get_html(url):
     try:
@@ -47,8 +45,9 @@ def get_html(url):
         response = urllib_request.urlopen(req, timeout=30)
         return response.read().decode('utf-8', errors='ignore')
     except Exception as e:
-        log(f'HTML Error: {str(e)}')
+        utils.kodilog('HTML Error: {}'.format(str(e)))
         return None
+
 
 def get_json(url):
     try:
@@ -67,6 +66,7 @@ def get_json(url):
     except Exception as e:
         return {'error': str(e)}
 
+
 def get_thumbnail_for_slug(slug, source_hint=None):
     """Génère l'URL de vignette à partir du slug avec fallback multiple"""
     if not slug:
@@ -83,10 +83,11 @@ def get_thumbnail_for_slug(slug, source_hint=None):
 
     for source in sources:
         for ext in extensions:
-            thumb_url = f'https://stream.incesto69.com/thumbnails/{source}/{slug}{ext}'
-            return f'{thumb_url}|Referer={urllib_parse.quote(BASE_URL)}'
+            thumb_url = 'https://stream.incesto69.com/thumbnails/{}/{}{}'.format(source, slug, ext)
+            return '{}|Referer={}'.format(thumb_url, urllib_parse.quote(BASE_URL))
 
     return DEFAULT_THUMB
+
 
 def get_video_thumbnail(video):
     """Thumbnails pour les données API (Main, List, etc.)"""
@@ -110,7 +111,7 @@ def get_video_thumbnail(video):
         thumb = thumb.replace('\\/', '/')
         if thumb.startswith('http'):
             if 'stream.incesto69.com' in thumb:
-                return f'{thumb}|Referer={urllib_parse.quote(BASE_URL)}'
+                return '{}|Referer={}'.format(thumb, urllib_parse.quote(BASE_URL))
             return thumb
 
     thumb = video.get('previewUrl', '')
@@ -118,10 +119,11 @@ def get_video_thumbnail(video):
         thumb = thumb.replace('\\/', '/')
         if thumb.startswith('http'):
             if 'stream.incesto69.com' in thumb:
-                return f'{thumb}|Referer={urllib_parse.quote(BASE_URL)}'
+                return '{}|Referer={}'.format(thumb, urllib_parse.quote(BASE_URL))
             return thumb
 
     return get_thumbnail_for_slug(slug, source_hint)
+
 
 def get_local_thumb(slug):
     """Télécharge le thumbnail localement si les headers posent problème"""
@@ -132,13 +134,13 @@ def get_local_thumb(slug):
     if not os.path.exists(cache_dir):
         os.makedirs(cache_dir)
 
-    cache_file = os.path.join(cache_dir, f'{slug}.jpg')
+    cache_file = os.path.join(cache_dir, '{}.jpg'.format(slug))
 
     if os.path.exists(cache_file):
         return cache_file
 
     for source in ['wp', 'milfnut']:
-        thumb_url = f'https://stream.incesto69.com/thumbnails/{source}/{slug}.jpg'
+        thumb_url = 'https://stream.incesto69.com/thumbnails/{}/{}.jpg'.format(source, slug)
         try:
             req = urllib_request.Request(thumb_url, headers={
                 'User-Agent': headers['User-Agent'],
@@ -153,15 +155,16 @@ def get_local_thumb(slug):
 
     return DEFAULT_THUMB
 
+
 @site.register(default_mode=True)
 def Main():
-    site.add_dir('[COLOR hotpink]Categories[/COLOR]', f'{BASE_URL}/api/categories', 'incesto69.ListCategories', site.img_cat)
-    site.add_dir('[COLOR hotpink]Pornstars[/COLOR]', f'{BASE_URL}/pornstars', 'incesto69.ListPornstars', site.img_star)
-    site.add_dir('[COLOR hotpink]Channels[/COLOR]', f'{BASE_URL}/channels', 'incesto69.ListChannels', site.img_channels)
-    site.add_dir('[COLOR yellow]Search[/COLOR]', f'{BASE_URL}/search?q=', 'incesto69.Search', site.img_search)
+    site.add_dir('[COLOR hotpink]Categories[/COLOR]', BASE_URL + '/api/categories', 'incesto69.ListCategories', site.img_cat)
+    site.add_dir('[COLOR hotpink]Pornstars[/COLOR]', BASE_URL + '/pornstars', 'incesto69.ListPornstars', site.img_star)
+    site.add_dir('[COLOR hotpink]Channels[/COLOR]', BASE_URL + '/channels', 'incesto69.ListChannels', site.img_channels)
+    site.add_dir('[COLOR yellow]Search[/COLOR]', BASE_URL + '/search?q=', 'incesto69.Search', site.img_search)
 
     try:
-        url = f'{BASE_URL}/api/videos?sort=newest'
+        url = BASE_URL + '/api/videos?sort=newest'
         data = get_json(url)
 
         if data and 'error' not in data and data.get('data'):
@@ -182,31 +185,31 @@ def Main():
                 if duration:
                     mins = int(duration) // 60
                     secs = int(duration) % 60
-                    duration_str = f'{mins}:{secs:02d}'
+                    duration_str = '{}:{:02d}'.format(mins, secs)
 
-                site.add_download_link(title, cdn_url, 'incesto69.PlayVideo', thumb,
-                                      f'Views: {views}', duration=duration_str)
+                site.add_download_link(
+                    title, cdn_url, 'incesto69.PlayVideo', thumb,
+                    'Views: {}'.format(views), duration=duration_str
+                )
 
             if has_more and next_cursor:
                 if '?' in url:
                     base = url.split('?')[0]
                     params = url.split('?')[1].split('&')
                     new_params = [p for p in params if not p.startswith('cursor=')]
-                    next_url = base + '?' + '&'.join(new_params) + f'&cursor={next_cursor}'
+                    next_url = base + '?' + '&'.join(new_params) + '&cursor={}'.format(next_cursor)
                 else:
-                    next_url = f'{url}&cursor={next_cursor}'
+                    next_url = '{}&cursor={}'.format(url, next_cursor)
                 site.add_dir('[COLOR hotpink]Next Page >>[/COLOR]', next_url, 'incesto69.List', site.img_next, '2')
     except Exception as e:
-        log(f'Error loading latest videos: {str(e)}')
+        utils.kodilog('Error loading latest videos: {}'.format(str(e)))
 
     utils.eod()
 
+
 @site.register()
 def List(url, page=1):
-    log(f'List: {url}')
-
     data = get_json(url)
-
     if 'error' in data:
         utils.notify('Error', data['error'])
         utils.eod()
@@ -216,8 +219,6 @@ def List(url, page=1):
     next_cursor = data.get('nextCursor')
     has_more = data.get('hasMore', False)
     view_counts = data.get('viewCounts', {})
-
-    log(f'Videos: {len(videos)}, hasMore: {has_more}')
 
     for video in videos:
         title = video.get('title', 'Unknown')
@@ -232,24 +233,27 @@ def List(url, page=1):
         if duration:
             mins = int(duration) // 60
             secs = int(duration) % 60
-            duration_str = f'{mins}:{secs:02d}'
+            duration_str = '{}:{:02d}'.format(mins, secs)
 
-        site.add_download_link(title, cdn_url, 'incesto69.PlayVideo', thumb,
-                              f'Views: {views}', duration=duration_str, fanart=fanart)
+        site.add_download_link(
+            title, cdn_url, 'incesto69.PlayVideo', thumb,
+            'Views: {}'.format(views), duration=duration_str, fanart=fanart
+        )
 
     if has_more and next_cursor:
         if '?' in url:
             base = url.split('?')[0]
             params = url.split('?')[1].split('&')
             new_params = [p for p in params if not p.startswith('cursor=')]
-            next_url = base + '?' + '&'.join(new_params) + f'&cursor={next_cursor}'
+            next_url = base + '?' + '&'.join(new_params) + '&cursor={}'.format(next_cursor)
         else:
-            next_url = f'{url}&cursor={next_cursor}'
+            next_url = '{}&cursor={}'.format(url, next_cursor)
 
-        log(f'Next: {next_url}')
+        utils.kodilog('Next: {}'.format(next_url))
         site.add_dir('[COLOR hotpink]Next Page >>[/COLOR]', next_url, 'incesto69.List', '', str(int(page) + 1))
 
     utils.eod()
+
 
 @site.register()
 def ListCategories(url):
@@ -270,14 +274,15 @@ def ListCategories(url):
         thumb = cat.get('thumbnailUrl', '') or DEFAULT_THUMB
         count = cat.get('videoCount', 0)
 
-        cat_url = f'{BASE_URL}/api/videos?category={slug}&sort=newest'
-        site.add_dir(f'{name} [{count}]', cat_url, 'incesto69.List', thumb, '1')
+        cat_url = '{}/api/videos?category={}&sort=newest'.format(BASE_URL, slug)
+        site.add_dir('{} [{}]'.format(name, count), cat_url, 'incesto69.List', thumb, '1')
 
     utils.eod()
 
+
 @site.register()
 def ListPornstars(url):
-    log(f'Pornstars: {url}')
+    utils.kodilog('Pornstars: {}'.format(url))
 
     html = get_html(url)
     if not html:
@@ -312,7 +317,7 @@ def ListPornstars(url):
                     elif img_url.startswith('/'):
                         img_url = BASE_URL + img_url
 
-                star_url = f'{BASE_URL}/api/videos?pornstar={slug}&sort=newest'
+                star_url = '{}/api/videos?pornstar={}&sort=newest'.format(BASE_URL, slug)
                 site.add_dir(name, star_url, 'incesto69.List', img_url or DEFAULT_THUMB, '1')
         utils.eod()
         return
@@ -322,7 +327,7 @@ def ListPornstars(url):
         if slug and slug not in seen:
             seen.add(slug)
             name = name.strip()
-            display_name = f'{name} [COLOR hotpink]({count})[/COLOR]'
+            display_name = '{} [COLOR hotpink]({})[/COLOR]'.format(name, count)
 
             # Fix URL image
             if img_url:
@@ -332,14 +337,15 @@ def ListPornstars(url):
                 elif img_url.startswith('/'):
                     img_url = BASE_URL + img_url
 
-            star_url = f'{BASE_URL}/api/videos?pornstar={slug}&sort=newest'
+            star_url = '{}/api/videos?pornstar={}&sort=newest'.format(BASE_URL, slug)
             site.add_dir(display_name, star_url, 'incesto69.List', img_url or DEFAULT_THUMB, '1')
 
     utils.eod()
 
+
 @site.register()
 def ListChannels(url):
-    log(f'Channels: {url}')
+    utils.kodilog('Channels: {}'.format(url))
 
     html = get_html(url)
     if not html:
@@ -374,7 +380,7 @@ def ListChannels(url):
                     elif img_url.startswith('/'):
                         img_url = BASE_URL + img_url
 
-                chan_url = f'{BASE_URL}/api/videos?channel={slug}&sort=newest'
+                chan_url = '{}/api/videos?channel={}&sort=newest'.format(BASE_URL, slug)
                 site.add_dir(name, chan_url, 'incesto69.List', img_url or DEFAULT_THUMB, '1')
         utils.eod()
         return
@@ -384,7 +390,7 @@ def ListChannels(url):
         if slug and slug not in seen:
             seen.add(slug)
             name = name.strip()
-            display_name = f'{name} [COLOR hotpink]({count})[/COLOR]'
+            display_name = '{} [COLOR hotpink]({})[/COLOR]'.format(name, count)
 
             # Fix URL image
             if img_url:
@@ -394,10 +400,11 @@ def ListChannels(url):
                 elif img_url.startswith('/'):
                     img_url = BASE_URL + img_url
 
-            chan_url = f'{BASE_URL}/api/videos?channel={slug}&sort=newest'
+            chan_url = '{}/api/videos?channel={}&sort=newest'.format(BASE_URL, slug)
             site.add_dir(display_name, chan_url, 'incesto69.List', img_url or DEFAULT_THUMB, '1')
 
     utils.eod()
+
 
 @site.register()
 def Search(url, keyword=None):
@@ -406,8 +413,8 @@ def Search(url, keyword=None):
         site.search_dir(url, 'incesto69.Search')
     else:
         try:
-            search_url = f'{BASE_URL}/search?q={urllib_parse.quote_plus(keyword)}'
-            log(f'Search URL: {search_url}')
+            search_url = '{}/search?q={}'.format(BASE_URL, urllib_parse.quote_plus(keyword))
+            utils.kodilog('Search URL: {}'.format(search_url))
 
             html = get_html(search_url)
             if not html:
@@ -447,11 +454,11 @@ def Search(url, keyword=None):
                     if thumb_url.startswith('//'):
                         thumb_url = 'https:' + thumb_url
                     if 'stream.incesto69.com' in thumb_url:
-                        thumb_url = f'{thumb_url}|Referer={BASE_URL}'
+                        thumb_url = '{}|Referer={}'.format(thumb_url, BASE_URL)
                 else:
                     thumb_url = get_thumbnail_for_slug(slug)
 
-                page_url = f'{BASE_URL}/{slug}'
+                page_url = '{}/{}'.format(BASE_URL, slug)
 
                 videos.append({
                     'title': title.strip(),
@@ -460,8 +467,6 @@ def Search(url, keyword=None):
                     'duration': duration,
                     'slug': slug
                 })
-
-            log(f'Found {len(videos)} videos')
 
             if not videos:
                 site.add_dir('[COLOR red]No results found[/COLOR]', '', '', '')
@@ -477,55 +482,48 @@ def Search(url, keyword=None):
                     )
 
         except Exception as e:
-            log(f'Search error: {e}')
+            utils.kodilog('Search error: {}'.format(e))
             import traceback
-            log(traceback.format_exc())
-            utils.notify('Error', f'Search failed: {str(e)}')
+            traceback.print_exc()
+            utils.notify('Error', 'Search failed: {}'.format(str(e)))
 
         utils.eod()
+
 
 @site.register()
 def PlayVideo(url, name, download=None):
     """Lecture de la vidéo - gère les différents formats d'URL"""
     try:
-        log(f'PlayVideo called: {url}')
-
         # Si c'est déjà un lien direct .mp4 avec le bon format
         if '.mp4' in url and url.startswith('http'):
             if '/videos/' in url:
-                log(f'Full MP4 URL: {url}')
                 utils.playvid(url, name, download)
                 return
-            log(f'Trying direct MP4: {url}')
             utils.playvid(url, name, download)
             return
 
         # Extraire le slug de l'URL
         slug = url.rstrip('/').split('/')[-1]
-        log(f'Slug: {slug}')
 
         # Méthode 1: Essayer différents formats d'URL
         possible_urls = [
-            f'https://stream.incesto69.com/videos/milfnut/{slug}.mp4',
-            f'https://stream.incesto69.com/videos/wp/{slug}.mp4',
-            f'https://stream.incesto69.com/{slug}.mp4',
+            'https://stream.incesto69.com/videos/milfnut/{}.mp4'.format(slug),
+            'https://stream.incesto69.com/videos/wp/{}.mp4'.format(slug),
+            'https://stream.incesto69.com/{}.mp4'.format(slug)
         ]
 
         for test_url in possible_urls:
             try:
-                log(f'Testing URL: {test_url}')
                 req = urllib_request.Request(test_url, headers=headers, method='HEAD')
                 response = urllib_request.urlopen(req, timeout=10)
                 if response.getcode() in [200, 206]:
-                    log(f'URL works: {test_url}')
                     utils.playvid(test_url, name, download)
                     return
             except Exception as e:
-                log(f'URL failed: {e}')
+                utils.kodilog('URL failed: {}'.format(e))
                 continue
 
         # Méthode 2: Extraire du HTML de la page
-        log(f'Fetching HTML: {url}')
         html = get_html(url)
 
         if html:
@@ -533,7 +531,6 @@ def PlayVideo(url, name, download=None):
             video_match = re.search(r'<video[^>]+src="([^"]+)"', html)
             if video_match:
                 video_url = video_match.group(1)
-                log(f'Found video in tag: {video_url}')
                 utils.playvid(video_url, name, download)
                 return
 
@@ -541,7 +538,6 @@ def PlayVideo(url, name, download=None):
             source_match = re.search(r'<source[^>]+src="([^"]+)"[^>]+type="video/mp4"', html)
             if source_match:
                 video_url = source_match.group(1)
-                log(f'Found source: {video_url}')
                 utils.playvid(video_url, name, download)
                 return
 
@@ -549,15 +545,14 @@ def PlayVideo(url, name, download=None):
             mp4_match = re.search(r'(https?://stream\.incesto69\.com/videos/[^"\']+\.mp4)', html)
             if mp4_match:
                 video_url = mp4_match.group(1)
-                log(f'Found MP4 in HTML: {video_url}')
                 utils.playvid(video_url, name, download)
                 return
 
-        log('No video URL found')
+        utils.kodilog('No video URL found')
         utils.notify('Error', 'Video URL not found')
 
     except Exception as e:
-        log(f'PlayVideo error: {e}')
+        utils.kodilog('PlayVideo error: {}'.format(e))
         import traceback
-        log(traceback.format_exc())
-        utils.notify('Error', f'Playback failed: {str(e)}')
+        traceback.print_exc()
+        utils.notify('Error', 'Playback failed: {}'.format(str(e)))
