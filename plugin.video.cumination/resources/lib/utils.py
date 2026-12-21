@@ -1058,9 +1058,7 @@ def _getHtml(url, referer='', headers=None, NoCookie=None, data=None, error='ret
 
 def flaresolve(url, referer, bunny=False):
     host = _cf_host(url)
-    cookies = _cf_flare_cookies(url)
-    if bunny:
-        cookies = [c for c in cookies if not c.get('name', '').startswith('bunny_shield')]
+    cookies = [] if bunny else _cf_flare_cookies(url)
     _cf_log('FLARESOLVERR USED host=%s url=%s imported_cookies=%s bunny=%s' % (host, url, len(cookies), bunny))
 
     from resources.lib.flaresolverr import FlareSolverrManager
@@ -1070,9 +1068,10 @@ def flaresolve(url, referer, bunny=False):
         try:
             response = flaresolverr.request(url, cookies=cookies if cookies else None, tries=1, wait_in_seconds=wait_secs)
         except ValueError as exc:
-            if not cookies or 'invalid cookie domain' not in str(exc).lower():
+            err_low = str(exc).lower()
+            if not cookies or ('invalid cookie domain' not in err_low and 'unable to set cookie' not in err_low):
                 raise
-            _cf_log('FLARESOLVERR COOKIE RETRY host=%s reason=invalid-cookie-domain' % host)
+            _cf_log('FLARESOLVERR COOKIE RETRY host=%s reason=%s' % (host, 'unable-to-set-cookie' if 'unable to set cookie' in err_low else 'invalid-cookie-domain'))
             response = flaresolverr.request(url, tries=1, wait_in_seconds=wait_secs)
 
         listjson = response.json()
