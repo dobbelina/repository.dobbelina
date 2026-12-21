@@ -28,7 +28,7 @@ from six.moves import urllib_parse
 from resources.lib.jsunpack import unpack
 
 
-site = AdultSite('xtapes', '[COLOR hotpink]XTapes.la[/COLOR]', 'https://xtapes.la/', 'xtapes.png', 'xtapes', extract_meta=True)
+site = AdultSite('xtapes', '[COLOR hotpink]XTapes.la[/COLOR]', 'https://xtapes.la/', 'xtapes.png', 'xtapes', extract_meta=False)
 
 addon = utils.addon
 PROXY_PORT = '8787'

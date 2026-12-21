@@ -25,7 +25,7 @@ from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from six.moves import urllib_parse, urllib_request
 
-site = AdultSite('sinparty', '[COLOR hotpink]Sinparty[/COLOR]', 'https://sinparty.com/', 'https://content.spmediacdn.com/resources/img/logos/logo-sinparty-1200x630.jpg', 'sinparty', True, extract_meta=True)
+site = AdultSite('sinparty', '[COLOR hotpink]Sinparty[/COLOR]', 'https://sinparty.com/', 'https://content.spmediacdn.com/resources/img/logos/logo-sinparty-1200x630.jpg', 'sinparty', True, extract_meta=False)
 # UA = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1"
 
 addon = utils.addon

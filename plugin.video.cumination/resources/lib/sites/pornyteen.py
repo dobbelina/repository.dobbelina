@@ -29,7 +29,7 @@ site = AdultSite(
     'https://pornyteen.com/',
     'pornyteen.png',
     'pornyteen',
-    extract_meta=True
+    extract_meta=False
 )
 
 addon = utils.addon

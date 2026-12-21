@@ -20,7 +20,7 @@ import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite('taboodude', '[COLOR hotpink]Taboodude[/COLOR]', 'https://taboodude.com/', 'taboodude.png', 'taboodude', extract_meta=True)
+site = AdultSite('taboodude', '[COLOR hotpink]Taboodude[/COLOR]', 'https://taboodude.com/', 'taboodude.png', 'taboodude', extract_meta=False)
 
 
 @site.register(default_mode=True)

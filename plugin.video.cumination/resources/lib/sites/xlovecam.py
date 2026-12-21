@@ -36,7 +36,7 @@ site = AdultSite(
     '[COLOR hotpink]xLoveCam[/COLOR]',
     'https://www.xlovecam.com/en/',
     'https://medianew.wlresources.com/wl/xlovecam/logo-1663.png',
-    'xlovecam', True, extract_meta=True
+    'xlovecam', True, extract_meta=False
 )
 
 PROXY_PORT = 8787
