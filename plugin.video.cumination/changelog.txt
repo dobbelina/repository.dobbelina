@@ -1,4 +1,2 @@
-[B]Version 1.1.214[/B]
-- SexTB fixed player
-- Perverzija update
-- Maintenance release
+[B]Version 1.1.215[/B]
+- SexTB Genres and Studios fix 

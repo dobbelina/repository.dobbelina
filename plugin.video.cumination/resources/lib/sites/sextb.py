@@ -84,10 +84,9 @@ def List(url):
 @site.register()
 def Categories(url):
     cathtml = utils.getHtml(url, site.url)
-    match = re.compile(r'class="fas fa-folder".+?href="([^"]+)"\s*title="([^"]+)".+?>\((\d+)\)<', re.IGNORECASE | re.DOTALL).findall(cathtml)
+    match = re.compile(r'<li[^>]*class="[^"]*\bgx-item\b[^"]*"[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*title="[^"]*"[^>]*>\s*<span[^>]*>(.*?)</span>\s*<small[^>]*>(.*?)</small>\s*</a>\s*</li>', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, name, count in match:
-        name = utils.cleantext(name) + ' [COLOR hotpink](' + str(count) + ')[/COLOR]'
-        name = name.replace('Genre ', '').replace('Studio ', '')
+        name = utils.cleantext(name) + ' [COLOR hotpink](' + utils.cleantext(count) + ')[/COLOR]'
         if caturl.startswith('/'):
             caturl = urllib_parse.urljoin(site.url, caturl)
         site.add_dir(name, caturl, 'List', '')
@@ -97,12 +96,18 @@ def Categories(url):
 @site.register()
 def Studios(url):
     cathtml = utils.getHtml(url, site.url)
-    match = re.compile(r'<div class="tray-item\s*tray.+?href="([^"]+).+?/i>\s*([^<]+).+?total">([^<]+)', re.IGNORECASE | re.DOTALL).findall(cathtml)
+    match = re.compile(r'<a[^>]*class="[^"]*\bfav-card-link\b[^"]*"[^>]*href="([^"]+)"[^>]*>.*?class="[^"]*\bfav-card-name\b[^"]*"[^>]*>([^<]+)</span>\s*<span[^>]*class="[^"]*\bfav-card-count\b[^"]*"[^>]*>([^<]+)</span>', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, name, count in match:
-        name = utils.cleantext(name) + ' [COLOR hotpink]' + count + '[/COLOR]'
+        name = utils.cleantext(name) + ' [COLOR hotpink](' + utils.cleantext(count) + ')[/COLOR]'
         if caturl.startswith('/'):
             caturl = urllib_parse.urljoin(site.url, caturl)
         site.add_dir(name, caturl, 'List', '')
+    nextp = re.search(r'''href=["']([^'"]+)["'][^>]*>\s*Next''', cathtml, re.IGNORECASE | re.DOTALL)
+    if nextp:
+        np = urllib_parse.urljoin(site.url, nextp.group(1))
+        pg = re.search(r'''class=["'][^"']*\bcurrent\b[^"']*["'][^>]*>\s*([^<\s]+)''', cathtml, re.IGNORECASE)
+        pgtxt = pg.group(1) if pg else ''
+        site.add_dir('Next Page... (Currently in Page {0})'.format(pgtxt) if pgtxt else 'Next Page...', np, 'Studios', site.img_next)
     utils.eod()
 
 
