@@ -1,3 +1,4 @@
 [B]Version 1.1.215[/B]
 - SexTB Genres and Studios fix
 - PimpBunny unable to set cookie 500 error fix
+- update browser ua versions, stops needless cf triggers due to fingerprinting old versions

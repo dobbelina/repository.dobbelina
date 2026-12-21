@@ -16,9 +16,9 @@ def set_setting(id, value):
 
 def generate_ua():
     BR_VERS = {
-        'Firefox': ['%s.0' % i for i in range(120, 147)],
-        'Chrome': ['%s.0.0.0' % i for i in range(120, 144)],
-        'Edg': ['%s.0.0.0' % i for i in range(120, 144)]
+        'Firefox': ['%s.0' % i for i in range(156, 162)],
+        'Chrome': ['%s.0.0.0' % i for i in range(156, 162)],
+        'Edg': ['%s.0.0.0' % i for i in range(156, 162)]
     }
     WIN_VERS = ['Windows NT 10.0']
     FEATURES = ['; Win64; x64']
