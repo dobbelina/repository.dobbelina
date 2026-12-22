@@ -26,11 +26,15 @@ from resources.lib.adultsite import AdultSite
 
 site = AdultSite('allclassic', '[COLOR hotpink]AllClassic.Porn[/COLOR]', 'https://allclassic.porn/', 'https://allclassic.porn/images/logo.png', 'allclassic')
 
-sort_by = [('Newest', '{0}page/1/'.format(site.url)),
-           ('Top Rated', '{0}best/'.format(site.url)),
-           ('Most Viewed', '{0}most-popular/'.format(site.url)),
-           ('Longest', '{0}longest/'.format(site.url))
-           ]
+hdrs = utils.base_hdrs.copy()
+hdrs['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'
+
+sort_by = [
+    ('Newest', '{0}page/1/'.format(site.url)),
+    ('Top Rated', '{0}best/'.format(site.url)),
+    ('Most Viewed', '{0}most-popular/'.format(site.url)),
+    ('Longest', '{0}longest/'.format(site.url))
+]
 
 
 def get_sort_index():
@@ -51,32 +55,23 @@ def Main():
     site.add_dir('[COLOR hotpink]Hottest Classic Porn Stars[/COLOR]', site.url + 'models/', 'Models', site.img_models)
     site.add_dir('[COLOR hotpink]Vintage Porn Studios[/COLOR]', site.url + 'studios/', 'Studios', site.img_models)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{0}/', 'Search', site.img_search)
-    site.add_dir(
-        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
-        url_template,
-        '{}.Sort'.format(site.name),
-        site.img_filters,
-        Folder=False
-    )
+    site.add_dir('[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label), url_template, '{}.Sort'.format(site.name), site.img_filters, Folder=False)
     List(url_template.format(site.url))
     utils.eod()
 
 
 @site.register()
 def List(url):
-    try:
-        listhtml = utils.getHtml(url)
-    except Exception:
-        utils.notify(msg='No videos found!')
-        return
+    listhtml = utils.getHtml(url, site.url, headers=hdrs)
     if 'No videos found ' in listhtml:
         utils.notify(msg='No videos found!')
+        utils.eod()
         return
 
     delimiter = r'<a class="th item"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'class="th-description">([^<]+)<'
-    re_img = r'img src="([^"]+)"'
+    re_img = r'<img[^>]+?src="([^"]+)"'
     re_duration = r'la-clock-o"></i>([\d:]+)<'
     skip = 'class="th-title"'
 
@@ -112,18 +107,16 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
 
-    vpage = utils._getHtml(url, site.url)
+    vpage = utils._getHtml(url, site.url, headers=hdrs)
     if "kt_player('kt_player'" in vpage:
         vp.progress.update(60, "[CR]{0}[CR]".format("kt_player detected"))
         vp.play_from_kt_player(vpage, url)
     else:
-        match = re.search(r"videoUrl: '([^']+)'", vpage, re.DEBUG | re.IGNORECASE)
+        match = re.search(r"videoUrl: '([^']+)'", vpage, re.IGNORECASE)
         if match:
             video_url = match.group(1)
             video_url = utils.getVideoLink(video_url, url)
-
-            ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0"
-            video_url = video_url + '|Referer={}&User-Agent={}'.format(site.url, ua)
+            video_url = video_url + '|Referer={}&User-Agent={}'.format(site.url, hdrs['User-Agent'])
             vp.play_from_direct_link(video_url)
 
 
@@ -137,8 +130,8 @@ def Search(url, keyword=None):
 
 @site.register()
 def Categories(url):
-    cathtml = utils.getHtml(url)
-    match = re.compile(r'class="th" href="([^"]+)".+?img src="([^"]+)" alt="([^"]+)"', re.IGNORECASE | re.DOTALL).findall(cathtml)
+    cathtml = utils.getHtml(url, site.url, headers=hdrs)
+    match = re.compile(r'class="th" href="([^"]+)".+?<img[^>]+?src="([^"]+)"[^>]*?alt="([^"]+)"', re.IGNORECASE | re.DOTALL).findall(cathtml)
     for caturl, img, name in match:
         name = utils.cleantext(name)
         site.add_dir(name, caturl, 'List', img)
@@ -147,12 +140,7 @@ def Categories(url):
 
 @site.register()
 def Models(url):
-    try:
-        html = utils.getHtml(url, site.url)
-    except:
-        utils.notify('Error', 'Failed to load pornstars')
-        utils.eod()
-        return
+    html = utils.getHtml(url, site.url, headers=hdrs)
     delimiter = 'class="th th-m"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
@@ -172,12 +160,7 @@ def Models(url):
 
 @site.register()
 def Studios(url):
-    try:
-        html = utils.getHtml(url, site.url)
-    except:
-        utils.notify('Error', 'Failed to load Studios')
-        utils.eod()
-        return
+    html = utils.getHtml(url, site.url, headers=hdrs)
     delimiter = 'class="th dvd"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
@@ -201,9 +184,10 @@ def Lookupinfo(url):
         ("Actor", r'btn-small" href="{}(models/[^"]+)"\s*itemprop="actor">([^<]+)<'.format(site.url), ''),
         ("Studio", r'btn-small" href="{}(studios/[^"]+)">([^<]+)<'.format(site.url), ''),
         ("Category", r'btn-small" href="{}(categories/[^"]+)"\s*itemprop="genre">([^<]+)<'.format(site.url), ''),
-        ("Tag", r'btn-small" href="{}(tags/[^"]+)"\s*itemprop="keywords">([^<]+)<'.format(site.url), '')]
+        ("Tag", r'btn-small" href="{}(tags/[^"]+)"\s*itemprop="keywords">([^<]+)<'.format(site.url), '')
+    ]
     lookupinfo = utils.LookupInfo(site.url, url, 'allclassic.List', lookup_list)
-    lookupinfo.getinfo()
+    lookupinfo.getinfo(headers=hdrs)
 
 
 @site.register()
@@ -217,12 +201,7 @@ def Sort(url):
     labels = [label for label, _ in sort_by]
     current = get_sort_index()
 
-    selection = xbmcgui.Dialog().select(
-        'Select',
-        labels,
-        preselect=current
-    )
-
+    selection = xbmcgui.Dialog().select('Select', labels, preselect=current)
     if selection < 0:
         return
 

@@ -6,4 +6,5 @@
 - AbsoluPorn player fix
 - XTapes.la player fix
 - Anybunny fix List, added persistent Sort
+- AllClassic.Porn fixed search and thumbnails
 
