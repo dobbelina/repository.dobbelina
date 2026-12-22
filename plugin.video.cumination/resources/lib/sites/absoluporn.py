@@ -62,17 +62,22 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
     videopage = utils.getHtml(url, '')
-    r = re.compile(r'<source\s*src="([^"]+)', re.DOTALL | re.IGNORECASE).search(videopage)
+    r = re.search(r'<source\b[^>]*\ssrc=["\']([^"\']+)', videopage, re.DOTALL | re.IGNORECASE)
     if r:
         videourl = r.group(1)
     else:
-        servervideo = re.compile("servervideo = '([^']+)'", re.DOTALL | re.IGNORECASE).findall(videopage)[0]
-        vpath = re.compile("path = '([^']+)'", re.DOTALL | re.IGNORECASE).findall(videopage)[0]
-        coda, repp = re.compile(r"repp = (codage\()*'([^']+)'", re.DOTALL | re.IGNORECASE).findall(videopage)[0]
-        filee = re.compile("filee = '([^']+)'", re.DOTALL | re.IGNORECASE).findall(videopage)[0]
+        servervideo = re.search(r"servervideo = '([^']+)'", videopage, re.DOTALL | re.IGNORECASE)
+        vpath = re.search(r"path = '([^']+)'", videopage, re.DOTALL | re.IGNORECASE)
+        repp_match = re.search(r"repp = (codage\()*'([^']+)'", videopage, re.DOTALL | re.IGNORECASE)
+        filee = re.search(r"filee = '([^']+)'", videopage, re.DOTALL | re.IGNORECASE)
+        if not (servervideo and vpath and repp_match and filee):
+            vp.progress.close()
+            utils.kodilog('absoluporn: video source not found for {0}'.format(url))
+            return
+        coda, repp = repp_match.groups()
         if coda:
-            repp = hashlib.md5(repp).hexdigest()
-        videourl = servervideo + vpath + repp + filee
+            repp = hashlib.md5(repp.encode('utf-8')).hexdigest()
+        videourl = servervideo.group(1) + vpath.group(1) + repp + filee.group(1)
     vp.play_from_direct_link(videourl)
 
 
