@@ -20,9 +20,18 @@ import re
 from six.moves import urllib_parse
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
+import json
+import xbmc
+import xbmcgui
 
 site = AdultSite('perverzija', '[COLOR hotpink]Perverzija[/COLOR]', 'https://tube.perverzija.com/', 'https://tube.perverzija.com/wp-content/uploads/2018/12/favico2.ico', 'perverzija')
 site1 = AdultSite('pervtube', '[COLOR hotpink]PervTube[/COLOR]', 'https://pervtube.net/', 'https://pervtube.net/wp-content/uploads/2018/12/cropped-perverzija-usne-192x192.jpg', 'pervtube')
+site2 = AdultSite('milftube', '[COLOR hotpink]MilfTube[/COLOR]', 'https://milftube.video/', 'milftube.png', 'milftube')
+site3 = AdultSite('feettube', '[COLOR hotpink]FeetTube[/COLOR]', 'https://feettube.net/', 'feettube.png', 'feettube')
+site4 = AdultSite('cucktube', '[COLOR hotpink]CuckTube[/COLOR]', 'https://cucktube.net/', 'cucktube.png', 'cucktube')
+site5 = AdultSite('femboytube', '[COLOR hotpink]FemboyTube[/COLOR]', 'https://femboytube.net/', 'femboytube.png', 'femboytube')
+site6 = AdultSite('fantasytube', '[COLOR hotpink]FantasyTube[/COLOR]', 'https://fantasytube.net/', 'fantasytube.png', 'fantasytube')
+
 
 _SITE_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'
 
@@ -32,6 +41,16 @@ def getBaselink(url):
         siteurl = site.url
     elif 'pervtube' in url:
         siteurl = site1.url
+    elif 'milftube' in url:
+        siteurl = site2.url
+    elif 'feettube' in url:
+        siteurl = site3.url
+    elif 'cucktube' in url:
+        siteurl = site4.url
+    elif 'femboytube' in url:
+        siteurl = site5.url
+    elif 'fantasytube' in url:
+        siteurl = site6.url
     else:
         return ''
     return siteurl
@@ -39,40 +58,78 @@ def getBaselink(url):
 
 @site.register(default_mode=True)
 @site1.register(default_mode=True)
+@site2.register(default_mode=True)
+@site3.register(default_mode=True)
+@site4.register(default_mode=True)
+@site5.register(default_mode=True)
+@site6.register(default_mode=True)
 def Main(url):
     siteurl = getBaselink(url)
     site.add_dir('[COLOR hotpink]Tags[/COLOR]', siteurl + 'tags/', 'Tag', site.img_tags)
     site.add_dir('[COLOR hotpink]Studios[/COLOR]', siteurl + 'studios/', 'Studios', site.img_cat)
     site.add_dir('[COLOR hotpink]Stars[/COLOR]', siteurl + 'stars/', 'Stars', site.img_star)
-    site.add_dir('[COLOR hotpink]Full Movies[/COLOR]', siteurl + 'full-movie/', 'List', site.img_movies)
+    if 'feettube' in url or 'femboytube' in url:
+        site.add_dir('[COLOR hotpink]Full Movies[/COLOR]', siteurl + 'studio/full-porn-movies/', 'List', site.img_tags)
+    else:
+        site.add_dir('[COLOR hotpink]Full Movies[/COLOR]', siteurl + 'full-movie/', 'List', site.img_movies)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', siteurl + '?s=', 'Search', site.img_search)
     List(siteurl + 'page/1/')
 
 
 @site.register()
 def List(url):
+    siteurl = getBaselink(url)
     listhtml = utils.getHtml(url, headers={'User-Agent': _SITE_USER_AGENT})
-    videos = listhtml.split('class="video-listing-filter"')[-1].split('<div class="item-thumbnail">')
-    videos.pop(0)
-    for video in videos:
-        videourl = re.compile(r'<a href="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(video)[0]
-        name = re.compile(r'title="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(video)[0]
-        img = re.compile(r'src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(video)[0]
-        name = utils.cleantext(name)
-        duration = re.compile(r'time_dur">([^<]+)<', re.DOTALL | re.IGNORECASE).findall(video)
-        duration = duration[0] if duration else ''
+    if 'class="no-results">No results found<' in listhtml:
+        utils.notify('Perverzija', 'No results found')
+        utils.eod()
+        return
 
-        contextmenu = []
-        contexturl = (utils.addon_sys + "?mode=" + str('perverzija.Lookupinfo') + "&url=" + urllib_parse.quote_plus(videourl))
-        contextmenu.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + contexturl + ')'))
+    match = re.compile(r'<div id="post-(\d+)"', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    if not match:
+        match = re.compile(r'data-pid="(\d+)"', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    if not match:
+        utils.notify('Perverzija', 'No videos found')
+        utils.eod()
+        return
 
-        site.add_download_link(name, videourl, 'Play', img, name, noDownload=True, contextm=contextmenu, duration=duration)
+    ids = ','.join(match)
+    jsonurl = urllib_parse.urljoin(siteurl, 'wp-admin/admin-ajax.php?action=wpfp_meta&full=1&ids={}'.format(ids))
+    jsondata = utils.getHtml(jsonurl, headers={'User-Agent': _SITE_USER_AGENT})
+    jdata = json.loads(jsondata)
 
-    nextp = re.compile(r'label="Next\s*Page"\s*href="([^"]+)', re.DOTALL | re.IGNORECASE).search(listhtml)
-    if nextp:
-        pgtxt = re.compile("""class=["']pages["']>([^<]+)""", re.DOTALL | re.IGNORECASE).findall(listhtml)[0]
-        site.add_dir('Next Page... (Currently in {0})'.format(pgtxt), nextp.group(1), 'List', site.img_next)
+    for video in jdata:
+        videourl = urllib_parse.urljoin(siteurl, video.get('url', ''))
+        name = utils.cleantext(video.get('title', ''))
+        img = video.get('thumb', '')
+        duration = video.get('d', '')
+
+        cm = []
+        cm_lookup = (utils.addon_sys + "?mode=perverzija.Lookupinfo&url=" + urllib_parse.quote_plus(videourl))
+        cm.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + cm_lookup + ')'))
+        cm_related = (utils.addon_sys + "?mode=perverzija.Related&url=" + urllib_parse.quote_plus(videourl))
+        cm.append(('[COLOR deeppink]Related videos[/COLOR]', 'RunPlugin(' + cm_related + ')'))
+
+        site.add_download_link(name, videourl, 'Play', img, name, contextm=cm, duration=duration)
+
+    re_npurl = r'''class='current'.+?title="Page\s+[^"]+"\s+href="([^"]+)"'''
+    re_npnr = r'''class='current'.+?title="Page\s+([^"]+)"'''
+    re_lpnr = r"class='pages'>Page\s+[^<]+\s+of\s+([^<]+)<"
+    utils.next_page(site, 'perverzija.List', listhtml, re_npurl, re_npnr, re_lpnr=re_lpnr, contextm='perverzija.GotoPage')
     utils.eod()
+
+
+@site.register()
+def GotoPage(list_mode, url, np, lp):
+    dialog = xbmcgui.Dialog()
+    pg = dialog.numeric(0, 'Enter Page number')
+    if pg:
+        url = url.replace('/page/{}/'.format(np), '/page/{}/'.format(pg))
+        if int(lp) > 0 and int(pg) > int(lp):
+            utils.notify(msg='Out of range!')
+            return
+        contexturl = (utils.addon_sys + "?mode=" + str(list_mode) + "&url=" + urllib_parse.quote_plus(url))
+        xbmc.executebuiltin('Container.Update(' + contexturl + ')')
 
 
 @site.register()
@@ -140,6 +197,12 @@ def Search(url, keyword=None):
 
 
 @site.register()
+def Related(url):
+    contexturl = (utils.addon_sys + "?mode=" + str('perverzija.List') + "&url=" + urllib_parse.quote_plus(url))
+    xbmc.executebuiltin('Container.Update(' + contexturl + ')')
+
+
+@site.register()
 def Play(url, name, download=None):
     vp = utils.VideoPlayer(name, download=download, IA_check='skip')
 
@@ -176,9 +239,6 @@ class _PlaybackError(Exception):
 
 
 def _fresh_player_text(url, referer, api=False):
-    # parsed_url = urllib_parse.urlsplit(url)
-    # operation = urllib_parse.parse_qs(parsed_url.query).get('op', ['page'])[0]
-    # utils.kodilog('Perverzija: _fresh_player_text() host={} path={} op={}'.format(parsed_url.hostname, parsed_url.path, operation))
     headers = {'User-Agent': utils.USER_AGENT, 'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'}
     if api:
         headers['X-XS-P'] = '1'
