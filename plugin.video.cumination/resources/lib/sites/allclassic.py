@@ -157,7 +157,7 @@ def Models(url):
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
     re_img = 'src="([^"]+)"'
-    re_desc = '"th-info">\s+<div>([^>]+)<'
+    re_desc = r'"th-info">\s+<div>([^>]+)<'
     utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
 
     container = re.search(r'class="paginator(.+?)</ul>', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
@@ -182,7 +182,7 @@ def Studios(url):
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
     re_img = 'src="([^"]+)"'
-    re_desc = '"th-info">\s+<div>([^>]+)<'
+    re_desc = r'"th-info">\s+<div>([^>]+)<'
     utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
 
     container = re.search(r'class="paginator(.+?)</ul>', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
@@ -190,7 +190,7 @@ def Studios(url):
         html = container.group(1)
         re_npurl = r'class="active.+?href="([^"]+)"'
         re_npnr = r'class="active.+?href=".+?/(\d+)/"'
-        utils.next_page(site, '{}.Models'.format(site.name), html, re_npurl, re_npnr)
+        utils.next_page(site, '{}.Studios'.format(site.name), html, re_npurl, re_npnr)
 
     utils.eod()
 
