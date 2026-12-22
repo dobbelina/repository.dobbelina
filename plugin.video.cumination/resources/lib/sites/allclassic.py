@@ -26,12 +26,39 @@ from resources.lib.adultsite import AdultSite
 
 site = AdultSite('allclassic', '[COLOR hotpink]AllClassic.Porn[/COLOR]', 'https://allclassic.porn/', 'https://allclassic.porn/images/logo.png', 'allclassic')
 
+sort_by = [('Newest', '{0}page/1/'.format(site.url)),
+           ('Top Rated', '{0}best/'.format(site.url)),
+           ('Most Viewed', '{0}most-popular/'.format(site.url)),
+           ('Longest', '{0}longest/'.format(site.url))
+           ]
+
+
+def get_sort_index():
+    try:
+        index = int(utils.addon.getSetting('sortwxf') or '0')
+        return index if 0 <= index < len(sort_by) else 0
+    except ValueError:
+        return 0
+
 
 @site.register(default_mode=True)
 def Main():
+    site.show_about()
+    index = get_sort_index()
+    label, url_template = sort_by[index]
+
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
+    site.add_dir('[COLOR hotpink]Hottest Classic Porn Stars[/COLOR]', site.url + 'models/', 'Models', site.img_models)
+    site.add_dir('[COLOR hotpink]Vintage Porn Studios[/COLOR]', site.url + 'studios/', 'Studios', site.img_models)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{0}/', 'Search', site.img_search)
-    List(site.url + 'page/1/')
+    site.add_dir(
+        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
+        url_template,
+        '{}.Sort'.format(site.name),
+        site.img_filters,
+        Folder=False
+    )
+    List(url_template.format(site.url))
     utils.eod()
 
 
@@ -119,6 +146,56 @@ def Categories(url):
 
 
 @site.register()
+def Models(url):
+    try:
+        html = utils.getHtml(url, site.url)
+    except:
+        utils.notify('Error', 'Failed to load pornstars')
+        utils.eod()
+        return
+    delimiter = 'class="th th-m"'
+    re_videopage = 'href="([^"]+)"'
+    re_name = 'title">([^>]+)<'
+    re_img = 'src="([^"]+)"'
+    re_desc = r'"th-info">\s+<div>([^>]+)<'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
+
+    container = re.search(r'class="paginator(.+?)</ul>', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if container:
+        html = container.group(1)
+        re_npurl = r'class="active.+?href="([^"]+)"'
+        re_npnr = r'class="active.+?href=".+?/(\d+)/"'
+        utils.next_page(site, '{}.Models'.format(site.name), html, re_npurl, re_npnr)
+
+    utils.eod()
+
+
+@site.register()
+def Studios(url):
+    try:
+        html = utils.getHtml(url, site.url)
+    except:
+        utils.notify('Error', 'Failed to load Studios')
+        utils.eod()
+        return
+    delimiter = 'class="th dvd"'
+    re_videopage = 'href="([^"]+)"'
+    re_name = 'title">([^>]+)<'
+    re_img = 'src="([^"]+)"'
+    re_desc = r'"th-info">\s+<div>([^>]+)<'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
+
+    container = re.search(r'class="paginator(.+?)</ul>', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if container:
+        html = container.group(1)
+        re_npurl = r'class="active.+?href="([^"]+)"'
+        re_npnr = r'class="active.+?href=".+?/(\d+)/"'
+        utils.next_page(site, '{}.Studios'.format(site.name), html, re_npurl, re_npnr)
+
+    utils.eod()
+
+
+@site.register()
 def Lookupinfo(url):
     lookup_list = [
         ("Actor", r'btn-small" href="{}(models/[^"]+)"\s*itemprop="actor">([^<]+)<'.format(site.url), ''),
@@ -133,3 +210,22 @@ def Lookupinfo(url):
 def Related(url):
     contexturl = (utils.addon_sys + "?mode=" + str('allclassic.List') + "&url=" + urllib_parse.quote_plus(url))
     xbmc.executebuiltin('Container.Update(' + contexturl + ')')
+
+
+@site.register()
+def Sort(url):
+    labels = [label for label, _ in sort_by]
+    current = get_sort_index()
+
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        labels,
+        preselect=current
+    )
+
+    if selection < 0:
+        return
+
+    if selection != current:
+        utils.addon.setSetting('sortwxf', str(selection))
+        utils.refresh()

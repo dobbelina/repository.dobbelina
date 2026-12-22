@@ -18,21 +18,44 @@
 
 import re
 import hashlib
+import xbmcgui
 import xbmcplugin
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
 site = AdultSite('absoluporn', '[COLOR hotpink]AbsoluPorn[/COLOR]', "http://www.absoluporn.com/en", "absoluporn.gif", 'absoluporn')
 
+sort_by = [('Newest', '{0}/wall-date-1.html'.format(site.url)),
+           ('Top Rated', '{0}/wall-note-1.html'.format(site.url)),
+           ('Most Viewed', '{0}/wall-main-1.html'.format(site.url)),
+           ('Longest', '{0}/wall-time-1.html'.format(site.url))
+           ]
+
+
+def get_sort_index():
+    try:
+        index = int(utils.addon.getSetting('sortwxf') or '0')
+        return index if 0 <= index < len(sort_by) else 0
+    except ValueError:
+        return 0
+
 
 @site.register(default_mode=True)
 def Main():
-    site.add_dir('[COLOR hotpink]Top Rated[/COLOR]', '{0}/wall-note-1.html'.format(site.url), 'List', '', '')
-    site.add_dir('[COLOR hotpink]Most Viewed[/COLOR]', '{0}/wall-main-1.html'.format(site.url), 'List', '', '')
-    site.add_dir('[COLOR hotpink]Longest[/COLOR]', '{0}/wall-time-1.html'.format(site.url), 'List', '', '')
+    site.show_about()
+    index = get_sort_index()
+    label, url_template = sort_by[index]
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url, 'Cat', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', '{0}/search-'.format(site.url), 'Search', site.img_search)
-    List('{0}/wall-date-1.html'.format(site.url))
+    site.add_dir(
+        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
+        url_template,
+        '{}.Sort'.format(site.name),
+        site.img_filters,
+        Folder=False
+    )
+    List(url_template.format(site.url))
+    utils.eod()
 
 
 @site.register()
@@ -51,8 +74,9 @@ def List(url):
 
     nextp = re.compile(r'<span class="text16">\d+</span> <a href="..([^"]+)"').search(listhtml)
     if nextp:
+        npnr = re.search(r'.+?wall.+-(\d+)\.html', nextp.group(1)).group(1)
         nextp = nextp.group(1).replace(" ", "%20")
-        site.add_dir('Next Page', site.url[:-3] + nextp, 'List', site.img_next)
+        site.add_dir('[COLOR hotpink]Next Page ({})[/COLOR]'.format(npnr), site.url[:-3] + nextp, 'List', site.img_next)
 
     utils.eod()
 
@@ -103,3 +127,22 @@ def Search(url, keyword=None):
         title = keyword.replace(' ', '%20')
         searchUrl = searchUrl + title + '-1.html'
         List(searchUrl)
+
+
+@site.register()
+def Sort(url):
+    labels = [label for label, _ in sort_by]
+    current = get_sort_index()
+
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        labels,
+        preselect=current
+    )
+
+    if selection < 0:
+        return
+
+    if selection != current:
+        utils.addon.setSetting('sortwxf', str(selection))
+        utils.refresh()
