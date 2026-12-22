@@ -5,3 +5,4 @@
 - new sites from the perverzija network: CuckTube, FantasyTube, FeetTube, FemboyTube, MilfTube
 - AbsoluPorn player fix
 - XTapes.la player fix
+- Anybunny fix List, added persistent Sort
