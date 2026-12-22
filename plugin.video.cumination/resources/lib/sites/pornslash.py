@@ -217,7 +217,7 @@ def Playvid(url, name):
     monitor = ProxyMonitor(PORT)
 
     vp = utils.VideoPlayer(name)
-    vp.progress.update(25, "[CR]{}[CR]".format(utils.i18n('Loading video page')))
+    vp.progress.update(25, "[CR]{}[CR]".format(utils.i18n('load_vpage')))
     try:
         embed = utils._getHtml(url)
     except:
@@ -233,7 +233,8 @@ def Playvid(url, name):
         return
 
     variants = re.findall(
-        r'#EXT-X-STREAM-INF:.*?RESOLUTION=(\d+x\d+).*?\n(https?://[^\s]+)',
+        # r'#EXT-X-STREAM-INF:.*?RESOLUTION=(\d+x\d+).*?\n(https?://[^\s]+)',
+        r'#EXT-X-STREAM-INF:.*?RESOLUTION=(\d+x\d+).*?\n(.+?m3u8)',
         m3u
     )
 
@@ -242,8 +243,12 @@ def Playvid(url, name):
         vp.progress.close()
         stop_generic_proxy(PORT)
         return
+    try:
+        from urllib.parse import urlparse  # Python 3
+    except ImportError:
+        from urlparse import urlparse      # Python 2
 
-    sources = {res: url for res, url in variants}
+    sources = {res: urllib_parse.urljoin(master, stream_url) for res, stream_url in variants}
     videourl = utils.selector(
         utils.i18n('Select quality'),
         sources,
@@ -258,7 +263,6 @@ def Playvid(url, name):
         return
 
     selected_url = videourl
-
     vp.progress.update(75, "[CR]Found Stream[CR]")
 
     encoded = urllib_parse.quote_plus(selected_url)
