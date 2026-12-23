@@ -55,6 +55,7 @@ class URL_Dispatcher(object):
         self.img_star = cum_image('cum-star.png')
         self.img_topcams = cum_image('cum-topcams.png')
         self.img_filters = cum_image('cum-filters.png')
+        self.img_nophoto = cum_image('cum-nophoto.png')
         self.widget = False
 
     def get_full_mode(self, mode):
