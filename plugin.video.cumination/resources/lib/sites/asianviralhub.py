@@ -25,13 +25,38 @@ from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
 
-site = AdultSite('asianviralhub', '[COLOR hotpink]AsianViralHub[/COLOR]', 'https://asianviralhub.com/', 'https://asianviralhub.com/contents/gfgaesewhgls/theme/logo.png', 'asianviralhub')
+site = AdultSite('asianviralhub', '[COLOR hotpink]AsianViralHub[/COLOR]', 'https://asianviralhub.com/', 'asianviralhub.png', 'asianviralhub')
+
+sort_by = [('Newest', '{0}latest-updates/'.format(site.url)),
+           ('Top Rated', '{0}top-rated/'.format(site.url)),
+           ('Most Viewed', '{0}most-popular/'.format(site.url))
+           ]
+
+
+def get_sort_index():
+    try:
+        index = int(utils.addon.getSetting('sortwxf') or '0')
+        return index if 0 <= index < len(sort_by) else 0
+    except ValueError:
+        return 0
 
 
 @site.register(default_mode=True)
 def Main():
+    site.show_about()
+    index = get_sort_index()
+    label, url_template = sort_by[index]
+    site.add_dir(
+        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
+        url_template,
+        '{}.Sort'.format(site.name),
+        site.img_filters,
+        Folder=False
+    )
+    site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/?sort_by=title', 'Models', site.img_models)
+    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/?sort_by=title', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{0}/', 'Search', site.img_search)
-    List(site.url + 'latest-updates/')
+    List(url_template.format(site.url))
     utils.eod()
 
 
@@ -73,7 +98,7 @@ def List(url):
         cm_page = (utils.addon_sys + "?mode=asianviralhub.GotoPage&url=" + urllib_parse.quote_plus(nurl) + "&np=" + str(npage) + "&lp=" + str(lpnr))
         cm = [('[COLOR violet]Goto Page #[/COLOR]', 'RunPlugin(' + cm_page + ')')]
 
-        site.add_dir('[COLOR hotpink]Next Page...[/COLOR] (' + str(npage) + lastp + ')', nurl, 'List', site.img_next, contextm=cm)
+        site.add_dir('[COLOR hotpink]Next Page... (' + str(npage) + lastp + ')[/COLOR]', nurl, 'List', site.img_next, contextm=cm)
     utils.eod()
 
 
@@ -126,9 +151,87 @@ def Related(url):
 @site.register()
 def Lookupinfo(url):
     lookup_list = [
-        ("Actor", r'class="link" href="{}(models/[^"]+)">.+?</i>\s+([^<]+)\s+</span>'.format(site.url), ''),
-        ("Category", r'<a class="btn-cat" href="{}(categories/[^"]+)">\s+([^<]+)\s+</a>'.format(site.url), ''),
-        ("Tag", r'<a class="btn-tags" href="{}(tags/[^"]+)">\s+([^<]+)\s+</a>'.format(site.url), '')
+        ("Actor", r'class="models-box".+?href="{}(models/[^"]+)".+?<span>([^>]+)</span>'.format(site.url), ''),
+        ("Category", r'href="{}(categories/[^"]+)".+?"tag">([^>]+)</a>'.format(site.url), ''),
+        ("Tag", r'href="{}(tags/[^"]+)".+?"tag">([^>]+)</a>'.format(site.url), '')
     ]
-    lookupinfo = utils.LookupInfo(site.url, url, 'asianviralhub.List', lookup_list)
+    lookupinfo = utils.LookupInfo(site.url, url, '{}.List'.format(site.name), lookup_list)
     lookupinfo.getinfo()
+
+
+@site.register()
+def Sort(url):
+    available = [(i, label) for i, (label, url) in enumerate(sort_by) if label and url]
+
+    if not available:
+        return
+
+    indices, labels = zip(*available)
+    current = get_sort_index()
+
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        list(labels),
+        preselect=indices.index(current) if current in indices else 0
+    )
+
+    if selection < 0:
+        return
+
+    selected_index = indices[selection]
+
+    if selected_index != current:
+        utils.addon.setSetting('sortwxf', str(selected_index))
+        utils.refresh()
+
+
+@site.register()
+def Models(url):
+    try:
+        html = utils.getHtml(url, site.url)
+    except:
+        utils.notify('Error', 'Failed to load Models')
+        utils.eod()
+        return
+    delimiter = 'class="th item"'
+    re_videopage = 'href="([^"]+)"'
+    re_name = 'title">([^>]+)<'
+    re_img = r'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
+    re_desc = r'</svg>\s.+?<span>([^"]+)</spans'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
+
+    container = re.search(r'<div class="pagination-list"(.+?)section secondary', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if container:
+        html = container.group(1)
+        re_npurl = r'item active.+?href="([^"]+)"'
+        re_npnr = r'item active.+?href=".+?/(\d+)/"'
+        re_lpnr = r'(?<=/models/)\d+(?=/"[^>]*><span>\d+</span></a>\s*</li>\s*</ul>)'
+        utils.next_page(site, '{}.Models'.format(site.name), html, re_npurl, re_npnr, re_lpnr)
+
+    utils.eod()
+
+
+@site.register()
+def Categories(url):
+    try:
+        html = utils.getHtml(url, site.url)
+    except:
+        utils.notify('Error', 'Failed to load Categories')
+        utils.eod()
+        return
+    delimiter = 'class="card-categories"'
+    re_videopage = 'href="([^"]+)"'
+    re_name = 'title">([^>]+)<'
+    re_img = r'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
+    re_desc = r'</svg>\s.+?<span>([^"]+)</spans'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
+
+    container = re.search(r'<div class="pagination-list"(.+?)section secondary', html, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if container:
+        html = container.group(1)
+        re_npurl = r'item active.+?href="([^"]+)"'
+        re_npnr = r'item active.+?href=".+?/(\d+)/"'
+        re_lpnr = r'(?<=/models/)\d+(?=/"[^>]*><span>\d+</span></a>\s*</li>\s*</ul>)'
+        utils.next_page(site, '{}.Models'.format(site.name), html, re_npurl, re_npnr, re_lpnr)
+
+    utils.eod()
