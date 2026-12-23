@@ -2216,11 +2216,9 @@ def videos_list(site, playvid, html, delimiter, re_videopage, re_name=None, re_i
             if re_img:
                 match = re.search(re_img, video, flags=re.DOTALL | re.IGNORECASE)
                 if match:
-                    import xbmcgui
                     if match.group(1) is None:
                         img = site.img_nophoto
                     else:
-                        # xbmcgui.Dialog().textviewer('videos_list', str(match))
                         img = fix_url(match.group(1).replace('&amp;', '&').replace('–', '%E2%80%93'), site.url)
                         if thumbnails:
                             img = th.cache_img(img) if thumbnails == 'cache' else th.fix_img(img)
