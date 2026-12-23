@@ -196,7 +196,7 @@ def Models(url):
     delimiter = 'class="th item"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
-    re_img = 'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
+    re_img = r'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
     re_desc = r'</svg>\s.+?<span>([^"]+)</spans'
     utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
 
@@ -222,7 +222,7 @@ def Categories(url):
     delimiter = 'class="card-categories"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title">([^>]+)<'
-    re_img = 'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
+    re_img = r'class="media"[^>]*>\s*(?:<img[^>]+src="([^"]+)"|<span class="no-thumb")'
     re_desc = r'</svg>\s.+?<span>([^"]+)</spans'
     utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, re_desc=re_desc, thumbnails='cache', Folder=True)
 
