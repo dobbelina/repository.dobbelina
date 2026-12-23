@@ -21,7 +21,7 @@ import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite("animeid", "[COLOR hotpink]Animeid Hentai[/COLOR]", "https://animeidhentai.com/", "ah.png", "animeid")
+site = AdultSite("animeid", "[COLOR hotpink]Animeid Hentai[/COLOR][COLOR yellow] Broken[/COLOR]", "https://animeidhentai.com/", "ah.png", "animeid")
 
 
 @site.register(default_mode=True)

@@ -16,17 +16,36 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+import base64
 import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
-site = AdultSite('hentaihavenc', '[COLOR hotpink]Hentaihaven[/COLOR]', 'https://hentaihaven.co/', 'hh.png', 'hentaihavenco')
+site = AdultSite('hentaihavenc', '[COLOR hotpink]Hentaihaven[/COLOR][COLOR yellow] Broken[/COLOR]', 'https://hentaihaven.co/', 'hh.png', 'hentaihavenco')
+
+
+def _abs(path):
+    return path if path.startswith('http') else site.url[:-1] + path
+
+
+def _next_page(html):
+    for anchor in re.findall(r'<a[^>]*class="page-link"[^>]*>.*?</a>', html, re.DOTALL | re.IGNORECASE):
+        if not re.search(r'>\s*Next\s*<', anchor, re.IGNORECASE):
+            continue
+        href = re.search(r'href="([^"]+)"', anchor, re.IGNORECASE)
+        if not href or 'page=' not in href.group(1):
+            continue
+        page = re.search(r'[?&]page=(\d+)', href.group(1))
+        if page:
+            return _abs(href.group(1).replace('&amp;', '&')), page.group(1)
+    return None, None
+
 
 
 @site.register(default_mode=True)
 def Main():
-    # site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'genres/', 'Categories', site.img_cat)
-    # site.add_dir('[COLOR hotpink]Series[/COLOR]', site.url + 'series/', 'Series', site.img_cat, section='Home')
+    site.add_dir('[COLOR hotpink]Genres[/COLOR]', site.url, 'Categories', site.img_cat)
+    site.add_dir('[COLOR hotpink]Series[/COLOR]', site.url + 'series/', 'Series', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/?q=', 'Search', site.img_search)
     List(site.url)
     utils.eod()
@@ -35,15 +54,47 @@ def Main():
 @site.register()
 def List(url):
     listhtml = utils.getHtml(url, site.url)
-    match = re.compile(r'class="a_item" href="([^"]+)".+?data-src="([^"]+).+?video_title">([^<]+).+?', re.DOTALL | re.IGNORECASE).findall(listhtml)
-    for videopage, img, name in match:
-        name = utils.cleantext(name)
-        site.add_download_link(name, site.url[:-1] + videopage, 'Playvid', site.url[:-1] + img, name)
+    for chunk in listhtml.split('<a class="a_item"')[1:]:
+        chunk = chunk.split('</a>')[0]
+        link = re.search(r'href="([^"]+)"', chunk)
+        img = re.search(r'<img[^>]+src="([^"]+)"', chunk)
+        name = re.search(r'<div class="video_title"[^>]*>([^<]+)<', chunk)
+        if not link or not name:
+            continue
+        title = utils.cleantext(name.group(1))
+        site.add_download_link(title, _abs(link.group(1)), 'Playvid', _abs(img.group(1)) if img else '', title)
 
-    page = re.compile(r"class='page-link' href='([^']+page=(\d+))'>Next<", re.DOTALL | re.IGNORECASE).search(listhtml)
-    if page:
-        site.add_dir('[COLOR hotpink]Next Page[/COLOR] ({0})'.format(page.group(2)), site.url[:-1] + page.group(1), 'List', site.img_next)
+    nexturl, page = _next_page(listhtml)
+    if nexturl:
+        site.add_dir('[COLOR hotpink]Next Page[/COLOR] ({0})'.format(page), nexturl, 'List', site.img_next)
+    utils.eod()
 
+
+@site.register()
+def Categories(url):
+    cathtml = utils.getHtml(url, site.url)
+    match = re.compile(r'href="/genre/([^"/]+)/" class="genre_chip[^"]*">([^<]+)<', re.DOTALL | re.IGNORECASE).findall(cathtml)
+    for slug, name in match:
+        site.add_dir(utils.cleantext(name), site.url[:-1] + '/genre/' + slug + '/', 'List', '')
+    utils.eod()
+
+
+@site.register()
+def Series(url):
+    listhtml = utils.getHtml(url, site.url)
+    for chunk in listhtml.split('<a class="vc_item"')[1:]:
+        chunk = chunk.split('</a>')[0]
+        link = re.search(r'href="([^"]+)"', chunk)
+        img = re.search(r'<img[^>]*vcover[^>]*src="([^"]+)"', chunk) or re.search(r'<img[^>]+src="([^"]+)"', chunk)
+        name = re.search(r'<div class="vcat_title">([^<]+)<', chunk)
+        if not link or not name:
+            continue
+        title = utils.cleantext(name.group(1))
+        site.add_dir(title, _abs(link.group(1)), 'List', _abs(img.group(1)) if img else site.img_cat)
+
+    nexturl, page = _next_page(listhtml)
+    if nexturl:
+        site.add_dir('[COLOR hotpink]Next Page[/COLOR] ({0})'.format(page), nexturl, 'Series', site.img_next)
     utils.eod()
 
 
@@ -52,64 +103,40 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
     videopage = utils.getHtml(url, site.url)
-    surl = re.compile(r'<iframe allowfullscreen.+?src="([^"]*)', re.DOTALL | re.IGNORECASE).search(videopage)
-    if surl:
-        surl = surl.group(1)
-        if 'nhplayer.com' in surl:
-            videopage = utils.getHtml(surl, site.url)
-            surl = re.compile(r'<li data-id="([^"]+)').search(videopage)
-            if surl:
-                surl = surl.group(1)
-                if surl.startswith('/'):
-                    surl = 'https://nhplayer.com' + surl
-                    videohtml = utils.getHtml(surl, site.url)
-                    vp.direct_regex = r'file:\s*"([^"]+)"'
-                    vp.play_from_html(videohtml)
-                    vp.progress.close()
-                    return
-            else:
-                vp.progress.close()
-                utils.notify('Oh oh', 'Couldn\'t find a playable link')
-        vp.play_from_link_to_resolve(surl)
-    else:
+    iframe = re.compile(r'<iframe[^>]+allowfullscreen[^>]+src="([^"]+)"', re.DOTALL | re.IGNORECASE).search(videopage)
+    if not iframe:
         vp.progress.close()
         utils.notify('Oh oh', 'Couldn\'t find a playable link')
+        return
+    surl = iframe.group(1).replace('&amp;', '&')
+    if 'nhplayer.com' not in surl:
+        vp.play_from_link_to_resolve(surl)
+        return
+    playerhtml = utils.getHtml(surl, site.url)
+    server = re.compile(r'<li data-id="([^"]+)', re.DOTALL | re.IGNORECASE).search(playerhtml)
+    if not server:
+        vp.progress.close()
+        utils.notify('Oh oh', 'Couldn\'t find a playable link')
+        return
+    surl = server.group(1).replace('&amp;', '&')
+    if not surl.startswith('http'):
+        surl = 'https://nhplayer.com' + surl
+    videohtml = utils.getHtml(surl, site.url)
+    if re.compile(r'window\._pV\s*=|player-core-v2\.php', re.DOTALL | re.IGNORECASE).search(videohtml):
+        vp.progress.close()
+        utils.notify('Oh oh', 'nhplayer now uses a JS challenge, no playable link')
+        return
+    vp.direct_regex = r'file:\s*"([^"]+)"'
+    vp.play_from_html(videohtml, surl)
+    vp.progress.close()
     return
 
 
-@site.register()
-def Categories(url):
-    cathtml = utils.getHtml(url, site.url)
-    match = re.compile(r'class="cat_item" href="([^"]+)".+?url\(([^\)]+)\).+?cat_ttl">([^<]+).+?cat_dsc">([^<]+).+?fa-video"></i>\s*(\d+)', re.DOTALL | re.IGNORECASE).findall(cathtml)
-    for catpage, image, name, desc, count in match:
-        name = utils.cleantext(name)
-        if count:
-            name += " [COLOR orange][I]{0} videos[/I][/COLOR]".format(count)
-        site.add_dir(name, site.url[:-1] + catpage, 'List', site.url[:-1] + image, desc=desc)
-    utils.eod()
-
-
-@site.register()
-def Series(url, section):
-    cathtml = utils.getHtml(url, site.url)
-    if section == 'Home':
-        match = re.compile(r'<a\s*class="c-htr3[^>]+?href="#l-.*?">([^<]+)', re.DOTALL | re.IGNORECASE).findall(cathtml)
-        for alpha in match:
-            site.add_dir(alpha, url, 'Series', '', section=alpha)
-    else:
-        section = r'\d' if section == "#" else section
-        match = re.compile(r'<a\s*class="c-htr3[^>]+?href="(http[^"]+)">({0}[^<]+)'.format(section), re.DOTALL | re.IGNORECASE).findall(cathtml)
-        for spage, name in match:
-            site.add_dir(name, spage, 'List', '')
-    utils.eod()
 
 
 @site.register()
 def Search(url, keyword=None):
-    searchUrl = url
     if not keyword:
         site.search_dir(url, 'Search')
     else:
-        title = keyword.replace(' ', '+')
-        searchUrl = searchUrl + title
-        List(searchUrl)
+        List(url + keyword.replace(' ', '+'))
