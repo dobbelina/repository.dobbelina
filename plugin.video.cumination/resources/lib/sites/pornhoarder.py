@@ -17,6 +17,7 @@
 '''
 
 import re
+import xbmcgui
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 import requests
@@ -139,8 +140,28 @@ def Playvid(url, name, download=None):
             html = utils.getHtml(videolink)
             videolink = re.compile('iframe src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(html)[0]
 
-        vidhtml = utils.postHtml(videolink, headers=ph_headers, form_data={'play': ''})
+        ph_player_headers = {k: v for k, v in ph_headers.items() if k != 'Cookie'}
+        vidhtml = utils.postHtml(videolink, headers=ph_player_headers, form_data={'play': ''})
         match = re.compile(r'''<iframe.+?src\s*=\s*["']([^'"]+)''', re.DOTALL | re.IGNORECASE).findall(vidhtml)
+        if not match and 'captcha-holder' in vidhtml:
+            cid_match = re.search(r'value="([^"]+)"\s+name="captcha_id"|name="captcha_id"\s+value="([^"]+)"', vidhtml, re.IGNORECASE)
+            captcha_id = (cid_match.group(1) or cid_match.group(2)) if cid_match else ''
+            items_raw = re.findall(r'name="captcha_answer\[\]"\s+value="([^"]+)".*?<img\s+src="([^"]+)"', vidhtml, re.DOTALL | re.IGNORECASE)
+            if captcha_id and items_raw:
+                base_player = videolink.split('player.php')[0]
+                list_items = []
+                for idx, (_, img_src) in enumerate(items_raw, 1):
+                    img_url = img_src if img_src.startswith('http') else base_player + img_src.lstrip('/')
+                    li = xbmcgui.ListItem(label='Image {}'.format(idx))
+                    li.setArt({'thumb': img_url, 'icon': img_url})
+                    list_items.append(li)
+                msg_match = re.search(r'id="captcha-message"[^>]*>(.*?)</span>', vidhtml, re.DOTALL | re.IGNORECASE)
+                prompt = re.sub(r'<[^>]+>', '', msg_match.group(1)).strip() if msg_match else 'Select matching images'
+                selected = xbmcgui.Dialog().multiselect(prompt, list_items, useDetails=True)
+                if selected:
+                    form_data = [('captcha_id', captcha_id)] + [('captcha_answer[]', items_raw[i][0]) for i in selected]
+                    vidhtml = utils.postHtml(videolink, headers=ph_player_headers, form_data=form_data)
+                    match = re.compile(r'''<iframe.+?src\s*=\s*["']([^'"]+)''', re.DOTALL | re.IGNORECASE).findall(vidhtml)
         if match:
             videolink = match[0]
             vp.progress.update(75, "[CR]Loading video page[CR]")
