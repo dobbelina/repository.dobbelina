@@ -16,7 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
 
+import base64
+import hashlib
 import re
+from http.cookiejar import Cookie
 import xbmc
 import xbmcgui
 import time
@@ -37,9 +40,31 @@ def Main():
     utils.eod()
 
 
+def generate_cookies(P: str, S: str, N: float, T: int = 2592000) -> dict:
+    expiration = int(N) + T
+    date = f"{expiration}|{P}|{S}".encode("latin-1")
+    signature = base64.urlsafe_b64encode(hashlib.md5(date).digest()).rstrip(b"=").decode()
+    return {"vh_h": signature, "vh_e": str(expiration)}
+
+
 @site.register()
 def List(url):
-    listhtml = utils.getHtml(url, '')
+    listhtml = utils.getHtml(url, error=True)
+
+    match = re.search(r'D="([^"]+)",P="([^"]+)",S="([^"]+)",N=(?:Math\.floor\()?([0-9]+(?:\.[0-9]+)?)[^,]*,T=(\d+)', listhtml)
+    if match:
+        domain, prefix, key, n, t = match.groups()
+        cookies = generate_cookies(prefix, key, float(n), int(t))
+
+        for name, value in cookies.items():
+            utils.cj.set_cookie(Cookie(
+                version=0, name=name, value=value, port=None, port_specified=False,
+                domain=domain, domain_specified=True, domain_initial_dot=domain.startswith('.'),
+                path='/', path_specified=True, secure=False, expires=int(cookies['vh_e']),
+                discard=False, comment=None, comment_url=None, rest={}, rfc2109=False
+            ))
+        listhtml = utils._getHtml(url, '')
+
     if 'There is no data in this list' in listhtml:
         utils.notify(msg='No data found')
         return
@@ -104,8 +129,14 @@ def Related(url):
 def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, "[CR]Loading video page[CR]")
-    vpage = utils.getHtml(url, site.url)
-    if "kt_player('kt_player'" in vpage:
+
+    cookie_request = utils.Request(url)
+    utils.cj.add_cookie_header(cookie_request)
+    cookie_header = cookie_request.get_header('Cookie')
+    headers = {'Cookie': cookie_header} if cookie_header else {}
+    vpage = utils.getHtml(url, headers=headers)
+
+    if "license_code:" in vpage:
         vp.progress.update(60, "[CR]{0}[CR]".format("kt_player detected"))
         vp.play_from_kt_player(vpage, url)
 
