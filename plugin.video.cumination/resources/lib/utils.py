@@ -1935,11 +1935,19 @@ class VideoPlayer():
 
         if len(sources.keys()) == 1:
             videourl = list(sources.values())[0]
-        else:
+        elif all(re.search(r'\d', qual) for qual in sources.keys()):
+            # every quality label has a number in it, so prefquality() can rank them
             try:
                 videourl = prefquality(sources, sort_by=lambda x: 2160 if x == '4k' else int(x.split('p')[0]), reverse=True)
-            except:
+            except (ValueError, KeyError, IndexError):
                 videourl = selector('Select quality', sources, reverse=True)
+        elif addon.getSetting('qualityask') == '4':
+            # word-labelled qualities ('High Quality', 'Low Quality') cannot be ranked by
+            # prefquality(), but the user explicitly asked to be prompted
+            videourl = selector('Select quality', sources, reverse=True)
+        else:
+            # use the first source listed in the player config, i.e. the site's own default
+            videourl = list(sources.values())[0]
 
         if not videourl:
             self.progress.close()
@@ -1969,6 +1977,7 @@ class VideoPlayer():
             return
         self.progress.update(90, "[CR]{0}[CR]".format(i18n('play_dlink')))
         self.play_from_direct_link(videourl)
+
 
     @_cancellable
     def play_from_link_list(self, links):
