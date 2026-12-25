@@ -708,3 +708,119 @@ msgstr "Katalog-Tags konnten nicht geladen werden"
 msgctxt "#33033"
 msgid "Tags"
 msgstr "Tags"
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr "Zu Favoriten hinzufügen"
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr "Aus Favoriten entfernen"
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr "Porno"
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr "Favorit ganz nach oben"
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr "Favorit nach oben"
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr "Favorit nach unten"
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr "Favorit ganz nach unten"
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr "Video herunterladen"
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr "Zu Suchbegriffen hinzufügen"
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr "Addon-Einstellungen"
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr "Diese Ansicht als Standard festlegen"
+
+msgctxt "#33045"
+msgid "About site"
+msgstr "Über die Seite"
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr "Suchbegriff entfernen"
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr "Suchbegriff bearbeiten"
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr "Suchbegriff kopieren"
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr "Eintrag hinzufügen zu ..."
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr "Eintrag verschieben nach ..."
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr "Aus Liste entfernen"
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr "Eintrag nach oben"
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr "Eintrag nach unten"
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr "Namen bearbeiten"
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr "Liste entfernen"
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr "Liste nach oben"
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr "Liste nach unten"
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr "Einmalige Suche"
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr "Suchbegriff hinzufügen"
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr "Alphabetisch"
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr "Unsortierte Suchbegriffe"
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr "Sortierte Suchbegriffe"

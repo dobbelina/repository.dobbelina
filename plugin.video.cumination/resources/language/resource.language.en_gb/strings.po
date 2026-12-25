@@ -715,3 +715,119 @@ msgstr ""
 msgctxt "#33033"
 msgid "Tags"
 msgstr ""
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr ""
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr ""
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr ""
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr ""
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr ""
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr ""
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr ""
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr ""
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr ""
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr ""
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr ""
+
+msgctxt "#33045"
+msgid "About site"
+msgstr ""
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr ""
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr ""
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr ""
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr ""
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr ""
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr ""
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr ""
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr ""
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr ""
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr ""
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr ""
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr ""
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr ""
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr ""
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr ""
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr ""
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr ""
