@@ -1,4 +1,4 @@
-'''
+"""
     Cumination
     Copyright (C) 2022 Team Cumination
 
@@ -14,9 +14,11 @@
 
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
-'''
+"""
+
 import re
 import json
+
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 from six.moves import urllib_parse
@@ -41,38 +43,43 @@ def List(url):
     except Exception:
         return None
 
-    match = re.finditer(
-        r'<div[^>]+data-thumb-id="([^"]+)"[^>]+data-href="([^"]+)"[^>]+data-slug="([^"]+)"[^>]+data-title="([^"]+)"([\s\S]*?)(?=<div class="group relative flex h-full|\Z)',
-        listhtml,
-        re.IGNORECASE,
-    )
+    starts = [item.start() for item in re.finditer(r'<div[^>]*\bdata-thumb-id="', listhtml, re.IGNORECASE)]
+    if not starts:
+        starts = [item.start() for item in re.finditer(r'<div[^>]*\bdata-href="/post/', listhtml, re.IGNORECASE)]
+    starts.append(len(listhtml))
 
-    for item in match:
-        _, href, slug, title, block = item.groups()
-        video_url = urllib_parse.urljoin(site.url, slug or href)
-        if "/post/" not in video_url:
+    for index in range(len(starts) - 1):
+        block = listhtml[starts[index]:starts[index + 1]]
+
+        linkmatch = re.search(r'data-slug="([^"]+)"', block, re.IGNORECASE) or re.search(r'data-href="([^"]+)"', block, re.IGNORECASE)
+        titlematch = re.search(r'data-title="([^"]+)"', block, re.IGNORECASE)
+        if not linkmatch or not titlematch:
             continue
 
-        title = utils.cleantext(title)
+        video_url = urllib_parse.urljoin(site.url, utils.cleantext(linkmatch.group(1)))
+        if '/post/' not in video_url:
+            continue
+
+        title = utils.cleantext(titlematch.group(1))
         if not title:
             continue
 
-        thumb = _extract_best_image(block, item.group(0))
+        thumb = _extract_best_image(block)
 
-        duration = ""
+        duration = ''
         dur = re.search(r'<span[^>]*>\s*([0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)\s*</span>', block)
         if dur:
             duration = dur.group(1)
 
         contextmenu = []
-        contexturl = (utils.addon_sys + "?mode=allpornstream.Lookupinfo" + "&url=" + urllib_parse.quote_plus(video_url))
+        contexturl = utils.addon_sys + "?mode=allpornstream.Lookupinfo" + "&url=" + urllib_parse.quote_plus(video_url)
         contextmenu.append(('[COLOR deeppink]Lookup info[/COLOR]', 'RunPlugin(' + contexturl + ')'))
 
         site.add_download_link(title, video_url, 'Playvid', thumb, title, contextm=contextmenu, duration=duration)
 
     next_url = _extract_next_page(listhtml, url)
     if not next_url:
-        count = len([m for m in re.finditer(r'data-thumb-id=', listhtml)])
+        count = len(re.findall(r'data-thumb-id="', listhtml, re.IGNORECASE))
         if count >= 50:
             next_url = _manual_next_page_url(url)
 
@@ -82,10 +89,10 @@ def List(url):
     utils.eod()
 
 
-def _extract_best_image(block, full_match):
+def _extract_best_image(block):
     thumb = ""
 
-    srcset_match = re.search(r'<img[^>]+srcSet="([^"]+)"', block, re.IGNORECASE)
+    srcset_match = re.search(r'<img[^>]+srcset="([^"]+)"', block, re.IGNORECASE)
     if srcset_match:
         thumb = _select_best_from_srcset(srcset_match.group(1))
 
@@ -100,10 +107,9 @@ def _extract_best_image(block, full_match):
             thumb = img.group(1)
 
     if not thumb:
-        images = re.search(r'data-images="([^"]+)"', full_match, re.IGNORECASE)
+        images = re.search(r'data-images="([^"]+)"', block, re.IGNORECASE)
         if images:
-            image_text = utils.cleantext(images.group(1))
-            first = re.search(r'https?://[^",\]]+', image_text)
+            first = re.search(r'https?://[^",\]]+', utils.cleantext(images.group(1)))
             if first:
                 thumb = first.group(0)
 
@@ -119,7 +125,7 @@ def _select_best_from_srcset(srcset_value):
     if not srcset_value:
         return ""
 
-    srcset_value = utils.cleantext(srcset_value)
+    srcset_value = utils.cleantext(srcset_value).replace("&amp;", "&")
     best_url = ""
     best_width = -1
     fallback_larger_url = ""
@@ -270,7 +276,7 @@ def _extract_directory_links(page_html, section):
             continue
 
         thumb = ""
-        srcset_match = re.search(r'<img[^>]+srcSet="([^"]+)"', anchor, re.IGNORECASE)
+        srcset_match = re.search(r'<img[^>]+srcset="([^"]+)"', anchor, re.IGNORECASE)
         if srcset_match:
             thumb = _select_best_from_srcset(srcset_match.group(1))
 
@@ -332,7 +338,7 @@ def _proxied_image(src):
     if not src:
         return ""
 
-    src = utils.cleantext(src).strip()
+    src = utils.cleantext(src).replace("&amp;", "&").strip()
 
     if src.startswith("https://apstream.org") or src.startswith("http://apstream.org"):
         if "width=" in src:
@@ -360,7 +366,7 @@ def _proxied_image(src):
 
 
 def _extract_next_page(page_html, current_url):
-    links = re.findall(r'href="([^"]*(?:\?|&)page=(\d+)[^"]*)"', page_html, re.IGNORECASE)
+    links = re.findall(r'href="([^"]*[?&](?:amp;)?page=(\d+)[^"]*)"', page_html, re.IGNORECASE)
     if not links:
         return ""
 
@@ -450,15 +456,15 @@ def Search(url, keyword=None):
 @site.register()
 def Lookupinfo(url):
     try:
-        page_html = utils.getHtml(url, site.url)
+        utils.getHtml(url, site.url)
     except Exception:
         return
 
     lookup_list = [
-        ("Cat", r'href="(/categories/[^"]+)"[^>]*>[\s\S]*?<span[^>]*>([^<]+)</span>', ''),
-        ("Actor", r'href="(/actors/[^"]+)"[^>]*>[\s\S]*?<span[^>]*>([^<]+)</span>', ''),
-        ("Producer", r'href="(/producers/[^"]+)"[^>]*>[\s\S]*?<span[^>]*>([^<]+)</span>', ''),
+        ("Cat", r'<a\b[^>]*href="/(categories/[^"]+)"[^>]*>(?:(?!<a\b)[\s\S])*?<span[^>]*>([^<]+)</span>', ''),
+        ("Actor", r'<a\b[^>]*href="/(actors/[^"]+)"[^>]*>(?:(?!<a\b)[\s\S])*?data-testid="entity-chip-name"[^>]*>([^<]+)</span>', ''),
+        ("Producer", r'<a\b[^>]*href="/(producers/[^"]+)"[^>]*>(?:(?!<a\b)[\s\S])*?data-testid="entity-chip-name"[^>]*>([^<]+)</span>', ''),
     ]
 
-    lookupinfo = utils.LookupInfo('', url, 'allpornstream.List', lookup_list)
+    lookupinfo = utils.LookupInfo(site.url, url, 'allpornstream.List', lookup_list)
     lookupinfo.getinfo()
