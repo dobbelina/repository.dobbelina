@@ -52,6 +52,10 @@ if not os.path.exists(tempDir):
 KODIVER = float(xbmcaddon.Addon('xbmc.addon').getAddonInfo('version')[:4])
 
 
+def i18n(string_id):
+    return addon.getLocalizedString(string_id)
+
+
 def cum_image(filename, custom=False):
     if filename.startswith('http'):
         return filename
@@ -91,7 +95,7 @@ def addImgLink(name, url, mode):
 
 def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noDownload=False, contextm=None, fanart=None, duration='', quality=''):
     contextMenuItems = []
-    favtext = "Remove from" if fav == 'del' else "Add to"  # fav == 'add' or 'del'
+    favtext = i18n(33035) if fav == 'del' else i18n(33034)  # fav == 'add' or 'del'
     dname = desc == name
     u = (sys.argv[0]
          + "?url=" + urllib_parse.quote_plus(url)
@@ -148,7 +152,7 @@ def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noD
         vtag = liz.getVideoInfoTag()
         vtag.setMediaType('movie')
         vtag.setTitle(name)
-        vtag.setGenres(['Porn'])
+        vtag.setGenres([i18n(33036)])
         if duration and addon.getSetting('duration_in_name') != 'true':
             vtag.setDuration(secs)
         if desc:
@@ -200,7 +204,7 @@ def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noD
                                 + "&name=" + urllib_parse.quote_plus(name)
                                 + "&duration=" + urllib_parse.quote_plus(duration)
                                 + "&quality=" + urllib_parse.quote_plus(quality))
-        contextMenuItems.append(('[COLOR hotpink]Move favorite to Top[/COLOR]', 'RunPlugin(' + favorite_move_to_top + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33037), 'RunPlugin(' + favorite_move_to_top + ')'))
         favorite_move_up = (sys.argv[0]
                             + "?url=" + urllib_parse.quote_plus(url)
                             + "&fav=" + 'move_up'
@@ -210,7 +214,7 @@ def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noD
                             + "&name=" + urllib_parse.quote_plus(name)
                             + "&duration=" + urllib_parse.quote_plus(duration)
                             + "&quality=" + urllib_parse.quote_plus(quality))
-        contextMenuItems.append(('[COLOR hotpink]Move favorite Up[/COLOR]', 'RunPlugin(' + favorite_move_up + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33038), 'RunPlugin(' + favorite_move_up + ')'))
         favorite_move_down = (sys.argv[0]
                               + "?url=" + urllib_parse.quote_plus(url)
                               + "&fav=" + 'move_down'
@@ -220,7 +224,7 @@ def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noD
                               + "&name=" + urllib_parse.quote_plus(name)
                               + "&duration=" + urllib_parse.quote_plus(duration)
                               + "&quality=" + urllib_parse.quote_plus(quality))
-        contextMenuItems.append(('[COLOR hotpink]Move favorite Down[/COLOR]', 'RunPlugin(' + favorite_move_down + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33039), 'RunPlugin(' + favorite_move_down + ')'))
         favorite_move_to_bottom = (sys.argv[0]
                                    + "?url=" + urllib_parse.quote_plus(url)
                                    + "&fav=" + 'move_to_bottom'
@@ -230,24 +234,24 @@ def addDownLink(name, url, mode, iconimage, desc='', stream=None, fav='add', noD
                                    + "&name=" + urllib_parse.quote_plus(name)
                                    + "&duration=" + urllib_parse.quote_plus(duration)
                                    + "&quality=" + urllib_parse.quote_plus(quality))
-        contextMenuItems.append(('[COLOR hotpink]Move favorite to Bottom[/COLOR]', 'RunPlugin(' + favorite_move_to_bottom + ')'))
-    contextMenuItems.append(('[COLOR hotpink]' + favtext + ' favorites[/COLOR]', 'RunPlugin(' + favorite + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33040), 'RunPlugin(' + favorite_move_to_bottom + ')'))
+    contextMenuItems.append(('[COLOR hotpink]' + favtext + '[/COLOR]', 'RunPlugin(' + favorite + ')'))
     if not noDownload:
-        contextMenuItems.append(('[COLOR hotpink]Download Video[/COLOR]', 'RunPlugin(' + dwnld + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33041), 'RunPlugin(' + dwnld + ')'))
 
     add_keyword_url = (sys.argv[0]
                        + "?mode=" + str('utils.addKeywordFromContext')
                        + "&name=" + urllib_parse.quote_plus(name))
-    contextMenuItems.append(('[COLOR hotpink]Add to Search Keywords[/COLOR]', 'RunPlugin(' + add_keyword_url + ')'))
+    contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33042), 'RunPlugin(' + add_keyword_url + ')'))
 
     settings_url = (sys.argv[0]
                     + "?mode=" + str('utils.openSettings'))
     contextMenuItems.append(
-        ('[COLOR hotpink]Addon settings[/COLOR]', 'RunPlugin(' + settings_url + ')'))
+        ('[COLOR hotpink]%s[/COLOR]' % i18n(33043), 'RunPlugin(' + settings_url + ')'))
     setview = (sys.argv[0]
                + "?mode=" + str('utils.setview'))
     contextMenuItems.append(
-        ('[COLOR hotpink]Set this view as default[/COLOR]', 'RunPlugin(' + setview + ')'))
+        ('[COLOR hotpink]%s[/COLOR]' % i18n(33044), 'RunPlugin(' + setview + ')'))
     liz.addContextMenuItems(contextMenuItems, replaceItems=False)
     ok = xbmcplugin.addDirectoryItem(handle=addon_handle, url=u, listitem=liz, isFolder=False)
     return ok
@@ -345,7 +349,7 @@ def addDir(name, url, mode, iconimage=None, page=None, channel=None, section=Non
                      + "&about=" + str(about)
                      + "&custom=" + str(custom))
         contextMenuItems.append(
-            ('[COLOR hotpink]About site[/COLOR]', 'RunPlugin(' + about_url + ')'))
+            ('[COLOR hotpink]%s[/COLOR]' % i18n(33045), 'RunPlugin(' + about_url + ')'))
     if len(keyword) >= 1:
         keyw = (sys.argv[0]
                 + "?mode=" + str('utils.delKeyword')
@@ -356,11 +360,11 @@ def addDir(name, url, mode, iconimage=None, page=None, channel=None, section=Non
         keywcopy = (sys.argv[0]
                     + "?mode=" + str('utils.copySearch')
                     + "&keyword=" + urllib_parse.quote_plus(keyword))
-        contextMenuItems.append(('[COLOR hotpink]Remove keyword[/COLOR]', 'RunPlugin(' + keyw + ')'))
-        contextMenuItems.append(('[COLOR hotpink]Edit keyword[/COLOR]', 'RunPlugin(' + keywedit + ')'))
-        contextMenuItems.append(('[COLOR hotpink]Copy keyword[/COLOR]', 'RunPlugin(' + keywcopy + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33046), 'RunPlugin(' + keyw + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33047), 'RunPlugin(' + keywedit + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33048), 'RunPlugin(' + keywcopy + ')'))
     if list_avail:
-        list_item_name = 'Add item to ...'
+        list_item_name = i18n(33049)
         list_url = (sys.argv[0]
                     + "?url=" + urllib_parse.quote_plus(url)
                     + "&favmode=" + str(mode)
@@ -372,51 +376,51 @@ def addDir(name, url, mode, iconimage=None, page=None, channel=None, section=Non
         move_listitem_url = (sys.argv[0]
                              + "?mode=" + str('favorites.move_listitem')
                              + "&listitem_id=" + str(listitem_id))
-        contextMenuItems.append(('[COLOR hotpink]Move item to ...[/COLOR]', 'RunPlugin(' + move_listitem_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33050), 'RunPlugin(' + move_listitem_url + ')'))
         listitem_url = (sys.argv[0]
                         + "?mode=" + str('favorites.remove_listitem')
                         + "&listitem_id=" + str(listitem_id))
-        contextMenuItems.append(('[COLOR hotpink]Remove from list[/COLOR]', 'RunPlugin(' + listitem_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33051), 'RunPlugin(' + listitem_url + ')'))
         moveupitem_url = (sys.argv[0]
                           + "?mode=" + str('favorites.moveup_listitem')
                           + "&listitem_id=" + str(listitem_id))
-        contextMenuItems.append(('[COLOR hotpink]Move item Up[/COLOR]', 'RunPlugin(' + moveupitem_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33052), 'RunPlugin(' + moveupitem_url + ')'))
         movedownitem_url = (sys.argv[0]
                             + "?mode=" + str('favorites.movedown_listitem')
                             + "&listitem_id=" + str(listitem_id))
-        contextMenuItems.append(('[COLOR hotpink]Move item Down[/COLOR]', 'RunPlugin(' + movedownitem_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33053), 'RunPlugin(' + movedownitem_url + ')'))
 
     if custom_list:
         editlist_url = (sys.argv[0]
                         + "?mode=" + str('favorites.edit_list')
                         + "&rowid=" + str(url))
-        contextMenuItems.append(('[COLOR hotpink]Edit name[/COLOR]', 'RunPlugin(' + editlist_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33054), 'RunPlugin(' + editlist_url + ')'))
         dellist_url = (sys.argv[0]
                        + "?mode=" + str('favorites.remove_list')
                        + "&rowid=" + str(url))
-        contextMenuItems.append(('[COLOR hotpink]Remove list[/COLOR]', 'RunPlugin(' + dellist_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33055), 'RunPlugin(' + dellist_url + ')'))
         moveuplist_url = (sys.argv[0]
                           + "?mode=" + str('favorites.moveup_list')
                           + "&rowid=" + str(url))
-        contextMenuItems.append(('[COLOR hotpink]Move list Up[/COLOR]', 'RunPlugin(' + moveuplist_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33056), 'RunPlugin(' + moveuplist_url + ')'))
         movedownlist_url = (sys.argv[0]
                             + "?mode=" + str('favorites.movedown_list')
                             + "&rowid=" + str(url))
-        contextMenuItems.append(('[COLOR hotpink]Move list Down[/COLOR]', 'RunPlugin(' + movedownlist_url + ')'))
+        contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33057), 'RunPlugin(' + movedownlist_url + ')'))
 
     add_keyword_url = (sys.argv[0]
                        + "?mode=" + str('utils.addKeywordFromContext')
                        + "&name=" + urllib_parse.quote_plus(name))
-    contextMenuItems.append(('[COLOR hotpink]Add to Search Keywords[/COLOR]', 'RunPlugin(' + add_keyword_url + ')'))
+    contextMenuItems.append(('[COLOR hotpink]%s[/COLOR]' % i18n(33042), 'RunPlugin(' + add_keyword_url + ')'))
 
     settings_url = (sys.argv[0]
                     + "?mode=" + str('utils.openSettings'))
     contextMenuItems.append(
-        ('[COLOR hotpink]Addon settings[/COLOR]', 'RunPlugin(' + settings_url + ')'))
+        ('[COLOR hotpink]%s[/COLOR]' % i18n(33043), 'RunPlugin(' + settings_url + ')'))
     setview = (sys.argv[0]
                + "?mode=" + str('utils.setview'))
     contextMenuItems.append(
-        ('[COLOR hotpink]Set this view as default[/COLOR]', 'RunPlugin(' + setview + ')'))
+        ('[COLOR hotpink]%s[/COLOR]' % i18n(33044), 'RunPlugin(' + setview + ')'))
     liz.addContextMenuItems(contextMenuItems, replaceItems=False)
     ok = xbmcplugin.addDirectoryItem(handle=addon_handle, url=u, listitem=liz, isFolder=Folder)
     return ok
@@ -424,13 +428,13 @@ def addDir(name, url, mode, iconimage=None, page=None, channel=None, section=Non
 
 def searchDir(url, mode, page=None, alphabet=None):
     if not alphabet:
-        addDir('[COLOR hotpink]One time search[/COLOR]', url, 'utils.oneSearch', cum_image('cum-search.png'), page=page, channel=mode, Folder=False)
-        addDir('[COLOR hotpink]Add Keyword[/COLOR]', url, 'utils.newSearch', cum_image('cum-search.png'), '', mode, Folder=False)
-        addDir('[COLOR hotpink]Alphabetical[/COLOR]', url, 'utils.alphabeticalSearch', cum_image('cum-search.png'), '', mode)
+        addDir('[COLOR hotpink]%s[/COLOR]' % i18n(33058), url, 'utils.oneSearch', cum_image('cum-search.png'), page=page, channel=mode, Folder=False)
+        addDir('[COLOR hotpink]%s[/COLOR]' % i18n(33059), url, 'utils.newSearch', cum_image('cum-search.png'), '', mode, Folder=False)
+        addDir('[COLOR hotpink]%s[/COLOR]' % i18n(33060), url, 'utils.alphabeticalSearch', cum_image('cum-search.png'), '', mode)
         if addon.getSetting('keywords_sorted') == 'true':
-            addDir('[COLOR hotpink]Unsorted Keywords[/COLOR]', url, 'utils.setUnsorted', cum_image('cum-search.png'), '', mode, Folder=False)
+            addDir('[COLOR hotpink]%s[/COLOR]' % i18n(33061), url, 'utils.setUnsorted', cum_image('cum-search.png'), '', mode, Folder=False)
         else:
-            addDir('[COLOR hotpink]Sorted Keywords[/COLOR]', url, 'utils.setSorted', cum_image('cum-search.png'), '', mode, Folder=False)
+            addDir('[COLOR hotpink]%s[/COLOR]' % i18n(33062), url, 'utils.setSorted', cum_image('cum-search.png'), '', mode, Folder=False)
     conn = sqlite3.connect(favoritesdb)
     c = conn.cursor()
 
