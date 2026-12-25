@@ -17,21 +17,49 @@
 '''
 
 import re
+import xbmcgui
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
 site = AdultSite('taboodude', '[COLOR hotpink]Taboodude[/COLOR]', 'https://taboodude.com/', 'taboodude.png', 'taboodude', extract_meta=False)
+sort_by = [('Newest', '{0}'.format(site.url)),
+           ('', ''),
+           ('Most Viewed', '{0}?sort_by=most-viewed'.format(site.url)),
+           ('Longest', '{0}?sort_by=longest'.format(site.url))
+           ]
+
+
+def get_sort_index():
+    try:
+        index = int(utils.addon.getSetting('sortwxf') or '0')
+    except ValueError:
+        index = 0
+
+    if 0 <= index < len(sort_by) and all(sort_by[index]):
+        return index
+
+    return next((i for i, (label, url) in enumerate(sort_by) if label and url), 0)
 
 
 @site.register(default_mode=True)
 def Main():
     site.show_about()
+    index = get_sort_index()
+    label, url_template = sort_by[index]
 
-    site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + '?0', 'Categories', site.img_models)
-    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + '?1', 'Categories', site.img_cat)
-    site.add_dir('[COLOR hotpink]Tags[/COLOR]', site.url + '?2', 'Categories', site.img_cat)
+    site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models', 'Categories', site.img_models)
+    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories', 'Categories', site.img_cat)
+    # site.add_dir('[COLOR hotpink]Tags[/COLOR]', site.url + '?2', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search?q={}&page=1', 'Search', site.img_search)
-    List(site.url + '?page=1')
+    site.add_dir(
+        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
+        url_template,
+        '{}.Sort'.format(site.name),
+        site.img_filters,
+        Folder=False
+    )
+    List(url_template.format(site.url))    
+    # List(site.url)      # + '?page=1')
 
 
 @site.register()
@@ -41,7 +69,7 @@ def List(url):
         keyword = re.search(r'q=(.+?)&', url, re.I)[1].replace('+', ' ')
         utils.notify(keyword, 'Nothing found')
         return
-    delimiter = 'class="item  "'
+    delimiter = 'class="video-card"'
     re_videopage = 'href="([^"]+)"'
     re_name = 'title(?:="|>)([^"<]+?)(?:"|<)'
     re_img = 'src="([^"]+)"'
@@ -62,16 +90,17 @@ def List(url):
 
 @site.register()
 def Categories(url):
-    html = utils.getHtml(site.url)
-    i = int(url.split('?')[1])
-
-    container = re.compile('<div class="footer-models-grid"(.+?)<div', re.DOTALL | re.IGNORECASE).findall(html)
-    if not container:
-        return
-    delimiter = '<li>'
-    re_name = 'href=".+?">([^>]+)<'
-    re_videopage = 'href="([^"]+)"'
-    utils.videos_list(site, '{}.List'.format(site.name), container[i], delimiter, re_videopage, re_name, Folder=True)
+    html = utils.getHtml(url)
+    delimiter = r'class="record-card"'
+    re_name = r'\stitle="([^"]+)">'
+    re_videopage = r'href="([^"]+)"'
+    re_img = r'src="([^"]+)"'
+    utils.videos_list(site, '{}.List'.format(site.name), html, delimiter, re_videopage, re_name, re_img, Folder=True)
+    container = re.compile(r'class="pagination(.+?)</div', re.DOTALL | re.IGNORECASE).findall(html)
+    if container:
+        re_npurl = r'page-current.+?href="([^"]+)"'
+        re_npnr = r'page-current.+?href=".+?page=(\d+)"'
+        utils.next_page(site, '{}.Categories'.format(site.name), container[0], re_npurl, re_npnr)
     utils.eod()
 
 
@@ -88,3 +117,29 @@ def Search(url, keyword=None):
 def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.play_from_site_link(url)
+
+
+@site.register()
+def Sort(url):
+    available = [(i, label) for i, (label, url) in enumerate(sort_by) if label and url]
+
+    if not available:
+        return
+
+    indices, labels = zip(*available)
+    current = get_sort_index()
+
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        list(labels),
+        preselect=indices.index(current) if current in indices else 0
+    )
+
+    if selection < 0:
+        return
+
+    selected_index = indices[selection]
+
+    if selected_index != current:
+        utils.addon.setSetting('sortwxf', str(selected_index))
+        utils.refresh()
