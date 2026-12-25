@@ -715,3 +715,120 @@ msgstr "De tags uit de catalogus konden niet worden geladen"
 msgctxt "#33033"
 msgid "Tags"
 msgstr "Tags"
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr "Aan favorieten toevoegen"
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr "Uit favorieten verwijderen"
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr "Porno"
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr "Favoriet naar boven verplaatsen"
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr "Favoriet omhoog verplaatsen"
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr "Favoriet omlaag verplaatsen"
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr "Favoriet naar beneden verplaatsen"
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr "Video downloaden"
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr "Aan zoekwoorden toevoegen"
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr "Add-oninstellingen"
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr "Deze weergave als standaard instellen"
+
+msgctxt "#33045"
+msgid "About site"
+msgstr "Over de site"
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr "Zoekwoord verwijderen"
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr "Zoekwoord bewerken"
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr "Zoekwoord kopiëren"
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr "Item toevoegen aan ..."
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr "Item verplaatsen naar ..."
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr "Uit de lijst verwijderen"
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr "Item omhoog verplaatsen"
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr "Item omlaag verplaatsen"
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr "Naam bewerken"
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr "Lijst verwijderen"
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr "Lijst omhoog verplaatsen"
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr "Lijst omlaag verplaatsen"
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr "Eenmalig zoeken"
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr "Zoekwoord toevoegen"
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr "Alfabetisch"
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr "Ongesorteerde zoekwoorden"
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr "Gesorteerde zoekwoorden"
+

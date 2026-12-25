@@ -715,3 +715,119 @@ msgstr "Kunde inte läsa in katalogens taggar"
 msgctxt "#33033"
 msgid "Tags"
 msgstr "Taggar"
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr "Lägg till i favoriter"
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr "Ta bort från favoriter"
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr "Pornografi"
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr "Flytta favorit överst"
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr "Flytta favorit uppåt"
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr "Flytta favorit nedåt"
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr "Flytta favorit längst ner"
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr "Ladda ner video"
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr "Lägg till i sökord"
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr "Tilläggsinställningar"
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr "Ange den här vyn som standard"
+
+msgctxt "#33045"
+msgid "About site"
+msgstr "Om webbplatsen"
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr "Ta bort sökord"
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr "Redigera sökord"
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr "Kopiera sökord"
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr "Lägg till objekt i ..."
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr "Flytta objekt till ..."
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr "Ta bort från listan"
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr "Flytta objekt uppåt"
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr "Flytta objekt nedåt"
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr "Redigera namn"
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr "Ta bort lista"
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr "Flytta lista uppåt"
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr "Flytta lista nedåt"
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr "Engångssökning"
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr "Lägg till sökord"
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr "Alfabetisk"
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr "Osorterade sökord"
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr "Sorterade sökord"
