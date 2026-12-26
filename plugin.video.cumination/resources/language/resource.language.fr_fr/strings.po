@@ -715,3 +715,120 @@ msgstr "Impossible de charger les étiquettes du catalogue"
 msgctxt "#33033"
 msgid "Tags"
 msgstr "Étiquettes"
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr "Ajouter aux favoris"
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr "Retirer des favoris"
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr "Pornographie"
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr "Placer le favori en tête"
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr "Remonter le favori"
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr "Descendre le favori"
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr "Placer le favori en fin de liste"
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr "Télécharger la vidéo"
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr "Ajouter aux mots-clés de recherche"
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr "Paramètres du module complémentaire"
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr "Définir cette vue par défaut"
+
+msgctxt "#33045"
+msgid "About site"
+msgstr "À propos du site"
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr "Supprimer le mot-clé"
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr "Modifier le mot-clé"
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr "Copier le mot-clé"
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr "Ajouter l’élément à…"
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr "Déplacer l’élément vers…"
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr "Retirer de la liste"
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr "Remonter l’élément"
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr "Descendre l’élément"
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr "Modifier le nom"
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr "Supprimer la liste"
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr "Remonter la liste"
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr "Descendre la liste"
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr "Recherche ponctuelle"
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr "Ajouter un mot-clé"
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr "Alphabétique"
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr "Mots-clés non triés"
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr "Mots-clés triés"
+

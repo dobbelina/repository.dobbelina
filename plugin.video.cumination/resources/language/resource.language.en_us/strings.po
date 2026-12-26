@@ -13,144 +13,144 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: en_GB\n"
+"Language: en_US\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgctxt "#30001"
 msgid "Preferred maximum video quality"
-msgstr ""
+msgstr "Preferred maximum video quality"
 
 msgctxt "#30002"
 msgid "Don't ask for videohost"
-msgstr ""
+msgstr "Don't ask for videohost"
 
 msgctxt "#30003"
 msgid "Auto-refresh Webcam images"
-msgstr ""
+msgstr "Auto-refresh webcam images"
 
 msgctxt "#30004"
 msgid "Play all parts (no download)"
-msgstr ""
+msgstr "Play all parts (no download)"
 
 msgctxt "#30005"
 msgid "Use video thumbnail for poster/fanart"
-msgstr ""
+msgstr "Use video thumbnail for poster/fan art"
 
 msgctxt "#30006"
 msgid "Enabled"
-msgstr ""
+msgstr "Enabled"
 
 msgctxt "#30007"
 msgid "Disabled"
-msgstr ""
+msgstr "Disabled"
 
 msgctxt "#30008"
 msgid "Enable custom view types"
-msgstr ""
+msgstr "Enable custom view types"
 
 msgctxt "#30009"
 msgid "Quality added to the video name"
-msgstr ""
+msgstr "Add quality to the video name"
 
 msgctxt "#30010"
 msgid "Duration added to the video name"
-msgstr ""
+msgstr "Add duration to the video name"
 
 msgctxt "#30011"
 msgid "Select Sort method for Scenes"
-msgstr ""
+msgstr "Select the sort method for scenes"
 
 msgctxt "#30012"
 msgid "Latest"
-msgstr ""
+msgstr "Latest"
 
 msgctxt "#30013"
 msgid "Top rated"
-msgstr ""
+msgstr "Top rated"
 
 msgctxt "#30014"
 msgid "Most viewed"
-msgstr ""
+msgstr "Most viewed"
 
 msgctxt "#30015"
 msgid "Longest"
-msgstr ""
+msgstr "Longest"
 
 msgctxt "#30016"
 msgid "Play m3u8 streams with Inputstream Adaptive"
-msgstr ""
+msgstr "Play m3u8 streams with InputStream Adaptive"
 
 msgctxt "#30017"
 msgid "Toggle Kodi Debug Log on or off"
-msgstr ""
+msgstr "Turn the Kodi debug log on or off"
 
 msgctxt "#30021"
 msgid "Select Sort method for Movies"
-msgstr ""
+msgstr "Select the sort method for movies"
 
 msgctxt "#30022"
 msgid "Date"
-msgstr ""
+msgstr "Date"
 
 msgctxt "#30023"
 msgid "Title"
-msgstr ""
+msgstr "Title"
 
 msgctxt "#30024"
 msgid "Views"
-msgstr ""
+msgstr "Views"
 
 msgctxt "#30025"
 msgid "Likes"
-msgstr ""
+msgstr "Likes"
 
 msgctxt "#30026"
 msgid "Enable universal resolvers"
-msgstr ""
+msgstr "Enable universal resolvers"
 
 msgctxt "#30027"
 msgid "Open ResolveURL settings"
-msgstr ""
+msgstr "Open ResolveURL settings"
 
 msgctxt "#30028"
 msgid "Set/Change/Remove startup pin"
-msgstr ""
+msgstr "Set, change, or remove the startup PIN"
 
 msgctxt "#30029"
 msgid "Cache Web Requests"
-msgstr ""
+msgstr "Cache web requests"
 
 msgctxt "#30030"
 msgid "Time to cache in hours"
-msgstr ""
+msgstr "Cache duration (hours)"
 
 msgctxt "#30031"
 msgid "Cookies"
-msgstr ""
+msgstr "Cookies"
 
 msgctxt "#30032"
 msgid "Delete all cookies"
-msgstr ""
+msgstr "Delete all cookies"
 
 msgctxt "#30051"
 msgid "General"
-msgstr ""
+msgstr "General"
 
 msgctxt "#30052"
 msgid "Download Folder"
-msgstr ""
+msgstr "Download folder"
 
 msgctxt "#30053"
 msgid "Hosts and resolvers"
-msgstr ""
+msgstr "Hosts and resolvers"
 
 msgctxt "#30054"
 msgid "Cam Sites"
-msgstr ""
+msgstr "Cam sites"
 
 msgctxt "#30055"
 msgid "Preferred Playback mode"
-msgstr ""
+msgstr "Preferred playback mode"
 
 msgctxt "#30059"
 msgid "Favourites and keywords"
@@ -162,67 +162,67 @@ msgstr "Favorites"
 
 msgctxt "#30061"
 msgid "Search keywords"
-msgstr ""
+msgstr "Search keywords"
 
 msgctxt "#30062"
 msgid "Custom sites"
-msgstr ""
+msgstr "Custom sites"
 
 msgctxt "#30063"
 msgid "Enable or disable installed custom sites"
-msgstr ""
+msgstr "Enable or disable installed custom sites"
 
 msgctxt "#30064"
 msgid "Add or remove custom sites"
-msgstr ""
+msgstr "Add or remove custom sites"
 
 msgctxt "#30065"
 msgid "Cache"
-msgstr ""
+msgstr "Cache"
 
 msgctxt "#30100"
 msgid "Select Playback mode"
-msgstr ""
+msgstr "Select playback mode"
 
 msgctxt "#30101"
 msgid "HLS"
-msgstr ""
+msgstr "HLS"
 
 msgctxt "#30102"
 msgid "F4mProxy"
-msgstr ""
+msgstr "F4mProxy"
 
 msgctxt "#30103"
 msgid "RTMP"
-msgstr ""
+msgstr "RTMP"
 
 msgctxt "#30110"
 msgid "Preferred sections"
-msgstr ""
+msgstr "Preferred sections"
 
 msgctxt "#30111"
 msgid "Female"
-msgstr ""
+msgstr "Female"
 
 msgctxt "#30112"
 msgid "Male"
-msgstr ""
+msgstr "Male"
 
 msgctxt "#30113"
 msgid "Couple"
-msgstr ""
+msgstr "Couple"
 
 msgctxt "#30114"
 msgid "Trans"
-msgstr ""
+msgstr "Trans"
 
 msgctxt "#30200"
 msgid "Compress backup files"
-msgstr ""
+msgstr "Compress backup files"
 
 msgctxt "#30201"
 msgid "Backup favourites"
-msgstr "Backup favorites"
+msgstr "Back up favorites"
 
 msgctxt "#30202"
 msgid "Restore favourites"
@@ -234,19 +234,19 @@ msgstr "Clear favorites"
 
 msgctxt "#30211"
 msgid "Backup keywords"
-msgstr ""
+msgstr "Back up keywords"
 
 msgctxt "#30212"
 msgid "Restore keywords"
-msgstr ""
+msgstr "Restore keywords"
 
 msgctxt "#30213"
 msgid "Clear keywords"
-msgstr ""
+msgstr "Clear keywords"
 
 msgctxt "#30214"
 msgid "Use Custom folder for Favourites"
-msgstr "Use Custom folder for Favorites"
+msgstr "Use a custom folder for Favorites"
 
 msgctxt "#30215"
 msgid "Favourites location"
@@ -254,223 +254,223 @@ msgstr "Favorites location"
 
 msgctxt "#30301"
 msgid "Enable custom sites"
-msgstr ""
+msgstr "Enable custom sites"
 
 msgctxt "#30302"
 msgid "Install custom site"
-msgstr ""
+msgstr "Install custom site"
 
 msgctxt "#30303"
 msgid "Uninstall custom site"
-msgstr ""
+msgstr "Uninstall custom site"
 
 msgctxt "#30304"
 msgid "Enable custom site"
-msgstr ""
+msgstr "Enable custom site"
 
 msgctxt "#30305"
 msgid "Disable custom site"
-msgstr ""
+msgstr "Disable custom site"
 
 msgctxt "#30306"
 msgid "List installed custom sites"
-msgstr ""
+msgstr "List installed custom sites"
 
 msgctxt "#30307"
 msgid "Enable all custom sites"
-msgstr ""
+msgstr "Enable all custom sites"
 
 msgctxt "#30308"
 msgid "Disable all custom sites"
-msgstr ""
+msgstr "Disable all custom sites"
 
 msgctxt "#30309"
 msgid "Install all custom sites from folder"
-msgstr ""
+msgstr "Install all custom sites from folder"
 
 msgctxt "#30401"
 msgid "4K"
-msgstr ""
+msgstr "4K"
 
 msgctxt "#30402"
 msgid "FHD"
-msgstr ""
+msgstr "FHD"
 
 msgctxt "#30403"
 msgid "HD"
-msgstr ""
+msgstr "HD"
 
 msgctxt "#30404"
 msgid "SD"
-msgstr ""
+msgstr "SD"
 
 msgctxt "#30405"
 msgid "Ask"
-msgstr ""
+msgstr "Ask"
 
 msgctxt "#30406"
 msgid "Choose an option"
-msgstr ""
+msgstr "Choose an option"
 
 msgctxt "#30407"
 msgid "Set/Change PIN"
-msgstr ""
+msgstr "Set/Change PIN"
 
 msgctxt "#30408"
 msgid "Remove PIN"
-msgstr ""
+msgstr "Remove PIN"
 
 msgctxt "#30409"
 msgid "Enter your PIN Code"
-msgstr ""
+msgstr "Enter your PIN"
 
 msgctxt "#30410"
 msgid "PIN Code incorrect"
-msgstr ""
+msgstr "Incorrect PIN"
 
 msgctxt "#30411"
 msgid "The PIN Code is incorrect"
-msgstr ""
+msgstr "The PIN is incorrect"
 
 msgctxt "#30412"
 msgid "Retry"
-msgstr ""
+msgstr "Retry"
 
 msgctxt "#30413"
 msgid "Default viewtype set"
-msgstr ""
+msgstr "Default view type set"
 
 msgctxt "#30414"
 msgid "Default set as:"
-msgstr ""
+msgstr "Default set to:"
 
 msgctxt "#30415"
 msgid "Oh oh"
-msgstr ""
+msgstr "Uh-oh"
 
 msgctxt "#30416"
 msgid "It looks like this website is too slow."
-msgstr ""
+msgstr "It looks like this website is taking too long to load."
 
 msgctxt "#30417"
 msgid "It looks like the page does not exist."
-msgstr ""
+msgstr "It looks like this page doesn’t exist."
 
 msgctxt "#30418"
 msgid "It looks like this website is down."
-msgstr ""
+msgstr "It looks like this website is unavailable."
 
 msgctxt "#30419"
 msgid "Python version to old - update to Krypton or FTMC"
-msgstr ""
+msgstr "Python version is too old — update to Krypton or FTMC"
 
 msgctxt "#30420"
 msgid "Keywords empty"
-msgstr ""
+msgstr "No keywords"
 
 msgctxt "#30421"
 msgid "No keywords to back up"
-msgstr ""
+msgstr "No keywords to back up"
 
 msgctxt "#30422"
 msgid "Error: invalid path"
-msgstr ""
+msgstr "Error: Invalid path"
 
 msgctxt "#30423"
 msgid "Do you have permission to write to the selected folder?"
-msgstr ""
+msgstr "Do you have permission to write to the selected folder?"
 
 msgctxt "#30424"
 msgid "Backup complete"
-msgstr ""
+msgstr "Backup complete"
 
 msgctxt "#30425"
 msgid "Backup file:"
-msgstr ""
+msgstr "Backup file:"
 
 msgctxt "#30426"
 msgid "Error"
-msgstr ""
+msgstr "Error"
 
 msgctxt "#30427"
 msgid "Invalid backup file"
-msgstr ""
+msgstr "Invalid backup file"
 
 msgctxt "#30428"
 msgid "Empty backup"
-msgstr ""
+msgstr "Backup file is empty"
 
 msgctxt "#30429"
 msgid "Could not find a supported link"
-msgstr ""
+msgstr "Could not find a supported link"
 
 msgctxt "#30430"
 msgid "Resolve failed"
-msgstr ""
+msgstr "Failed to resolve"
 
 msgctxt "#30431"
 msgid "link could not be resolved"
-msgstr ""
+msgstr "Link could not be resolved"
 
 msgctxt "#30432"
 msgid "The Cookie file is locked, please restart Kodi"
-msgstr ""
+msgstr "The cookie file is locked. Please restart Kodi."
 
 msgctxt "#30433"
 msgid "Download failed"
-msgstr ""
+msgstr "Download failed"
 
 msgctxt "#30434"
 msgid "No response from server"
-msgstr ""
+msgstr "No response from server"
 
 msgctxt "#30435"
 msgid "Unknown filesize"
-msgstr ""
+msgstr "Unknown file size"
 
 msgctxt "#30436"
 msgid "Unable to download"
-msgstr ""
+msgstr "Unable to download"
 
 msgctxt "#30437"
 msgid "Download File Size"
-msgstr ""
+msgstr "Download file size"
 
 msgctxt "#30438"
 msgid "Download Path"
-msgstr ""
+msgstr "Download path"
 
 msgctxt "#30439"
 msgid "Cumination Download"
-msgstr ""
+msgstr "Cumination Download"
 
 msgctxt "#30440"
 msgid "Stopped Downloading"
-msgstr ""
+msgstr "Download stopped"
 
 msgctxt "#30441"
 msgid "Searching for..."
-msgstr ""
+msgstr "Searching for..."
 
 msgctxt "#30442"
 msgid "Warning"
-msgstr ""
+msgstr "Warning"
 
 msgctxt "#30443"
 msgid "This will clear all the keywords"
-msgstr ""
+msgstr "This will clear all keywords"
 
 msgctxt "#30444"
 msgid "Continue"
-msgstr ""
+msgstr "Continue"
 
 msgctxt "#30445"
 msgid "Select directory to place backup"
-msgstr ""
+msgstr "Select a directory for the backup"
 
 msgctxt "#30446"
 msgid "Backing up"
-msgstr ""
+msgstr "Backing up"
 
 msgctxt "#30447"
 msgid "Initialising"
@@ -478,123 +478,123 @@ msgstr "Initializing"
 
 msgctxt "#30448"
 msgid "Reading database"
-msgstr ""
+msgstr "Reading database"
 
 msgctxt "#30449"
 msgid "Writing backup file"
-msgstr ""
+msgstr "Writing backup file"
 
 msgctxt "#30450"
 msgid "Select backup file"
-msgstr ""
+msgstr "Select a backup file"
 
 msgctxt "#30451"
 msgid "Restore complete"
-msgstr ""
+msgstr "Restore complete"
 
 msgctxt "#30452"
 msgid "Restore skips items that are already present in keywords to avoid duplicates"
-msgstr ""
+msgstr "Restore skips items already in your keywords to avoid duplicates"
 
 msgctxt "#30453"
 msgid "Added"
-msgstr ""
+msgstr "Added"
 
 msgctxt "#30454"
 msgid "Skipped"
-msgstr ""
+msgstr "Skipped"
 
 msgctxt "#30455"
 msgid "Select quality"
-msgstr ""
+msgstr "Select quality"
 
 msgctxt "#30456"
 msgid "Playing video"
-msgstr ""
+msgstr "Playing video"
 
 msgctxt "#30457"
 msgid "Searching for videofile"
-msgstr ""
+msgstr "Searching for video file"
 
 msgctxt "#30458"
 msgid "Loading video page"
-msgstr ""
+msgstr "Loading video page"
 
 msgctxt "#30459"
 msgid "Searching for supported hosts"
-msgstr ""
+msgstr "Searching for supported hosts"
 
 msgctxt "#30460"
 msgid "Playing from direct link"
-msgstr ""
+msgstr "Playing from direct link"
 
 msgctxt "#30461"
 msgid "No regular expression specified"
-msgstr ""
+msgstr "No regular expression specified"
 
 msgctxt "#30462"
 msgid "Passing link to ResolveURL"
-msgstr ""
+msgstr "Passing link to ResolveURL"
 
 msgctxt "#30463"
 msgid "Playing from"
-msgstr ""
+msgstr "Playing from"
 
 msgctxt "#30464"
 msgid "Found subsites"
-msgstr ""
+msgstr "Subsites found"
 
 msgctxt "#30465"
 msgid "Loading StreamDefence sites"
-msgstr ""
+msgstr "Loading StreamDefence sites"
 
 msgctxt "#30466"
 msgid "Loading FileCrypt sites"
-msgstr ""
+msgstr "Loading FileCrypt sites"
 
 msgctxt "#30467"
 msgid "Loading ShortIX sites"
-msgstr ""
+msgstr "Loading ShortIX sites"
 
 msgctxt "#30468"
 msgid "Exit"
-msgstr ""
+msgstr "Exit"
 
 msgctxt "#30469"
 msgid "Enter"
-msgstr ""
+msgstr "Enter"
 
 msgctxt "#30470"
 msgid "About"
-msgstr ""
+msgstr "About"
 
 msgctxt "#30471"
 msgid "Loading Keeplinks sites"
-msgstr ""
+msgstr "Loading Keeplinks sites"
 
 msgctxt "#30500"
 msgid "Set content type"
-msgstr ""
+msgstr "Set content type"
 
 msgctxt "#30501"
 msgid "movies"
-msgstr ""
+msgstr "movies"
 
 msgctxt "#30502"
 msgid "videos"
-msgstr ""
+msgstr "videos"
 
 msgctxt "#33001"
 msgid "Error loading custom site"
-msgstr ""
+msgstr "Error loading custom site"
 
 msgctxt "#33002"
 msgid "Custom site disabled"
-msgstr ""
+msgstr "Custom site disabled"
 
 msgctxt "#33003"
 msgid "Sites"
-msgstr ""
+msgstr "Sites"
 
 msgctxt "#33004"
 msgid "Favourite videos"
@@ -602,99 +602,99 @@ msgstr "Favorite videos"
 
 msgctxt "#33005"
 msgid "Download folder"
-msgstr ""
+msgstr "Download folder"
 
 msgctxt "#33006"
 msgid "Create custom list"
-msgstr ""
+msgstr "Create custom list"
 
 msgctxt "#33007"
 msgid "WARNING:"
-msgstr ""
+msgstr "WARNING:"
 
 msgctxt "#33008"
 msgid "This addon contains adult material.[CR]You may enter only if you are at least 18 years of age."
-msgstr ""
+msgstr "This add-on contains adult material.[CR]You may enter only if you are at least 18 years of age."
 
 msgctxt "#33009"
 msgid "Custom site disabled due to errors."
-msgstr ""
+msgstr "Custom site disabled due to errors."
 
 msgctxt "#33010"
 msgid "Listing custom site"
-msgstr ""
+msgstr "Listing custom site"
 
 msgctxt "#33011"
 msgid "Clear local cache"
-msgstr ""
+msgstr "Clear local cache"
 
 msgctxt "#33012"
 msgid "Cached Data has been cleared"
-msgstr ""
+msgstr "Cached data has been cleared"
 
 msgctxt "#33013"
 msgid "All cookies have been cleared"
-msgstr ""
+msgstr "All cookies have been cleared"
 
 msgctxt "#33014"
 msgid "The keyword already exists!"
-msgstr ""
+msgstr "The keyword already exists!"
 
 msgctxt "#33015"
 msgid "Advanced"
-msgstr ""
+msgstr "Advanced"
 
 msgctxt "#33016"
 msgid "Advanced settings, use at your own risk"
-msgstr ""
+msgstr "Advanced settings; use at your own risk"
 
 msgctxt "#33017"
 msgid "Filter out keywords from the video listings (separator ;)"
-msgstr ""
+msgstr "Filter out keywords from video listings (separator: ;)"
 
 msgctxt "#33018"
 msgid "Filter out hosters for videos (separator ;)"
-msgstr ""
+msgstr "Filter out video hosters (separator: ;)"
 
 msgctxt "#33019"
 msgid "Debug Log Options"
-msgstr ""
+msgstr "Debug log options"
 
 msgctxt "#33020"
 msgid "Start Kodi Logfile Uploader"
-msgstr ""
+msgstr "Start Kodi logfile uploader"
 
 msgctxt "#33021"
 msgid "Enable Enhanced Debug Log"
-msgstr ""
+msgstr "Enable enhanced debug log"
 
 msgctxt "#33022"
 msgid "Enable Flaresolverr"
-msgstr ""
+msgstr "Enable Flaresolverr"
 
 msgctxt "#33023"
 msgid "Address where Flaresolverr is running"
-msgstr ""
+msgstr "Address where Flaresolverr is running"
 
 msgctxt "#33024"
 msgid "Flaresolverr"
-msgstr ""
+msgstr "Flaresolverr"
 
 msgctxt "#33025"
 msgid "Chaturbate Authentication Cookie"
-msgstr ""
+msgstr "Chaturbate authentication cookie"
 
 msgctxt "#33026"
 msgid "sessionid"
-msgstr ""
+msgstr "sessionid"
 
 msgctxt "#33027"
 msgid "Page Item Limit (0=no pagination)"
-msgstr ""
+msgstr "Page item limit (0 = no pagination)"
 
 msgctxt "#33028"
 msgid "Hanime login: Tab presses to Turnstile (0 = default: 3)"
-msgstr "Hanime login: Tab presses to Turnstile (0 = default: 3)"
+msgstr "Hanime login: number of Tab presses to reach Turnstile (0 = default: 3)"
 
 msgctxt "#33029"
 msgid "Released"
@@ -706,12 +706,128 @@ msgstr "Select one or more tags"
 
 msgctxt "#33031"
 msgid "No tags found in the catalogue"
-msgstr "No tags found in the catalog"
+msgstr "No tags found in the catalogue"
 
 msgctxt "#33032"
 msgid "Could not load catalogue tags"
-msgstr "Could not load catalog tags"
+msgstr "Could not load catalogue tags"
 
 msgctxt "#33033"
 msgid "Tags"
 msgstr "Tags"
+
+msgctxt "#33034"
+msgid "Add to favourites"
+msgstr "Add to favorites"
+
+msgctxt "#33035"
+msgid "Remove from favourites"
+msgstr "Remove from favorites"
+
+msgctxt "#33036"
+msgid "Porn"
+msgstr "Porn"
+
+msgctxt "#33037"
+msgid "Move favourite to top"
+msgstr "Move favorite to top"
+
+msgctxt "#33038"
+msgid "Move favourite up"
+msgstr "Move favorite up"
+
+msgctxt "#33039"
+msgid "Move favourite down"
+msgstr "Move favorite down"
+
+msgctxt "#33040"
+msgid "Move favourite to bottom"
+msgstr "Move favorite to bottom"
+
+msgctxt "#33041"
+msgid "Download video"
+msgstr "Download video"
+
+msgctxt "#33042"
+msgid "Add to search keywords"
+msgstr "Add to search keywords"
+
+msgctxt "#33043"
+msgid "Addon settings"
+msgstr "Add-on settings"
+
+msgctxt "#33044"
+msgid "Set this view as default"
+msgstr "Set this view as default"
+
+msgctxt "#33045"
+msgid "About site"
+msgstr "About this site"
+
+msgctxt "#33046"
+msgid "Remove keyword"
+msgstr "Remove keyword"
+
+msgctxt "#33047"
+msgid "Edit keyword"
+msgstr "Edit keyword"
+
+msgctxt "#33048"
+msgid "Copy keyword"
+msgstr "Copy keyword"
+
+msgctxt "#33049"
+msgid "Add item to ..."
+msgstr "Add item to ..."
+
+msgctxt "#33050"
+msgid "Move item to ..."
+msgstr "Move item to ..."
+
+msgctxt "#33051"
+msgid "Remove from list"
+msgstr "Remove from list"
+
+msgctxt "#33052"
+msgid "Move item up"
+msgstr "Move item up"
+
+msgctxt "#33053"
+msgid "Move item down"
+msgstr "Move item down"
+
+msgctxt "#33054"
+msgid "Edit name"
+msgstr "Edit name"
+
+msgctxt "#33055"
+msgid "Remove list"
+msgstr "Remove list"
+
+msgctxt "#33056"
+msgid "Move list up"
+msgstr "Move list up"
+
+msgctxt "#33057"
+msgid "Move list down"
+msgstr "Move list down"
+
+msgctxt "#33058"
+msgid "One time search"
+msgstr "One-time search"
+
+msgctxt "#33059"
+msgid "Add keyword"
+msgstr "Add keyword"
+
+msgctxt "#33060"
+msgid "Alphabetical"
+msgstr "Alphabetical"
+
+msgctxt "#33061"
+msgid "Unsorted keywords"
+msgstr "Unsorted keywords"
+
+msgctxt "#33062"
+msgid "Sorted keywords"
+msgstr "Sorted keywords"
