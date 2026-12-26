@@ -83,6 +83,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add addons-releases.xml addons-releases.xml.md5
-          git commit -m "Release $TAG"
+          log="$ADDON/changelog.txt"
+          msg="$RUNNER_TEMP/commit_msg.txt"
+          printf '%s Bumped to v.%s\n\n' "$(TZ=Europe/Stockholm date +%F)" "$VERSION" > "$msg"
+          if [ -f "$log" ]; then
+            tr -d '\r' < "$log" | sed -n '2,/^$/p' | sed '/^$/d; s/^- //' >> "$msg"
+          fi
+          git commit -F "$msg"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
