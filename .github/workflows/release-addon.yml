@@ -1,0 +1,88 @@
+name: Release Kodi addon
+
+on:
+  workflow_dispatch:
+    inputs:
+      addon:
+        description: "Addon ID (folder name)"
+        required: true
+        default: plugin.video.cumination
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: release-addon
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ADDON: ${{ inputs.addon }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        run: |
+          VERSION=$(python3 -c 'import os, xml.etree.ElementTree as ET; print(ET.parse(os.environ["ADDON"] + "/addon.xml").getroot().get("version"))')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=$ADDON-$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build zip
+        run: zip -r "$RUNNER_TEMP/$TAG.zip" "$ADDON" -x '*.git*' '*__pycache__*' '*.pyc' '*.pyo' "$ADDON/$ADDON-*.zip"
+
+      - name: Create release
+        run: gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --title "$TAG" --notes "$ADDON $VERSION" --target "$GITHUB_SHA"
+
+      - name: Update addons-releases.xml
+        run: |
+          python3 <<'PY'
+          import os, hashlib
+          import xml.etree.ElementTree as ET
+
+          addon, tag = os.environ["ADDON"], os.environ["TAG"]
+
+          def load(path):
+              parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+              return ET.parse(path, parser)
+
+          repo = load("addons-releases.xml")
+          root = repo.getroot()
+          new = load(f"{addon}/addon.xml").getroot()
+
+          meta = next((e for e in new.findall("extension")
+                       if e.get("point") in ("xbmc.addon.metadata", "kodi.addon.metadata")), None)
+          if meta is None:
+              meta = ET.SubElement(new, "extension", point="xbmc.addon.metadata")
+          path = meta.find("path")
+          if path is None:
+              path = ET.SubElement(meta, "path")
+          path.text = f"releases/download/{tag}/{tag}.zip"
+
+          for i, old in enumerate(list(root)):
+              if old.tag == "addon" and old.get("id") == addon:
+                  new.tail = old.tail
+                  root.remove(old)
+                  root.insert(i, new)
+                  break
+          else:
+              root.append(new)
+
+          with open("addons-releases.xml", "wb") as f:
+              f.write(b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n')
+              repo.write(f, encoding="UTF-8", xml_declaration=False)
+          with open("addons-releases.xml", "rb") as f:
+              digest = hashlib.md5(f.read()).hexdigest()
+          with open("addons-releases.xml.md5", "w") as f:
+              f.write(digest)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add addons-releases.xml addons-releases.xml.md5
+          git commit -m "Release $TAG"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
