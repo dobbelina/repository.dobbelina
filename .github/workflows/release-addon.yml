@@ -32,8 +32,17 @@ jobs:
       - name: Build zip
         run: zip -r "$RUNNER_TEMP/$TAG.zip" "$ADDON" -x '*.git*' '*__pycache__*' '*.pyc' '*.pyo' "$ADDON/$ADDON-*.zip"
 
+      - name: Build release message
+        run: |
+          log="$ADDON/changelog.txt"
+          msg="$RUNNER_TEMP/commit_msg.txt"
+          printf '%s Bumped to v.%s\n\n' "$(TZ=Europe/Stockholm date +%F)" "$VERSION" > "$msg"
+          if [ -f "$log" ]; then
+            tr -d '\r' < "$log" | sed -n '2,/^$/p' | sed '/^$/d; s/^- //' >> "$msg"
+          fi
+
       - name: Create release
-        run: gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --title "$TAG" --notes "$ADDON $VERSION" --target "$GITHUB_SHA"
+        run: gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --title "$TAG" --notes-file "$RUNNER_TEMP/commit_msg.txt" --target "$GITHUB_SHA"
 
       - name: Update addons-releases.xml
         run: |
@@ -83,12 +92,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add addons-releases.xml addons-releases.xml.md5
-          log="$ADDON/changelog.txt"
-          msg="$RUNNER_TEMP/commit_msg.txt"
-          printf '%s Bumped to v.%s\n\n' "$(TZ=Europe/Stockholm date +%F)" "$VERSION" > "$msg"
-          if [ -f "$log" ]; then
-            tr -d '\r' < "$log" | sed -n '2,/^$/p' | sed '/^$/d; s/^- //' >> "$msg"
-          fi
-          git commit -F "$msg"
+          git commit -F "$RUNNER_TEMP/commit_msg.txt"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
