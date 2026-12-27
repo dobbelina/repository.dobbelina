@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.cumination" name="Cumination" provider-name="Cumination" version="1.1.214">
+<addon id="plugin.video.cumination" name="Cumination" provider-name="Cumination" version="1.1.215">
     <requires>
         <import addon="script.module.six" />
         <import addon="script.module.kodi-six" />
@@ -24,24 +24,19 @@
             <icon>icon.png</icon>
             <fanart>fanart.jpg</fanart>
         </assets>
-        <path>raw/master/plugin.video.cumination/plugin.video.cumination-1.1.214.zip</path>
-    </extension>
+    <path>releases/download/plugin.video.cumination-1.1.215/plugin.video.cumination-1.1.215.zip</path></extension>
 </addon>
 
-<addon id="plugin.video.uwc"
-       name="Ultimate Whitecream"
-       version="1.2.46"
-       provider-name="Whitecream, holisticdioxide">
+<addon id="plugin.video.uwc" name="Ultimate Whitecream" version="1.2.46" provider-name="Whitecream, holisticdioxide">
     <requires>
-        <import addon="xbmc.python" version="2.1.0"/>
-        <import addon="script.module.resolveurl" version="5.0.00"/>
-        <import addon="script.module.resolveurl.xxx" version="2.0.01"/>
+        <import addon="xbmc.python" version="2.1.0" />
+        <import addon="script.module.resolveurl" version="5.0.00" />
+        <import addon="script.module.resolveurl.xxx" version="2.0.01" />
         <import addon="script.video.F4mProxy" version="2.5.7" />
 		<import addon="script.module.requests" />
 
     </requires>
-    <extension point="xbmc.python.pluginsource"
-               library="default.py">
+    <extension point="xbmc.python.pluginsource" library="default.py">
         <provides>video</provides>
     </extension>
     <extension point="xbmc.addon.metadata">
@@ -95,7 +90,7 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 
 <addon id="program.optiklean" name="OptiKlean" provider-name="DigiTalking" version="2.3.1">
     <requires>
-        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="xbmc.python" version="3.0.0" />
     </requires>
     <extension point="xbmc.python.pluginsource" library="default.py">
         <provides>executable</provides>
@@ -122,7 +117,7 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 
 <addon id="skin.confluence.special" version="5.0.9" name="Confluence Special" provider-name="Jezz_X, Team Kodi">
 	<requires>
-		<import addon="xbmc.gui" version="5.18.0"/>
+		<import addon="xbmc.gui" version="5.18.0" />
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false" effectslowdown="1.0">
 		<res width="1920" height="1080" aspect="16:9" default="true" folder="1080p" />
@@ -156,9 +151,9 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<summary lang="da_DK">Confluence skin af Jezz_X.</summary>
 		<summary lang="de_DE">Confluence Skin von Jezz_X.</summary>
 		<summary lang="el_GR">Το κέλυφος Confluence από τον Jezz_X (προεπιλεγμένο κέλυφος του Kodi).</summary>
-		<summary lang="en_AU">Confluence skin by Jezz_X. (Kodi&apos;s default skin)</summary>
+		<summary lang="en_AU">Confluence skin by Jezz_X. (Kodi's default skin)</summary>
 		<summary lang="en_GB">Confluence skin by Jezz_X.</summary>
-		<summary lang="en_NZ">Confluence skin by Jezz_X. (Kodi&apos;s default skin)</summary>
+		<summary lang="en_NZ">Confluence skin by Jezz_X. (Kodi's default skin)</summary>
 		<summary lang="en_US">Confluence skin by Jezz_X.</summary>
 		<summary lang="es_AR">Skin Confluence por Jezz_X.</summary>
 		<summary lang="es_ES">Skin Confluence por Jezz_X.</summary>
@@ -167,14 +162,14 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<summary lang="eu_ES">Confluence azala Jezz_X-ek egina.</summary>
 		<summary lang="fa_IR">پوسته Confluence تهیه شده بوسیله Jezz_X.</summary>
 		<summary lang="fi_FI">Confluence-ulkoasu. Tekijä Jezz_X.</summary>
-		<summary lang="fo_FO">Confluence útsjónd av Jezz_X. (Kodi&apos;s vanliga útsjónd)</summary>
+		<summary lang="fo_FO">Confluence útsjónd av Jezz_X. (Kodi's vanliga útsjónd)</summary>
 		<summary lang="fr_CA">Habillage Confluence par Jezz_X.</summary>
 		<summary lang="fr_FR">Confluence, un habillage par Jezz_X.</summary>
 		<summary lang="gl_ES">Pel Confluence por Jezz_Z. (Pel predefinida do Kodi)</summary>
 		<summary lang="he_IL">המעטפת Confluence של Jezz_X. (ברירת המחדל של Kodi)</summary>
 		<summary lang="hr_HR">Confluence presvlaka autora Jezz_X.</summary>
 		<summary lang="hu_HU">Confluence felszín. Készítő: Jezz_X (Kodi alapértelmezett felszín)</summary>
-		<summary lang="hy_AM">&apos;&apos;Confluence&apos;&apos; - տեսք՝ Jezz_X. կողմից (Kodi - հիմնական տեսք)</summary>
+		<summary lang="hy_AM">''Confluence'' - տեսք՝ Jezz_X. կողմից (Kodi - հիմնական տեսք)</summary>
 		<summary lang="id_ID">Skin Confluence oleh Jezz_X.</summary>
 		<summary lang="is_IS">Confluence eftir Jezz_X.</summary>
 		<summary lang="it_IT">Skin Confluence di Jezz_X.</summary>
@@ -182,11 +177,11 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<summary lang="ko_KR">Jezz_X가 만든 Confluence 스킨.</summary>
 		<summary lang="lt_LT">Confluence teminė išvaizda, kurią sukūrė Jezz_X. (Kodi numatytoji teminė išvaizda)</summary>
 		<summary lang="lv_LV">Confluence apvalks no Jeez_X.</summary>
-		<summary lang="mk_MK">Confluence skin by Jezz_X. (Kodi&apos;s default skin)</summary>
+		<summary lang="mk_MK">Confluence skin by Jezz_X. (Kodi's default skin)</summary>
 		<summary lang="ms_MY">Penyatuan, kulit daripada Jezz_X. (Kulit lalai Kodi)</summary>
-		<summary lang="mt_MT">Dehra Confluence magħmula minn Jezz_X. (Id-dehra normali ta&apos; Kodi)</summary>
+		<summary lang="mt_MT">Dehra Confluence magħmula minn Jezz_X. (Id-dehra normali ta' Kodi)</summary>
 		<summary lang="nb_NO">Confluence-drakt av Jezz_X. (Kodis forvalgte drakt)</summary>
-		<summary lang="nl_NL">Confluence skin door Jezz_X. (Kodi&apos;s standaard skin)</summary>
+		<summary lang="nl_NL">Confluence skin door Jezz_X. (Kodi's standaard skin)</summary>
 		<summary lang="pl_PL">Skóra Confluence autorstwa Jezz_X.</summary>
 		<summary lang="pt_BR">Skin Confluence por Jezz_X.</summary>
 		<summary lang="pt_PT">Tema Confluence por Jezz_X (tema padrão do Kodi)</summary>
@@ -206,13 +201,13 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<summary lang="vi_VN">Giao diện Confluence bởi Jezz_X. (Giao diện mặc định của Kodi)</summary>
 		<summary lang="zh_CN">Jezz_X 开发的 Confluence 皮肤。</summary>
 		<summary lang="zh_TW">Jezz_X 製作的面板 (Kodi 的預設面板)。</summary>
-		<description lang="af_ZA">Confluence is &apos;n kombinasie van konsepte van &apos;n klomp gewilde oortreksels, en &apos;n poging om hulle goeie idees te omvat en te integreer in &apos;n oortreksel wat maklik behoort te wees vir eerste keer Kodi gebruikers om te verstaan en te gebruik.</description>
+		<description lang="af_ZA">Confluence is 'n kombinasie van konsepte van 'n klomp gewilde oortreksels, en 'n poging om hulle goeie idees te omvat en te integreer in 'n oortreksel wat maklik behoort te wees vir eerste keer Kodi gebruikers om te verstaan en te gebruik.</description>
 		<description lang="ar_SA">كونفليونس هو الجلد المبدأى لبرنامج إكس بى إم سى اﻹصدار 9.11 وما فوق. هو خلط بين اشهر اﻷجلده الاخرى معاً ومحاوله لتبنى ودمج افكارهم للخروج بِنِتَاج يُفترض به ان يكون سهل اﻹستيعاب بمجرد النظر لمستخدمى إكس بى إم سى المبتدئين.</description>
 		<description lang="be_BY">Confluence уяўляе сабой спалучэнне канцэпцый з мноства папулярных абалонак, што намагаецца аб’яднаць усе найлепшыя ідэі ў адну абалонку, якая павінна быць простай і зручнай для карыстальнікаў Kodi.</description>
 		<description lang="bg_BG">Confluence е стандартният облик на Kodi 9.11 и по-новите версии. Представлява смесица от концепциите на много от популярните облици. Целта е да се интегрират тези добри идеи в подходящ и удобен вид за хора, които се сблъскват за първи път с Kodi.</description>
-		<description lang="ca_ES">Confluence és una combinació de conceptes de moltes aparences populars i intenta adoptar i integrar les seves bones idees en una aparença que sigui senzilla d&apos;entendre i utilitzar per als nous usuaris de Kodi.</description>
+		<description lang="ca_ES">Confluence és una combinació de conceptes de moltes aparences populars i intenta adoptar i integrar les seves bones idees en una aparença que sigui senzilla d'entendre i utilitzar per als nous usuaris de Kodi.</description>
 		<description lang="cs_CZ">Confluence je kombinací konceptů z mnoha oblíbených vzhledů a pokouší se pojmout a integrovat jejich dobré nápady do vzhledu, který by měl být pro nové uživatele Kodi jednoduchý na pochopení a používání.</description>
-		<description lang="cy_GB">Confluence yw croen rhagosodedig Kodi 9.11 ac uwch. Mae&apos;n gyfuniad o gysyniadau o nifer o grwyn poblogaidd ac mae&apos;n ymdrechu i gyfuno eu syniadau da hwy i groen ddylai fod yn hawdd i ddefnyddiwr cyntaf Kodi ei deall a&apos;i ddefnyddio.</description>
+		<description lang="cy_GB">Confluence yw croen rhagosodedig Kodi 9.11 ac uwch. Mae'n gyfuniad o gysyniadau o nifer o grwyn poblogaidd ac mae'n ymdrechu i gyfuno eu syniadau da hwy i groen ddylai fod yn hawdd i ddefnyddiwr cyntaf Kodi ei deall a'i ddefnyddio.</description>
 		<description lang="da_DK">Confluence er en kombination af koncepter fra mange populære skins, og det forsøger at omfavne og integrere de gode ideer i et skin, der er let for førstegangsbrugere af Kodi at forstå og bruge.</description>
 		<description lang="de_DE">[CR]Confluence ist eine Kombination von Konzepten aus vielen beliebten Skins und [CR]versucht, deren besten Ideen zu vereinen, um den Einstieg für neue Kodi-[CR]Nutzer zu erleichtern.[CR][CR]Confluence ist eine Kombination von Konzepten aus vielen beliebten Skins und [CR]versucht, deren besten Ideen zu vereinen, um den Einstieg für neue Kodi-[CR]Nutzer zu erleichtern.[CR][CR]Confluence ist eine Kombination von Konzepten aus vielen beliebten Skins und [CR]versucht, deren besten Ideen zu vereinen, um den Einstieg für neue Kodi-[CR]Nutzer zu erleichtern.[CR][CR]Confluence ist eine Kombination von Konzepten aus vielen beliebten Skins und [CR]versucht, deren besten Ideen zu vereinen, um den Einstieg für neue Kodi-[CR]Nutzer zu erleichtern.Confluence ist eine Kombination von Konzepten aus vielen beliebten Skins und versucht, deren besten Ideen zu vereinen, um den Einstieg für neue Kodi-Nutzer zu erleichtern.</description>
 		<description lang="el_GR">Το Confluence είναι η προεπιλεγμένη αμφίεση για τις εκδόσεις Kodi 14.0 και άνω. Είναι ένας συνδυασμός από πολλές δημοφιλής αμφιέσεις, και επιχειρεί να παρέχει τις καλύτερες ιδέες τους σε μία αμφίεση, το οποίο είναι εύκολο για τους αρχάριους χρήστες του Kodi να κατανοήσουν και να χρησιμοποιήσουν.</description>
@@ -229,9 +224,9 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<description lang="fi_FI">Confluence on yhdistelmä useiden suosittujen ulkoasujen konsepteista, ja yritys omaksua ja integroida heidän hyvät ideat ulkoasuun, jonka pitäisi olla helppokäyttöinen ja -tajuinen kaikille Kodin käyttäjille.</description>
 		<description lang="fo_FO">Confluence er vanliga útsjóndin, sum er brúkt í Kodi síðan útg. 9.11. Hetta er ein samansjóðan av fleiri hugtøkum. Ætlanin er at útsjóndin skal lætta um móttøku og nýtslu av Kodi fyri nýggjar brúkarar.</description>
 		<description lang="fr_CA">Confluence est une combinaison de concepts provenant de plusieurs habillages populaires. Il tente d’inclure et d’intégrer leurs bonnes idées en un habillage qui devrait être facile à comprendre et à utiliser pour les utilisateurs débutants de Kodi.</description>
-		<description lang="fr_FR">Confluence s&apos;inspire des concepts de nombreux habillages populaires, et constitue une tentative d&apos;inclusion et d&apos;intégration des meilleures idées afin de créer un habillage d&apos;interface qui soit facile à comprendre et à utiliser pour les personnes découvrant Kodi.</description>
+		<description lang="fr_FR">Confluence s'inspire des concepts de nombreux habillages populaires, et constitue une tentative d'inclusion et d'intégration des meilleures idées afin de créer un habillage d'interface qui soit facile à comprendre et à utiliser pour les personnes découvrant Kodi.</description>
 		<description lang="gl_ES">Confluence é a pel predeterminada para Kodi 9.11 e posteriores. É unha combinación de conceptos de algunhas peles populares, e tenta abranguer e integrar as súas mellores ideas nunha pel que sexa fácil de entender e utilizar para as usuarias que utilizan por primeira vez Kodi.</description>
-		<description lang="he_IL">המעטפת Confluence היא מעטפת ברירת המחדל של Kodi. המעטפת הינה תוצר של אימוץ מאפיינים ממעטפות פופולריות רבות תוך רצון לשלב מאפיינים אלה למעטפת פשוטה לשימוש ולהכרה ראשונית ע\\&quot;י משתמשי Kodi חדשים.</description>
+		<description lang="he_IL">המעטפת Confluence היא מעטפת ברירת המחדל של Kodi. המעטפת הינה תוצר של אימוץ מאפיינים ממעטפות פופולריות רבות תוך רצון לשלב מאפיינים אלה למעטפת פשוטה לשימוש ולהכרה ראשונית ע\\"י משתמשי Kodi חדשים.</description>
 		<description lang="hr_HR">Confluence je zadana presvlaka za Kodi 14.0 i noviji. To je kombinacija koncepta iz mnogih drugih popularnih presvlaka, pokušaj da se objedine njihove dobre osobine u presvlaku i da budu lagane za upotrebu i razumljive novim Kodi korisnicima.</description>
 		<description lang="hu_HU">A Confluence az alapértelmezett felszín a Kodihoz a 9.11-es verziótól kezdődően. Merít sok sok népszerű felszín elképzeléséből, megpróbálva vegyíteni a jó ötleteket úgy, hogy az könnyen kezelhető legyen a Kodival először találkozóknak is.</description>
 		<description lang="id_ID">Confluence merupakan skin bawaan untuk Kodi 9.11 dan selanjutnya. Merupakan kombinasi konsep dari beberapa skin populer, dan berusaha untuk merangkul dan menyatukan ide bagus mereka ke sebuah skin yang mudah dipakai dan dipahami oleh pengguna Kodi pertama kali.</description>
@@ -243,7 +238,7 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<description lang="lv_LV">Confluence ir apvienota daudzu populāru apvalku koncepcija un centieni pieņemt un integrēt labākās idejas, lai jaunajiem Kodi ietotājiem to būtu viegli izprast un lietot.</description>
 		<description lang="mk_MK">Confluence е основниот изглед на Kodi 14.0 и нагоре. Тој е комбинација на концепти од повеќе популарни изгледи, и настојува да ги обедини и истакне нивните добри идеи во еден изглед разбирлив за почетници.</description>
 		<description lang="ms_MY">Penyatuan ialah kulit lalai untuk Kodi 9.11 dan ke atas. Ia merupakan gabungan konsep dari pelbagai kulit terkenal, dan berusaha untuk merangkumkan dan menyepadukan idea baik kulit-kulit tersebut menjadi satu kulit yang mudah difahami dan digunakan oleh pengguna baru Kodi .</description>
-		<description lang="mt_MT">Confluence hija d-dehra normali ta&apos; Kodi 14.0 il-fuq. Hija taħlita ta&apos; kunċetti minn ħafna dehriet popolari, u tipporva tgħaqqad u tintegra l-aqwa ideat tagħhom f&apos;dehra li għandha tkun faċli biex jifmuha u jużawha dawk l-utenti li qed jużaw Kodi għall-ewwel darba.</description>
+		<description lang="mt_MT">Confluence hija d-dehra normali ta' Kodi 14.0 il-fuq. Hija taħlita ta' kunċetti minn ħafna dehriet popolari, u tipporva tgħaqqad u tintegra l-aqwa ideat tagħhom f'dehra li għandha tkun faċli biex jifmuha u jużawha dawk l-utenti li qed jużaw Kodi għall-ewwel darba.</description>
 		<description lang="nb_NO">Confluence er forvalgt drakt for Kodi 9.11 og oppover. Det er en kombinasjon av konseptene fra mange populære drakter, og prøver å omfavne og integrere de gode idéene i en drakt som bør være lett å forstå og benytte seg av for nye Kodi-brukere.</description>
 		<description lang="nl_NL">Confluence is de standaard skin voor Kodi 15.0 en hoger. Het combineert de concepten van andere populaire skins, waarbij het tracht hun goede ideeën te integreren in een skin die gemakkelijk in gebruik is.</description>
 		<description lang="pl_PL">Confluence to połączenie koncepcji wielu popularnych skór oraz próba objęcia i zintegrowania ich dobrych pomysłów ze skórą, która powinna być łatwa do opanowania i używania przez użytkowników Kodi po raz pierwszy.</description>
