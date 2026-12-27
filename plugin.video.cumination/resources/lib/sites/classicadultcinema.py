@@ -15,8 +15,10 @@
 
 import base64
 import hashlib
+import hmac
 import json
 import re
+import time
 from six.moves import urllib_parse
 import xbmc
 import xbmcgui
@@ -75,22 +77,118 @@ def Playvid(url, name, download=None):
     vp = utils.VideoPlayer(name, download)
     vp.progress.update(25, '[CR]Loading video page[CR]')
     videohtml = utils.getHtml(url, site.url)
-    match = re.search(r'<iframe[^>]+src="([^"]+)"', videohtml, re.IGNORECASE | re.DOTALL)
+    embed_url = ''
+
+    match = re.search(r'data-vpe="([^"]+)"', videohtml, re.IGNORECASE)
     if match:
-        embed_url = utils.fix_url(match.group(1), url)
+        try:
+            reversed_value = match.group(1)[::-1]
+            reversed_value += '=' * (-len(reversed_value) % 4)
+            embed_url = base64.b64decode(reversed_value).decode('utf-8')
+        except Exception:
+            embed_url = ''
+
+    if not embed_url:
+        match = re.search(r'<iframe[^>]+src=["\']([^"\']+)["\']', videohtml, re.IGNORECASE | re.DOTALL)
+        if match:
+            embed_url = match.group(1)
+
+    if not embed_url:
+        match = re.search(r'<meta[^>]+property=["\']og:video["\'][^>]+content=["\']([^"\']+)["\']', videohtml, re.IGNORECASE)
+        if match:
+            embed_url = match.group(1)
+
+    if not embed_url:
+        match = re.search(r'"embedUrl"\s*:\s*"([^"]+)"', videohtml, re.IGNORECASE)
+        if match:
+            embed_url = match.group(1)
+
+    if embed_url:
+        embed_url = utils.fix_url(embed_url, url)
         embedhtml = utils.getHtml(embed_url, url)
-        token = re.search(r"const _t = '([^']+)'", embedhtml).group(1)
-        metadata_url = urllib_parse.urljoin(embed_url, '/api/player/meta?token=' + token)
-        response = json.loads(utils.getHtml(metadata_url, embed_url))
-        encrypted = base64.b64decode(response['meta'])
-        key = hashlib.sha256(response['_dk'].encode('utf-8')).digest()
-        decrypted = pyaes.new(key, pyaes.MODE_CBC, encrypted[:16]).decrypt(encrypted[16:])
-        padding = decrypted[-1]
-        metadata = json.loads(decrypted[:-padding].decode('utf-8'))
+        params_match = re.search(r"const _p = .*?\)\('([^']+)'\);", embedhtml, re.DOTALL)
+        token = ''
+        client_seed = ''
+
+        if params_match:
+            encoded = params_match.group(1).replace('-', '+').replace('_', '/')
+            encoded += '=' * (-len(encoded) % 4)
+            raw = base64.b64decode(encoded)
+            mask = raw[:12]
+            ciphertext = raw[12:]
+            plaintext = bytes(value ^ mask[index % 12] for index, value in enumerate(ciphertext))
+            params = json.loads(plaintext.decode('utf-8'))
+            token = params.get('t', '')
+            client_seed = params.get('s', '')
+        else:
+            token_match = re.search(r"(?:const|let|var) _t\s*=\s*['\"]([^'\"]+)['\"]", embedhtml)
+            if token_match:
+                token = token_match.group(1)
+
+        response = None
+        if token:
+            metadata_url = urllib_parse.urljoin(embed_url, '/api/player/meta')
+            if params_match:
+                metadata_headers = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                }
+                ts = str(int(time.time()))
+                metadata_headers['X-GDP-TS'] = ts
+                metadata_headers['X-GDP-Proof'] = hmac.new(
+                    client_seed.encode('utf-8'),
+                    'gdp-meta:{}|{}|1'.format(token, ts).encode('utf-8'),
+                    hashlib.sha256
+                ).hexdigest()
+                payload = json.dumps({'token': token, 'direct': 1})
+                response_text = utils.getHtml(metadata_url, embed_url, headers=metadata_headers, data=payload)
+            else:
+                response_text = utils.getHtml(metadata_url + '?token=' + token, embed_url)
+            if response_text:
+                try:
+                    response = json.loads(response_text)
+                except Exception:
+                    response = None
+
+        metadata = {}
+        if response:
+            encrypted = base64.b64decode(response['meta'])
+            decrypt_key = response.get('_dk', '')
+            if not decrypt_key and response.get('_bk') and client_seed:
+                masked = base64.urlsafe_b64decode(response['_bk'] + '=' * (-len(response['_bk']) % 4))
+                media_key = bytearray(len(masked))
+                for block in range((len(masked) + 31) // 32):
+                    offset = block * 32
+                    pad = hmac.new(
+                        client_seed.encode('utf-8'),
+                        'gdp-blind:{}:{}'.format(block, token).encode('utf-8'),
+                        hashlib.sha256
+                    ).digest()
+                    for index in range(min(32, len(masked) - offset)):
+                        media_key[offset + index] = masked[offset + index] ^ pad[index]
+                media_key = media_key.decode('utf-8')
+                decrypt_key = hmac.new(
+                    client_seed.encode('utf-8'),
+                    'gdp-wrap:{}:{}'.format(media_key, token).encode('utf-8'),
+                    hashlib.sha256
+                ).hexdigest()
+
+            if decrypt_key:
+                key = hashlib.sha256(decrypt_key.encode('utf-8')).digest()
+                decrypted = pyaes.new(key, pyaes.MODE_CBC, encrypted[:16]).decrypt(encrypted[16:])
+                padding = decrypted[-1]
+                metadata = json.loads(decrypted[:-padding].decode('utf-8'))
+
         quality = metadata.get('defaultQuality')
+        if not quality:
+            qualities = metadata.get('qualities') or []
+            if qualities:
+                quality = qualities[0].get('label') if isinstance(qualities[0], dict) else qualities[0]
         stream_url = metadata.get('cfStreamFallbacks', {}).get(quality, [])
         if not stream_url:
             stream_url = metadata.get('cfStreamUrls', {}).get(quality) or metadata.get('cfStreamUrl')
+        if not stream_url:
+            stream_url = metadata.get('streamUrl')
         if isinstance(stream_url, list):
             stream_url = stream_url[0] if stream_url else ''
         if stream_url:
