@@ -68,6 +68,10 @@ jobs:
           if path is None:
               path = ET.SubElement(meta, "path")
           path.text = f"releases/download/{tag}/{tag}.zip"
+          # Kodi looks for art relative to the folder in <path>, so step back to the root
+          for art in meta.findall("assets/*"):
+              if art.text:
+                  art.text = f"../../../{addon}/{art.text.strip()}"
 
           for i, old in enumerate(list(root)):
               if old.tag == "addon" and old.get("id") == addon:

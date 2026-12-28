@@ -21,8 +21,8 @@
         <description lang="en_GB">Cumination, the culmination of adult sites on Kodi</description>
         <disclaimer lang="en_GB">The author does not host or distribute any of the content displayed by this addon. The author does not have any affiliation with the sites offered. Click on About from the contextmenu on each site to check for contact details.</disclaimer>
         <assets>
-            <icon>icon.png</icon>
-            <fanart>fanart.jpg</fanart>
+            <icon>../../../plugin.video.cumination/icon.png</icon>
+            <fanart>../../../plugin.video.cumination/fanart.jpg</fanart>
         </assets>
     <path>releases/download/plugin.video.cumination-1.1.215/plugin.video.cumination-1.1.215.zip</path></extension>
 </addon>
@@ -46,8 +46,8 @@
         <description lang="en">Watch [COLOR red][B]ADULT[/B][/COLOR] Movies with Ultimate WhiteCream</description>
 		<disclaimer lang="en">The author does not host or distribute any of the content displayed by this addon. The author does not have any affiliation with the content provider. DMCA - holisticdioxide@protonmail.com</disclaimer>
 		<assets>
-			<icon>icon.png</icon>
-			<fanart>fanart.jpg</fanart>
+			<icon>../../../plugin.video.uwc/icon.png</icon>
+			<fanart>../../../plugin.video.uwc/fanart.jpg</fanart>
 		</assets>
         <news>[B]Version 1.2.46[/B]
 Chaturbate fixed
@@ -105,11 +105,11 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
         <description lang="en_GB">Advanced tool to perform various types of Kodi cleaning and optimization.</description>
         <description lang="it_IT">Strumento avanzato che permette di eseguire vari tipi di pulizie e ottimizzazione Kodi.</description>
         <assets>
-            <icon>resources/media/icon.jpg</icon>
-            <fanart>resources/media/fanart.jpg</fanart>
-            <screenshot>resources/media/screenshot-1.png</screenshot>
-            <screenshot>resources/media/screenshot-2.png</screenshot>
-            <screenshot>resources/media/screenshot-3.png</screenshot>
+            <icon>../../../program.optiklean/resources/media/icon.jpg</icon>
+            <fanart>../../../program.optiklean/resources/media/fanart.jpg</fanart>
+            <screenshot>../../../program.optiklean/resources/media/screenshot-1.png</screenshot>
+            <screenshot>../../../program.optiklean/resources/media/screenshot-2.png</screenshot>
+            <screenshot>../../../program.optiklean/resources/media/screenshot-3.png</screenshot>
         </assets>
         <path>raw/master/program.optiklean/program.optiklean-2.3.1.zip</path>
     </extension>
@@ -128,17 +128,17 @@ Kodi is a registered trademark of the XBMC Foundation. We are not connected to o
 		<forum>https://forum.kodi.tv/forumdisplay.php?fid=125</forum>
 		<source>https://github.com/xbmc/skin.confluence</source>
 		<assets>
-			<icon>resources/icon.png</icon>
-			<fanart>resources/fanart.jpg</fanart>
-			<screenshot>resources/screenshot-01.jpg</screenshot>
-			<screenshot>resources/screenshot-02.jpg</screenshot>
-			<screenshot>resources/screenshot-03.jpg</screenshot>
-			<screenshot>resources/screenshot-04.jpg</screenshot>
-			<screenshot>resources/screenshot-05.jpg</screenshot>
-			<screenshot>resources/screenshot-06.jpg</screenshot>
-			<screenshot>resources/screenshot-07.jpg</screenshot>
-			<screenshot>resources/screenshot-08.jpg</screenshot>
-			<screenshot>resources/screenshot-09.jpg</screenshot>
+			<icon>../../../skin.confluence.special/resources/icon.png</icon>
+			<fanart>../../../skin.confluence.special/resources/fanart.jpg</fanart>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-01.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-02.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-03.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-04.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-05.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-06.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-07.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-08.jpg</screenshot>
+			<screenshot>../../../skin.confluence.special/resources/screenshot-09.jpg</screenshot>
 		</assets>
 		<news>Omega update.</news>
 		<summary lang="af_ZA">Confluence oortreksel deur Jezz_X.</summary>
