@@ -296,6 +296,39 @@ def clean_database(showdialog=True):
 
 _cb_relay = None
 _cb_relay_lock = threading.Lock()
+_cb_player = None
+
+
+class ChaturbateProxyPlayer(xbmc.Player):
+    def __init__(self, relay, stream_url):
+        super(ChaturbateProxyPlayer, self).__init__()
+        self.relay = relay
+        self.stream_url = stream_url
+        self._finished = False
+        self._finish_lock = threading.Lock()
+
+    def _finish_stream(self):
+        global _cb_player, _cb_relay
+        with self._finish_lock:
+            if self._finished:
+                return
+            self._finished = True
+
+        with _cb_relay_lock:
+            self.relay.close(self.stream_url)
+            if self.relay.shutdown_if_idle() and _cb_relay is self.relay:
+                _cb_relay = None
+            if _cb_player is self:
+                _cb_player = None
+
+    def onPlayBackStopped(self):
+        self._finish_stream()
+
+    def onPlayBackEnded(self):
+        self._finish_stream()
+
+    def onPlayBackError(self):
+        self._finish_stream()
 
 
 def _watch_relay(relay):
@@ -368,6 +401,7 @@ def _relay_stream_url(slug):
 
 @site.register()
 def Playvid(url, name):
+    global _cb_player
     playmode = int(addon.getSetting('chatplay'))
     slug = url.rstrip('/').rsplit('/', 1)[-1]
 
@@ -384,6 +418,9 @@ def Playvid(url, name):
 
     vp = utils.VideoPlayer(name)
     vp.IA_check = 'IA'
+    with _cb_relay_lock:
+        if _cb_relay is not None:
+            _cb_player = ChaturbateProxyPlayer(_cb_relay, videourl)
     vp.play_from_direct_link(videourl)
     vp.progress.close()
 
