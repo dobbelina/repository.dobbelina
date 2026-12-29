@@ -1,8 +1,86 @@
-from resources.lib.url_dispatcher import URL_Dispatcher
-from weakref import WeakSet
+import json
 import re
+from weakref import WeakSet
+
+import xbmc
+import xbmcgui
+
 from resources.lib import basics
+from resources.lib.url_dispatcher import URL_Dispatcher
 from resources.lib.aboutdialog import show_about
+
+
+SORT_PREFERENCES_SETTING = 'site_sort_preferences'
+LEGACY_SORT_SETTING = 'sortwxf'
+
+
+def _available_sort_options(sort_by):
+    return [
+        (index, label, url)
+        for index, (label, url) in enumerate(sort_by)
+        if label and url
+    ]
+
+
+def _sort_preferences():
+    raw_preferences = basics.addon.getSetting(SORT_PREFERENCES_SETTING) or '{}'
+    try:
+        preferences = json.loads(raw_preferences)
+    except ValueError:
+        xbmc.log('Invalid saved site sort preferences; using defaults', xbmc.LOGWARNING)
+        return {}
+    if not isinstance(preferences, dict):
+        xbmc.log('Invalid saved site sort preferences; using defaults', xbmc.LOGWARNING)
+        return {}
+    return preferences
+
+
+def _current_sort_index(site_name, available, preferences):
+    if site_name in preferences:
+        saved_index = preferences[site_name]
+    else:
+        saved_index = basics.addon.getSetting(LEGACY_SORT_SETTING) or '0'
+    try:
+        saved_index = int(saved_index)
+    except (TypeError, ValueError):
+        saved_index = 0
+    if any(index == saved_index for index, _, _ in available):
+        return saved_index
+    return available[0][0]
+
+
+def _sort_from_payload(payload):
+    sort_data = json.loads(payload)
+    site_name = sort_data['site']
+    available = _available_sort_options(sort_data['sort_by'])
+    if not available:
+        raise ValueError('A site sort list must contain at least one labeled URL')
+
+    preferences = _sort_preferences()
+    current = _current_sort_index(site_name, available, preferences)
+    labels = [label for _, label, _ in available]
+    available_indices = [index for index, _, _ in available]
+    selection = xbmcgui.Dialog().select(
+        'Select',
+        labels,
+        preselect=available_indices.index(current)
+    )
+    if selection < 0:
+        return
+
+    selected_index = available[selection][0]
+    if selected_index != current:
+        preferences[site_name] = selected_index
+        basics.addon.setSetting(SORT_PREFERENCES_SETTING, json.dumps(preferences))
+        xbmc.executebuiltin('Container.Refresh')
+
+
+sort_dispatcher = URL_Dispatcher('adultsite')
+
+
+@sort_dispatcher.register()
+def Sort(url):
+    _sort_from_payload(url)
 
 
 class AdultSite(URL_Dispatcher):
@@ -98,3 +176,17 @@ class AdultSite(URL_Dispatcher):
 
     def show_about(self):
         show_about(self)
+
+    def addSort(self, sort_by):
+        available = _available_sort_options(sort_by)
+        if not available:
+            raise ValueError('A site sort list must contain at least one labeled URL')
+
+        preferences = _sort_preferences()
+        current = _current_sort_index(self.name, available, preferences)
+        selected = next(option for option in available if option[0] == current)
+        label, url = selected[1], selected[2]
+        payload = json.dumps({'site': self.name, 'sort_by': sort_by})
+        display_name = '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label)
+        self.add_dir(display_name, payload, 'adultsite.Sort', self.img_filters, Folder=False)
+        return url
