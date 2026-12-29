@@ -341,6 +341,15 @@ def _is_playlist(url, content_type, body):
     )
 
 
+def _playlist_with_endlist(playlist):
+    # type: (bytes) -> bytes
+    if b"#EXT-X-ENDLIST" in playlist:
+        return playlist
+    if not playlist:
+        return b"#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXT-X-ENDLIST\n"
+    return playlist.rstrip(b"\r\n") + b"\n#EXT-X-ENDLIST\n"
+
+
 @dataclass
 class _Session:
     sid: str
@@ -349,6 +358,8 @@ class _Session:
     edge_origin: str
     master: bytes
     prefix: str = ""  # absolute local base, e.g. http://127.0.0.1:54835/<sid>
+    media_playlists: dict = field(default_factory=dict)
+    ended_media_playlists: dict = field(default_factory=dict)
     last_used: float = field(default_factory=_now)
 
 
@@ -556,15 +567,20 @@ class ChaturbateRelay(object):
         # type: (str) -> FetchResult
         """Answer one request from the player."""
         sid, _, rest = path.lstrip("/").partition("/")
+        resource_path = urllib_parse.urlsplit(rest).path
+        is_media_playlist = resource_path.lower().endswith(".m3u8") and resource_path != "master.m3u8"
         with self._lock:
             self._drop_idle()
             session = self._sessions.get(sid)
             if session is not None:
                 session.last_used = _now()
+                ended_playlist = session.ended_media_playlists.get(resource_path) if is_media_playlist else None
         if session is None:
             return FetchResult(404, "text/plain", b"no such stream")
         if rest == "master.m3u8":
             return FetchResult(200, "application/vnd.apple.mpegurl", session.master)
+        if ended_playlist:
+            return FetchResult(200, "application/vnd.apple.mpegurl", ended_playlist)
 
         upstream = "{}/{}".format(session.edge_origin, rest)
         if _origin(upstream) != session.edge_origin or any(c in rest for c in "\\\r\n"):
@@ -576,8 +592,22 @@ class ChaturbateRelay(object):
             return FetchResult(502, "text/plain", b"upstream fetch failed")
         if result.status != 200:
             logger.debug("Chaturbate relay: upstream answered %d", result.status)
+            if is_media_playlist and 400 <= result.status < 500 and result.status not in (408, 429):
+                with self._lock:
+                    ended_playlist = _playlist_with_endlist(session.media_playlists.get(resource_path, b""))
+                    session.ended_media_playlists[resource_path] = ended_playlist
+                logger.info("Chaturbate stream for %s ended (playlist HTTP %d)", session.room, result.status)
+                return FetchResult(200, "application/vnd.apple.mpegurl", ended_playlist)
             return result
         if _is_playlist(upstream, result.content_type, result.body):
             text = rewrite_playlist(result.body.decode("utf-8", "replace"), upstream, session.prefix or "/" + sid)
-            return FetchResult(200, "application/vnd.apple.mpegurl", text.encode())
+            playlist = text.encode()
+            if is_media_playlist:
+                if b"#EXT-X-ENDLIST" in playlist:
+                    with self._lock:
+                        session.ended_media_playlists[resource_path] = playlist
+                else:
+                    with self._lock:
+                        session.media_playlists[resource_path] = playlist
+            return FetchResult(200, "application/vnd.apple.mpegurl", playlist)
         return result
