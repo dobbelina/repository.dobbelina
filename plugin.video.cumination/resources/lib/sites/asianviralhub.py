@@ -33,26 +33,10 @@ sort_by = [('Newest', '{0}latest-updates/'.format(site.url)),
            ]
 
 
-def get_sort_index():
-    try:
-        index = int(utils.addon.getSetting('sortwxf') or '0')
-        return index if 0 <= index < len(sort_by) else 0
-    except ValueError:
-        return 0
-
-
 @site.register(default_mode=True)
 def Main():
     site.show_about()
-    index = get_sort_index()
-    label, url_template = sort_by[index]
-    site.add_dir(
-        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
-        url_template,
-        '{}.Sort'.format(site.name),
-        site.img_filters,
-        Folder=False
-    )
+    url_template = site.addSort(sort_by)
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models/?sort_by=title', 'Models', site.img_models)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/?sort_by=title', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/{0}/', 'Search', site.img_search)
@@ -157,32 +141,6 @@ def Lookupinfo(url):
     ]
     lookupinfo = utils.LookupInfo(site.url, url, '{}.List'.format(site.name), lookup_list)
     lookupinfo.getinfo()
-
-
-@site.register()
-def Sort(url):
-    available = [(i, label) for i, (label, url) in enumerate(sort_by) if label and url]
-
-    if not available:
-        return
-
-    indices, labels = zip(*available)
-    current = get_sort_index()
-
-    selection = xbmcgui.Dialog().select(
-        'Select',
-        list(labels),
-        preselect=indices.index(current) if current in indices else 0
-    )
-
-    if selection < 0:
-        return
-
-    selected_index = indices[selection]
-
-    if selected_index != current:
-        utils.addon.setSetting('sortwxf', str(selected_index))
-        utils.refresh()
 
 
 @site.register()
