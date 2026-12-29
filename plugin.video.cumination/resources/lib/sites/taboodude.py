@@ -17,7 +17,6 @@
 '''
 
 import re
-import xbmcgui
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
 
@@ -29,35 +28,15 @@ sort_by = [('Newest', '{0}'.format(site.url)),
            ]
 
 
-def get_sort_index():
-    try:
-        index = int(utils.addon.getSetting('sortwxf') or '0')
-    except ValueError:
-        index = 0
-
-    if 0 <= index < len(sort_by) and all(sort_by[index]):
-        return index
-
-    return next((i for i, (label, url) in enumerate(sort_by) if label and url), 0)
-
-
 @site.register(default_mode=True)
 def Main():
     site.show_about()
-    index = get_sort_index()
-    label, url_template = sort_by[index]
 
     site.add_dir('[COLOR hotpink]Models[/COLOR]', site.url + 'models', 'Categories', site.img_models)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories', 'Categories', site.img_cat)
     # site.add_dir('[COLOR hotpink]Tags[/COLOR]', site.url + '?2', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search?q={}&page=1', 'Search', site.img_search)
-    site.add_dir(
-        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
-        url_template,
-        '{}.Sort'.format(site.name),
-        site.img_filters,
-        Folder=False
-    )
+    url_template = site.addSort(sort_by)
     List(url_template.format(site.url))    
     # List(site.url)      # + '?page=1')
 
@@ -119,27 +98,3 @@ def Playvid(url, name, download=None):
     vp.play_from_site_link(url)
 
 
-@site.register()
-def Sort(url):
-    available = [(i, label) for i, (label, url) in enumerate(sort_by) if label and url]
-
-    if not available:
-        return
-
-    indices, labels = zip(*available)
-    current = get_sort_index()
-
-    selection = xbmcgui.Dialog().select(
-        'Select',
-        list(labels),
-        preselect=indices.index(current) if current in indices else 0
-    )
-
-    if selection < 0:
-        return
-
-    selected_index = indices[selection]
-
-    if selected_index != current:
-        utils.addon.setSetting('sortwxf', str(selected_index))
-        utils.refresh()

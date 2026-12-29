@@ -41,52 +41,16 @@ sort_by = [('Newest', '{}latest-updates/1/'),
            ]
 
 
-def get_sort_index():
-    try:
-        index = int(utils.addon.getSetting('sortwxf') or '0')
-        return index if 0 <= index < len(sort_by) else 0
-    except ValueError:
-        return 0
-
-
 @site.register(default_mode=True)
 def Main():
     site.show_about()
-    index = get_sort_index()
-    label, url_template = sort_by[index]
 
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search_videos/?q=', 'Search', site.img_search)
     site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Pornstars[/COLOR]', site.url + 'pornstars/', 'Pornstars', site.img_star)
-    site.add_dir(
-        '[COLOR hotpink]Sort: [/COLOR][B][COLOR FFFFFF00]{}[/COLOR][/B]'.format(label),
-        url_template,
-        '{}.Sort'.format(site.name),
-        site.img_filters,
-        Folder=False
-    )
-
+    url_template = site.addSort(sort_by)
     List(url_template.format(site.url))
     utils.eod()
-
-
-@site.register()
-def Sort(url):
-    labels = [label for label, _ in sort_by]
-    current = get_sort_index()
-
-    selection = xbmcgui.Dialog().select(
-        'Select',
-        labels,
-        preselect=current
-    )
-
-    if selection < 0:
-        return
-
-    if selection != current:
-        utils.addon.setSetting('sortwxf', str(selection))
-        utils.refresh()
 
 
 @site.register()
