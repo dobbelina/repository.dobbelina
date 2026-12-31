@@ -18,34 +18,18 @@
 '''
 
 import re
-from six.moves import urllib_request
+import time
+from six.moves import urllib_parse
 from resources.lib import utils
-from resources.lib.decrypters.kvsplayer import kvs_decode
 from resources.lib.adultsite import AdultSite
 
 site = AdultSite('yespornvip', '[COLOR hotpink]YesPorn.vip[/COLOR]', 'https://yesporn.vip/', 'yespornvip.webp', 'yespornvip')
-# https://yesporn.vip/?mode=async&function=get_block&block_id=list_videos_most_recent_videos&sort_by=post_date&from=1&_=1779432159664
-addon = utils.addon
 
 
 @site.register(default_mode=True)
 def Main():
-
-    fetch_homepage()
-    kt = get_cookie_for_domain('kt_qparams', site.url)
-    if not kt:
-        kt = '6i3wgc'
-
-    if '-' in kt:
-        kt = kt.split('-')[-1]
-    if '&' in kt:
-        kt = kt.split('&')[0]
-
-    site.add_dir('[COLOR hotpink]Team Skeet[/COLOR]', site.url + 'channels/team-skeet-' + kt + '/', 'List', site.img_cat)
-    site.add_dir('[COLOR hotpink]OnlyFans[/COLOR]', site.url + 'channels/onlyfans-' + kt + '/', 'List', site.img_cat)
-    site.add_dir('[COLOR hotpink]Vixen[/COLOR]', site.url + 'channels/vixen-' + kt + '/', 'List', site.img_cat)
-    site.add_dir('[COLOR hotpink]Pure Taboo[/COLOR]', site.url + 'channels/puretaboo-' + kt + '/', 'List', site.img_cat)
-
+    site.add_dir('[COLOR hotpink]Channels[/COLOR]', site.url + 'channels/', 'Channels', site.img_cat)
+    site.add_dir('[COLOR hotpink]Categories[/COLOR]', site.url + 'categories/', 'Categories', site.img_cat)
     site.add_dir('[COLOR hotpink]Search[/COLOR]', site.url + 'search/', 'Search', site.img_search)
 
     List(site.url)
@@ -58,31 +42,94 @@ def List(url):
     if 'There is no data in this list' in listhtml:
         utils.notify('Oh oh', 'Nothing found!')
         return
+    # note: the site really does misspell the quality div as "qualtiy" - do not fix it
     match = re.compile(
-        r'class="thumb thumb_rel item(?![^"]*item--adv-thumb)[^"]*">.*?'
+        r'<div[^>]*class="thumb thumb_rel item(?![^"]*item--adv-thumb)[^"]*"[^>]*>.*?'
         r'<a\s+href="([^"]+)"\s+title="([^"]+)"[^>]*>.*?'
         r'(?:data-original|data-webp)="([^"]+)"[^>]*>.*?'
         r'<div class="qualtiy">\s*([^<]+)\s*</div>.*?'
-        r'<div class="time">\s*([^<]+)\s*</div>.*?'
-        r'data-fav-video-id="(\d+)"',
+        r'<div class="time">\s*([^<]+)\s*</div>',
         re.DOTALL | re.IGNORECASE
     ).findall(listhtml)
-    for urlpage, name, img, quality, duration, embed in match:
+    for videopage, name, img, quality, duration in match:
         name = utils.cleantext(name)
-        videopage = site.url + 'embed/' + embed
+        # the video page carries every quality, the /embed/ page only ever offers 480p
+        videopage = urllib_parse.urljoin(site.url, videopage)
         site.add_download_link(name + u' [COLOR yellow]({0})[/COLOR][COLOR hotpink] [{1}][/COLOR]'.format(duration, quality), videopage, 'Playvid', img, name)
 
-    m = re.search(
-        r"<a[^>]*class=['\"]next['\"][^>]*data-parameters=['\"][^'\"]*from:(\d+)",
-        listhtml,
-        re.DOTALL
-    )
-
-    if m:
-        nextpage = m.group(1)
-        url = url.split('?from=')[0] + '?from=' + nextpage if '?from=' in url else url + '?from=' + nextpage
-        site.add_dir('Next Page... ({0})'.format(nextpage), url, 'List', site.img_next)
+    add_next_page(listhtml, url)
     utils.eod()
+
+
+@site.register()
+def Channels(url):
+    list_tiles(url, 'Channels')
+
+
+@site.register()
+def Categories(url):
+    list_tiles(url, 'Categories')
+
+
+def list_tiles(url, action):
+    listhtml = utils.getHtml(url)
+    tiles = []
+    for tileurl, block in re.compile(r'<a class="yp-ctile" href="([^"]+)"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE).findall(listhtml):
+        name = re.search(r'<strong[^>]*>([^<]+)</strong>', block)
+        if not name:
+            continue
+        img = re.search(r'data-original="([^"]+)"', block) or re.search(r'src="(https?://[^"]+)"', block)
+        tiles.append((utils.cleantext(name.group(1)), tileurl, img.group(1) if img else site.img_cat))
+    # the tile opens a normal video list, so it must route to List, not back to this directory
+    if action == 'Channels':
+        tiles.sort(key=lambda tile: tile[0].lower())
+    for name, tileurl, img in tiles:
+        site.add_dir(name, tileurl, 'List', img)
+    add_next_page(listhtml, url, action)
+    utils.eod()
+
+
+def add_next_page(listhtml, url, action='List'):
+    # the server rendered next anchor is single quoted on channel/category lists and missing
+    # entirely on search lists, so match the quotes loosely and keep a numbered pager fallback
+    nxt = re.search(r'''<a[^>]*class=['"]next['"][^>]*>''', listhtml, re.DOTALL | re.IGNORECASE)
+    if nxt:
+        href = re.search(r'''href=['"]([^'"]+)['"]''', nxt.group(0))
+        # pager with a real path, e.g. <a class='next' href="/channels/bang-sl1rz5/2/">
+        if href and not href.group(1).startswith('#'):
+            nexturl = urllib_parse.urljoin(url, href.group(1))
+            pagenum = re.search(r'/(\d+)/?$', nexturl)
+            site.add_dir('Next Page... ({0})'.format(pagenum.group(1) if pagenum else '?'), nexturl, action, site.img_next)
+            return
+
+    # search, categories and the home feed page through the async get_block endpoint.
+    # the page number lives in data-parameters, so take the anchor for the page after this one
+    current = re.search(r'[?&]from[a-z_]*=(\d+)', url)
+    current = int(current.group(1)) if current else 1
+    tags = re.findall(r'''<a\b[^>]*data-container-id=['"][^'"]*_pagination['"][^>]*>''', listhtml, re.DOTALL | re.IGNORECASE)
+    for tag in tags:
+        blockid = re.search(r'''data-block-id=['"]([^'"]+)['"]''', tag)
+        params = re.search(r'''data-parameters=['"]([^'"]+)['"]''', tag)
+        if not blockid or not params:
+            continue
+        pagenum = 0
+        for param in params.group(1).split(';'):
+            key, _, value = param.partition(':')
+            if key.split('+')[0].startswith('from') and value.isdigit():
+                pagenum = int(value)
+        if pagenum != current + 1:
+            continue
+        query = []
+        for param in params.group(1).split(';'):
+            if not param:
+                continue
+            key, _, value = param.partition(':')
+            # "+" joins params sharing a value, e.g. from_videos+from_albums:2
+            for subkey in key.split('+'):
+                query.append('{0}={1}'.format(subkey, value))
+        nexturl = '{0}?mode=async&function=get_block&block_id={1}&{2}&_={3}'.format(url.split('?')[0], blockid.group(1), '&'.join(query), int(time.time() * 1000))
+        site.add_dir('Next Page... ({0})'.format(pagenum), nexturl, action, site.img_next)
+        return
 
 
 @site.register()
@@ -96,63 +143,12 @@ def Search(url, keyword=None):
 
 @site.register()
 def Playvid(url, name, download=None):
-
     vp = utils.VideoPlayer(name, download)
     html = utils.getHtml(url)
 
-    license = re.search(r"license_code:\s*'(\$\d+)", html, flags=re.DOTALL | re.IGNORECASE)
-    video_url = re.search(r"video_url:\s*'([^']+)", html, flags=re.DOTALL | re.IGNORECASE)
-
-    if license and video_url:
-        lc = license.group(1)
-        vu = video_url.group(1)
-
-        final_url = kvs_decode(vu, lc)
-
-        final_url += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
-        vp.play_from_direct_link(final_url)
-    else:
-        vp.play_from_site_link(url + ('/' if not url.endswith('/') else ''))
-
-
-def play_from_kt_player(self, html, url=None):
-    from resources.lib.decrypters.kvsplayer import kvs_decode
-    license = re.search(r"license_code:\s*'(\$\d+)", html, re.DOTALL | re.IGNORECASE)
-    if license:
-        license = license.group(1)
-    match = re.compile(r"video(?:_|_alt_)url\d?:\s*'([^']+)[^;]+?video(?:_|_alt_)url\d?_text:\s*'([^']+)", re.DOTALL | re.IGNORECASE).findall(html)
-    if not match:
-        match = re.compile(r"video(?:_|_alt_)url\d?: '([^']+)'.+?postfix\s*:\s*'([^']+)'", re.DOTALL | re.IGNORECASE).findall(html)
-
-    sources = {qual: videourl for videourl, qual in match}
-    videourl = list(sources.values())[0]
-
-    if videourl.startswith('function/0/'):
-        if not license:
-            utils.notify(utils.i18n('oh_oh'), 'Unable to play video: License code not found')
-            self.progress.close()
-            return
-        videourl = kvs_decode(videourl, license)
-    videourl += '|User-Agent={0}&Referer={1}'.format(utils.USER_AGENT, url)
-
-    if not videourl:
-        self.progress.close()
+    # the video page lists video_url/video_alt_url/video_alt_url2 with *_text labels
+    # (480p/720p/1080p); play_from_kt_player picks the best one the quality setting allows
+    if not re.search(r"video(?:_|_alt_)url\d?:\s*'", html, flags=re.DOTALL | re.IGNORECASE):
+        vp.play_from_site_link(url + ('' if url.endswith('/') else '/'))
         return
-    self.play_from_direct_link(videourl)
-
-
-def get_cookie_for_domain(name, domain):
-    domain = domain.replace('https://', '').replace('http://', '').split('/')[0]
-    for c in utils.cj:
-        if c.name == name and domain in c.domain:
-            return c.value
-    return None
-
-
-def fetch_homepage():
-    try:
-        req = urllib_request.Request('https://yesporn.vip/', headers=utils.base_hdrs)
-        urllib_request.urlopen(req)
-        utils.cj.save(utils.TRANSLATEPATH(utils.cookiePath), ignore_discard=True, ignore_expires=True)
-    except Exception as e:
-        utils.kodilog("fetch_homepage error: %s" % e)
+    vp.play_from_kt_player(html, referer=url)
