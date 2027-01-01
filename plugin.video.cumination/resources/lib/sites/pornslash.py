@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
 
+import base64
+import binascii
 import re
 import threading
 import time
@@ -286,24 +288,44 @@ def stop_proxy():
         srv.server_close()
 
 
+def _get_master_url(html):
+    match = re.search(r'fetch\("(https?://[^"]+)"', html)
+    if match:
+        return match.group(1)
+
+    obf = re.search(r'atob\(\[\.\.\.(\w+)\]\.reverse\(\)\.join\(""\)\)\s*\+\s*"([^"]+)"', html)
+    if not obf:
+        return None
+
+    b64 = re.search(r'\b{0}\s*=\s*"([^"]+)"'.format(re.escape(obf.group(1))), html)
+    if not b64:
+        return None
+
+    try:
+        host = base64.b64decode(b64.group(1)[::-1]).decode('utf-8')
+    except (binascii.Error, ValueError):
+        return None
+
+    return host + obf.group(2)
+
+
 @site.register()
 def Playvid(url, name):
     vp = utils.VideoPlayer(name, IA_check='IA')
     vp.progress.update(25, "[CR]{}[CR]".format(utils.i18n('load_vpage')))
-    embed = utils._getHtml(url)
+    embed = utils._getHtml(url, site.url)
     if not embed:
         utils.notify(name, 'No page found!')
         vp.progress.close()
         return
 
-    match = re.search(r'fetch\("(https?://[^"]+)"', embed)
-    if not match:
+    master = _get_master_url(embed)
+    if not master:
         utils.notify(name, 'No stream found!')
         vp.progress.close()
         return
 
-    master = match.group(1)
-    m3u = utils._getHtml(master)
+    m3u = utils._getHtml(master, site.url)
     if not m3u:
         vp.progress.close()
         return
@@ -320,7 +342,7 @@ def Playvid(url, name):
         vp.progress.close()
         return
 
-    variant = utils._getHtml(videourl)
+    variant = utils._getHtml(videourl, site.url)
     if not variant:
         vp.progress.close()
         return
