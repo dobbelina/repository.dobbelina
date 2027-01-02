@@ -2,3 +2,4 @@
 - Sort function on some sites, introduced gradually
 - Chaturbate Fix for player froze / hung at the end of the stream
 - YesPorn.vip update scraper
+- Hentaidude listing & playback

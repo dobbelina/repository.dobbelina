@@ -19,7 +19,6 @@
 import re
 from resources.lib import utils
 from resources.lib.adultsite import AdultSite
-import base64
 import json
 import xbmc
 
@@ -59,9 +58,6 @@ def Main():
 @site.register()
 def List(url, page=1):
     listhtml = utils.getHtml(url, site.url)
-    if 'Page not found' in listhtml or 'No matches found.' in listhtml:
-        utils.notify('Notify', 'No videos found')
-        return
 
     if '?s=' in url:
         match = re.compile(r'class="tab-thumb.+?href="([^"]+)"\s+title="([^"]+)".+?src="([^"]+)".+?chapter"><a href="[^>]+>([^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
@@ -71,6 +67,7 @@ def List(url, page=1):
         name = utils.cleantext(name)
         img = img.replace(' ', '%20')
         name += "" if '?s=' in url else " [COLOR pink][I]{}[/I][/COLOR]".format(ep.strip())
+        video = site.url[:-1] + video if video.startswith('/') else video
         site.add_dir(name, video, 'EpList', img)
 
     if 'class="wp-pagenavi"' in listhtml or ('?s=' in url and len(match) == 20):
@@ -92,100 +89,118 @@ def Search(url, keyword=None):
 
 @site.register()
 def Playvid(url, name, download=None):
+    utils.kodilog('Playvid: {}'.format(url))
     # vp = utils.VideoPlayer(name, download=download)
-    listhtml = utils.getHtml(url, site.url)
-    match = re.compile(r'<iframe src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(listhtml)
-    if match:
-        iframehtml = utils.getHtml(match[0], site.url)
-        match = re.compile(r'<meta name="x-secure-token" content="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(iframehtml)
-        if match:
-            token = match[0]
 
-            ROT13_TABLE = str.maketrans(
-                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-                "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm"
-            )
+    current_episode = re.search(r'/watch/([^/]+)/(?:episode-(\d+)/?)$', url, re.IGNORECASE)
+    if current_episode:
+        series = current_episode.group(1)
+        episode = 'episode-' + current_episode.group(2)
+        api_url = '{}api/public/v1/player/source?series={}&episode={}'.format(site.url, series, episode)
 
-            def decode(encoded):
-                try:
-                    e = encoded.replace("sha512-", "")
-                    e = e.translate(ROT13_TABLE)
-                    e = base64.b64decode(e).decode("utf-8")
-                    e = e.translate(ROT13_TABLE)
-                    e = base64.b64decode(e).decode("utf-8")
-                    e = e.translate(ROT13_TABLE)
-                    e = base64.b64decode(e).decode("utf-8")
-                    return json.loads(e)
-                except Exception:
-                    return None
+        response = utils.getHtml(api_url, site.url)
+        jdata = json.loads(response)
+        sources = jdata.get('data', {}).get('sources', [])
+        video_url = sources[0].get('src') if sources else None
 
-            decoded_token = decode(token)
+#     listhtml = utils.getHtml(url, site.url)
+#     match = re.compile(r'<iframe src="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(listhtml)
+#     if match:
+#         iframeurl = site.url[:-1] + match[0] if match[0].startswith('/') else match[0]
+#         iframehtml = utils.getHtml(iframeurl, site.url)
+#         match = re.compile(r'<meta name="x-secure-token" content="([^"]+)"', re.DOTALL | re.IGNORECASE).findall(iframehtml)
+#         if match:
+#             token = match[0]
+#             utils.kodilog('Token: {}'.format(token))
 
-            en = decoded_token.get("en")
-            iv = decoded_token.get("iv")
-            uri = decoded_token.get("uri")
-            uri = 'https:' + uri if uri.startswith('//') else uri
+#             ROT13_TABLE = str.maketrans(
+#                 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+#                 "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm"
+#             )
 
-            data = '''------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
-Content-Disposition: form-data; name="action"
+#             def decode(encoded):
+#                 try:
+#                     e = encoded.replace("sha512-", "")
+#                     e = e.translate(ROT13_TABLE)
+#                     e = base64.b64decode(e).decode("utf-8")
+#                     e = e.translate(ROT13_TABLE)
+#                     e = base64.b64decode(e).decode("utf-8")
+#                     e = e.translate(ROT13_TABLE)
+#                     e = base64.b64decode(e).decode("utf-8")
+#                     return json.loads(e)
+#                 except Exception:
+#                     return None
 
-zarat_get_data_player_ajax
-------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
-Content-Disposition: form-data; name="a"
+#             decoded_token = decode(token)
 
-{}
-------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
-Content-Disposition: form-data; name="b"
+#             en = decoded_token.get("en")
+#             iv = decoded_token.get("iv")
+#             uri = decoded_token.get("uri")
+#             uri = 'https:' + uri if uri.startswith('//') else uri
 
-{}
-------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114--
-'''.format(en, iv)
+#             data = '''------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
+# Content-Disposition: form-data; name="action"
 
-            headers = utils.base_hdrs.copy()
-            headers['Content-Type'] = 'multipart/form-data; boundary=----geckoformboundarybfec28fb1c2316e132ff23ab04e3d114'
+# zarat_get_data_player_ajax
+# ------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
+# Content-Disposition: form-data; name="a"
 
-            import requests
-            response = requests.post(uri + 'api.php', data=data.encode("utf-8"), headers=headers)
-            jdata = json.loads(response.text)
+# {}
+# ------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114
+# Content-Disposition: form-data; name="b"
 
-            video_url = jdata.get("data", {}).get("sources", [])[0].get("src")
+# {}
+# ------geckoformboundarybfec28fb1c2316e132ff23ab04e3d114--
+# '''.format(en, iv)
 
-            subtitle = []
-            if video_url.endswith('.m3u8'):
-                try:
-                    video_file = utils.getHtml(video_url, url)
+#             headers = utils.base_hdrs.copy()
+#             headers['Content-Type'] = 'multipart/form-data; boundary=----geckoformboundarybfec28fb1c2316e132ff23ab04e3d114'
 
-                    query = {
-                        "jsonrpc": "2.0",
-                        "method": "Settings.GetSettingValue",
-                        "params": {"setting": "subtitles.languages"},
-                        "id": 1
-                    }
-                    response = xbmc.executeJSONRPC(json.dumps(query))
-                    value = json.loads(response)
-                    langs = value["result"]["value"]
-                    lang_codes = [
-                        xbmc.convertLanguage(name, xbmc.ISO_639_1)
-                        for name in langs
-                    ]
+#             import requests
+#             response = requests.post(uri + 'api.php', data=data.encode("utf-8"), headers=headers)
+#             jdata = json.loads(response.text)
 
-                    match = re.compile(r'URI="([^"]+)",TYPE=SUBTITLES,GROUP-ID="subs",LANGUAGE="([^"]+)"').findall(video_file)
-                    if match:
-                        for sub_url, lang in match:
-                            if lang in lang_codes:
-                                subtitle.append(video_url.rsplit('/', 1)[0] + '/' + sub_url)
-                except Exception:
-                    pass
-            utils.playvid(video_url, name, subtitle=subtitle)
-            # vp.play_from_direct_link(video_url)
+#             video_url = jdata.get("data", {}).get("sources", [])[0].get("src")
+
+        subtitle = []
+        if video_url.endswith('.m3u8'):
+            try:
+                video_file = utils.getHtml(video_url, url)
+
+                query = {
+                    "jsonrpc": "2.0",
+                    "method": "Settings.GetSettingValue",
+                    "params": {"setting": "subtitles.languages"},
+                    "id": 1
+                }
+                response = xbmc.executeJSONRPC(json.dumps(query))
+                value = json.loads(response)
+                langs = value["result"]["value"]
+                lang_codes = [
+                    xbmc.convertLanguage(name, xbmc.ISO_639_1)
+                    for name in langs
+                ]
+
+                match = re.compile(r'URI="([^"]+)",TYPE=SUBTITLES,GROUP-ID="subs",LANGUAGE="([^"]+)"').findall(video_file)
+                if match:
+                    for sub_url, lang in match:
+                        if lang in lang_codes:
+                            subtitle.append(video_url.rsplit('/', 1)[0] + '/' + sub_url)
+            except Exception:
+                pass
+        utils.playvid(video_url, name, subtitle=subtitle)
+        # vp.play_from_direct_link(video_url)
 
 
 @site.register()
 def EpList(url):
     listhtml = utils.getHtml(url, site.url)
-    match = re.compile(r'data-chapter="\d+">\s+<a href="([^"]+)".+?<img src="([^"]+)".+?<div>(Ep[^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    match = re.compile(r'<li class="wp-manga-chapter[^"]*"[^>]*>\s*<a href="([^"]+/episode-\d+/)"[^>]*>.*?<img src="([^"]+)".*?<div[^>]*>(Episode[^<]+)</div>', re.DOTALL | re.IGNORECASE).findall(listhtml)
+    if not match:
+        match = re.compile(r'data-chapter="\d+">\s+<a href="([^"]+)".+?<img src="([^"]+)".+?<div>(Ep[^<]+)<', re.DOTALL | re.IGNORECASE).findall(listhtml)
     if match:
         for video, img, ep in match:
+            video = site.url[:-1] + video if video.startswith('/') else video
             site.add_download_link(ep.strip(), video, 'Playvid', img)
         utils.eod()
     else:
